@@ -1,0 +1,32 @@
+# Android and editor output
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/secrets.properties
+*.keystore
+.idea/
+.DS_Store
+
+# Node
+node_modules/
+dashboard/dist/
+
+# Supabase
+supabase/.temp/
+supabase/.branches/
+
+# Env files (keep the examples)
+.env
+.env.*
+!.env.example
+
+# Board locks
+docs/board/tasks/.locks/
+
+# Project-local tools, such as the Deno binary downloaded for this machine
+.tools/
+
+# The planning call transcript names real people, so it stays out of git
+docs/trascript.md

@@ -1,0 +1,8 @@
+{
+  "intent": "ride",
+  "slots": {"place_label": null, "destination_query": "", "ride_type": "auto"},
+  "reply_language": "hi",
+  "say": "आपको कहाँ जाना है?",
+  "needs_confirmation": false,
+  "clarifying_question": "आपको कहाँ जाना है?"
+}

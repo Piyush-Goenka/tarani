@@ -1,0 +1,8 @@
+{
+  "intent": "ride",
+  "slots": {"place_label": "Hanuman Mandir", "destination_query": "Hanuman Mandir", "ride_type": "auto"},
+  "reply_language": "hi",
+  "say": "हनुमान मंदिर के लिए ऑटो बुलाऊँ?",
+  "needs_confirmation": true,
+  "clarifying_question": null
+}

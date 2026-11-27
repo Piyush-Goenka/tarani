@@ -1,0 +1,11 @@
+{
+  "event_id": "1a9220f9-b2ac-4c2c-ac97-f4f735235633",
+  "task_id": null,
+  "kind": "reminder_missed",
+  "risk": "high",
+  "summary_en": "Missed medicine: BP tablet, due at 09:00",
+  "summary_parent": "सुबह 9 बजे की BP की दवाई नहीं ली गई।",
+  "parent_language": "hi",
+  "payload": {"reminder_id": "bp-morning", "label": "BP tablet", "fired_at": "2026-11-28T09:00:00+05:30"},
+  "client_ts": "2026-11-28T09:20:00+05:30"
+}

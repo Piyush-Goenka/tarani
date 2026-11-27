@@ -1,0 +1,89 @@
+{
+  "note": "Hash chain test vectors for contracts/ts/hash.ts (plan > Contracts v1 > Hash chain; task_id and client_ts are covered since 2026-11-28). Three chained rows of one family, seq 1 to 3; the first chains from GENESIS_HASH (64 zeros). canonical and hash were computed outside TypeScript: canonical is Python 3 json.dumps(separators=(\",\", \":\"), ensure_ascii=False) of [family_id, seq, event_id, task_id or \"\", kind, risk, summary_en, summary_parent or \"\", parent_language, payload, client_ts, server_ts], where payload is json.dumps(sort_keys=True) text with the same separators; hash is hashlib.sha256((prev_hash + \"|\" + canonical).encode(\"utf-8\")).hexdigest(), cross-checked with printf '%s' '<prev_hash>|<canonical>' | shasum -a 256. Never edit a row without recomputing canonical and hash the same way.",
+  "vectors": [
+    {
+      "covers": "seq 1 from GENESIS_HASH; no task: null task_id and null summary_parent, both hashed as \"\"; flat payload with unsorted keys and a boolean",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "row": {
+        "family_id": "e5c8d71b-93b7-4800-8bee-840c4879e70f",
+        "seq": 1,
+        "event_id": "34ae4c77-8017-4b05-add6-a2a3693f8954",
+        "task_id": null,
+        "kind": "setup_changed",
+        "risk": "none",
+        "summary_en": "Setup: accessibility service is on",
+        "summary_parent": null,
+        "parent_language": "hi",
+        "payload": {
+          "ok": true,
+          "item": "accessibility"
+        },
+        "client_ts": "2026-11-28T09:59:59.468+05:30",
+        "server_ts": "2026-11-28T04:30:00.000Z"
+      },
+      "canonical": "[\"e5c8d71b-93b7-4800-8bee-840c4879e70f\",1,\"34ae4c77-8017-4b05-add6-a2a3693f8954\",\"\",\"setup_changed\",\"none\",\"Setup: accessibility service is on\",\"\",\"hi\",\"{\\\"item\\\":\\\"accessibility\\\",\\\"ok\\\":true}\",\"2026-11-28T09:59:59.468+05:30\",\"2026-11-28T04:30:00.000Z\"]",
+      "hash": "bf87e5e3a962e70505aca62715b9c45fe3ee6be9bded783e3d00ab3af3be6894"
+    },
+    {
+      "covers": "seq 2; a real task id (UUID); Devanagari summary_parent (multi-byte UTF-8); nested payload with unsorted keys at every depth, an array whose order must be kept, and a null",
+      "prev_hash": "bf87e5e3a962e70505aca62715b9c45fe3ee6be9bded783e3d00ab3af3be6894",
+      "row": {
+        "family_id": "e5c8d71b-93b7-4800-8bee-840c4879e70f",
+        "seq": 2,
+        "event_id": "c23e1118-9cb1-4ca5-b2e9-a11cd67d5fcc",
+        "task_id": "e7f74f07-a312-460f-b3da-aa8986572e85",
+        "kind": "task_started",
+        "risk": "none",
+        "summary_en": "Started grocery order (rehearsal): 1 kg capsicum and 1 bread on Blinkit",
+        "summary_parent": "Blinkit से 1 किलो शिमला मिर्च और 1 ब्रेड मँगाने का काम शुरू किया।",
+        "parent_language": "hi",
+        "payload": {
+          "slots": {
+            "items": [
+              {
+                "qty": 1,
+                "name": "capsicum",
+                "unit": "kg"
+              },
+              {
+                "unit": null,
+                "name": "bread",
+                "qty": 1
+              }
+            ],
+            "app": "blinkit"
+          },
+          "intent": "grocery"
+        },
+        "client_ts": "2026-11-28T10:00:42.120+05:30",
+        "server_ts": "2026-11-28T04:30:42.689Z"
+      },
+      "canonical": "[\"e5c8d71b-93b7-4800-8bee-840c4879e70f\",2,\"c23e1118-9cb1-4ca5-b2e9-a11cd67d5fcc\",\"e7f74f07-a312-460f-b3da-aa8986572e85\",\"task_started\",\"none\",\"Started grocery order (rehearsal): 1 kg capsicum and 1 bread on Blinkit\",\"Blinkit से 1 किलो शिमला मिर्च और 1 ब्रेड मँगाने का काम शुरू किया।\",\"hi\",\"{\\\"intent\\\":\\\"grocery\\\",\\\"slots\\\":{\\\"app\\\":\\\"blinkit\\\",\\\"items\\\":[{\\\"name\\\":\\\"capsicum\\\",\\\"qty\\\":1,\\\"unit\\\":\\\"kg\\\"},{\\\"name\\\":\\\"bread\\\",\\\"qty\\\":1,\\\"unit\\\":null}]}}\",\"2026-11-28T10:00:42.120+05:30\",\"2026-11-28T04:30:42.689Z\"]",
+      "hash": "86ad81553d9d053a6582464622450f2b56e2c51dd936bcb476c4555a27111fed"
+    },
+    {
+      "covers": "seq 3; same task; double quotes in summary_en (escaped once in canonical) and in the payload (escaped twice, because the stableStringified payload is embedded as a JSON string); rupee sign; unsorted payload keys",
+      "prev_hash": "86ad81553d9d053a6582464622450f2b56e2c51dd936bcb476c4555a27111fed",
+      "row": {
+        "family_id": "e5c8d71b-93b7-4800-8bee-840c4879e70f",
+        "seq": 3,
+        "event_id": "5dc7fdda-1bf6-4225-9bca-a4712e601a97",
+        "task_id": "e7f74f07-a312-460f-b3da-aa8986572e85",
+        "kind": "confirmation_asked",
+        "risk": "none",
+        "summary_en": "Asked to confirm \"Place order\": Capsicum and Bread, ₹95, cash on delivery",
+        "summary_parent": "ऑर्डर से पहले पूछा: ₹95, कैश ऑन डिलीवरी।",
+        "parent_language": "hi",
+        "payload": {
+          "summary": "कार्ट में Capsicum और Bread है, कुल ₹95, कैश ऑन डिलीवरी। \"Place order\" दबा दूँ?",
+          "category": "order",
+          "amount_inr": 95
+        },
+        "client_ts": "2026-11-28T10:01:11.873+05:30",
+        "server_ts": "2026-11-28T04:31:12.408Z"
+      },
+      "canonical": "[\"e5c8d71b-93b7-4800-8bee-840c4879e70f\",3,\"5dc7fdda-1bf6-4225-9bca-a4712e601a97\",\"e7f74f07-a312-460f-b3da-aa8986572e85\",\"confirmation_asked\",\"none\",\"Asked to confirm \\\"Place order\\\": Capsicum and Bread, ₹95, cash on delivery\",\"ऑर्डर से पहले पूछा: ₹95, कैश ऑन डिलीवरी।\",\"hi\",\"{\\\"amount_inr\\\":95,\\\"category\\\":\\\"order\\\",\\\"summary\\\":\\\"कार्ट में Capsicum और Bread है, कुल ₹95, कैश ऑन डिलीवरी। \\\\\\\"Place order\\\\\\\" दबा दूँ?\\\"}\",\"2026-11-28T10:01:11.873+05:30\",\"2026-11-28T04:31:12.408Z\"]",
+      "hash": "b3b667bc0c6a2b8c460ce87684bb21930161a18539e01b7297a92c77c8988b07"
+    }
+  ]
+}

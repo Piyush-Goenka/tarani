@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cohelper.example/schemas/stt.schema.json",
+  "title": "Co-helper /stt",
+  "description": "POST /stt with x-device-token: speech to text (plan > Contracts v1 > Endpoints).",
+  "$defs": {
+    "request": {
+      "description": "SttRequest.",
+      "type": "object",
+      "properties": {
+        "audio_b64": {
+          "description": "Base64 of a 16 kHz WAV recording. 2,000,000 characters is about 1.5 MB decoded; the server also rejects more than 1,500,000 decoded bytes.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000000,
+          "contentEncoding": "base64",
+          "contentMediaType": "audio/wav"
+        },
+        "mime": { "type": "string", "const": "audio/wav" },
+        "hint_language": {
+          "description": "null lets the provider detect the language, which is the default.",
+          "anyOf": [{ "$ref": "common.schema.json#/$defs/Lang" }, { "type": "null" }]
+        }
+      },
+      "required": ["audio_b64", "mime", "hint_language"],
+      "additionalProperties": false
+    },
+    "response": {
+      "description": "SttResponse.",
+      "type": "object",
+      "properties": {
+        "text": { "description": "The transcript; \"\" when nothing was heard.", "type": "string" },
+        "language": {
+          "description": "raw_language normalized to one of the eleven reply languages, or null when it is none of them.",
+          "anyOf": [{ "$ref": "common.schema.json#/$defs/Lang" }, { "type": "null" }]
+        },
+        "raw_language": { "description": "The provider's own language code, such as \"hin\".", "type": ["string", "null"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "provider": { "$ref": "common.schema.json#/$defs/SpeechProvider" }
+      },
+      "required": ["text", "language", "raw_language", "confidence", "provider"],
+      "additionalProperties": false
+    }
+  }
+}

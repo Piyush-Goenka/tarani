@@ -1,0 +1,55 @@
+{
+  "task_id": "edd4c649-bbbd-4fce-be1e-6a25305b0d3d",
+  "goal": "Book a ride with ride type car to Hanuman Mandir (28.6315, 77.2167) in Uber, Ola or Rapido, paying by cash. Use cash only. Never pay online.",
+  "intent": "ride",
+  "slots": {"place_label": "Hanuman Mandir", "destination_query": "Hanuman Mandir", "ride_type": "car"},
+  "reply_language": "hi",
+  "step_index": 3,
+  "snapshot": {
+    "package": "com.ubercab",
+    "captured_at": "2026-11-28T10:01:12+05:30",
+    "width": 1080,
+    "height": 2400,
+    "nodes": [
+      {"id": 0, "parent": null, "text": "", "desc": "Google Map", "res_id": "", "cls": "android.view.View", "bounds": [0, 0, 1080, 1010], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 1, "parent": 0, "text": "", "desc": "Pickup location", "res_id": "", "cls": "android.view.View", "bounds": [492, 380, 588, 476], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 2, "parent": 0, "text": "", "desc": "Drop-off location", "res_id": "", "cls": "android.view.View", "bounds": [700, 610, 796, 706], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 3, "parent": null, "text": "", "desc": "Back", "res_id": "com.ubercab:id/back_button", "cls": "android.widget.ImageButton", "bounds": [32, 96, 160, 224], "clickable": true, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 4, "parent": null, "text": "Choose a ride", "desc": "", "res_id": "com.ubercab:id/sheet_title", "cls": "android.widget.TextView", "bounds": [64, 1016, 1016, 1092], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 5, "parent": null, "text": "", "desc": "", "res_id": "com.ubercab:id/product_list", "cls": "androidx.recyclerview.widget.RecyclerView", "bounds": [0, 1108, 1080, 1716], "clickable": false, "editable": false, "scrollable": true, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 6, "parent": 5, "text": "", "desc": "Uber Go row", "res_id": "com.ubercab:id/product_cell", "cls": "android.view.ViewGroup", "bounds": [0, 1108, 1080, 1308], "clickable": true, "editable": false, "scrollable": false, "checked": null, "selected": true, "enabled": true, "sensitive": false},
+      {"id": 7, "parent": 6, "text": "Uber Go", "desc": "", "res_id": "com.ubercab:id/product_name", "cls": "android.widget.TextView", "bounds": [240, 1130, 470, 1190], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 8, "parent": 6, "text": "₹240", "desc": "", "res_id": "com.ubercab:id/product_fare", "cls": "android.widget.TextView", "bounds": [840, 1130, 1040, 1190], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 9, "parent": 6, "text": "5 min away", "desc": "", "res_id": "com.ubercab:id/product_eta", "cls": "android.widget.TextView", "bounds": [240, 1200, 640, 1244], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 10, "parent": 6, "text": "Affordable compact rides", "desc": "", "res_id": "com.ubercab:id/product_description", "cls": "android.widget.TextView", "bounds": [240, 1248, 1040, 1292], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 11, "parent": 5, "text": "", "desc": "Auto row", "res_id": "com.ubercab:id/product_cell", "cls": "android.view.ViewGroup", "bounds": [0, 1308, 1080, 1508], "clickable": true, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 12, "parent": 11, "text": "Auto", "desc": "", "res_id": "com.ubercab:id/product_name", "cls": "android.widget.TextView", "bounds": [240, 1330, 470, 1390], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 13, "parent": 11, "text": "₹120", "desc": "", "res_id": "com.ubercab:id/product_fare", "cls": "android.widget.TextView", "bounds": [840, 1330, 1040, 1390], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 14, "parent": 11, "text": "3 min away", "desc": "", "res_id": "com.ubercab:id/product_eta", "cls": "android.widget.TextView", "bounds": [240, 1400, 640, 1444], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 15, "parent": 11, "text": "Doorstep pickup, no bargaining", "desc": "", "res_id": "com.ubercab:id/product_description", "cls": "android.widget.TextView", "bounds": [240, 1448, 1040, 1492], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 16, "parent": 5, "text": "", "desc": "Moto row", "res_id": "com.ubercab:id/product_cell", "cls": "android.view.ViewGroup", "bounds": [0, 1508, 1080, 1708], "clickable": true, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 17, "parent": 16, "text": "Moto", "desc": "", "res_id": "com.ubercab:id/product_name", "cls": "android.widget.TextView", "bounds": [240, 1530, 470, 1590], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 18, "parent": 16, "text": "₹65", "desc": "", "res_id": "com.ubercab:id/product_fare", "cls": "android.widget.TextView", "bounds": [840, 1530, 1040, 1590], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 19, "parent": 16, "text": "2 min away", "desc": "", "res_id": "com.ubercab:id/product_eta", "cls": "android.widget.TextView", "bounds": [240, 1600, 640, 1644], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 20, "parent": 16, "text": "Quick bike rides", "desc": "", "res_id": "com.ubercab:id/product_description", "cls": "android.widget.TextView", "bounds": [240, 1648, 1040, 1692], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 21, "parent": null, "text": "Ride more, save more this year. Every trip you complete this week earns reward points that unlock lower fares on late...", "desc": "", "res_id": "com.ubercab:id/promo_text", "cls": "android.widget.TextView", "bounds": [64, 1732, 1016, 1880], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 22, "parent": null, "text": "", "desc": "", "res_id": "com.ubercab:id/payment_row", "cls": "android.widget.LinearLayout", "bounds": [0, 1896, 1080, 2016], "clickable": true, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 23, "parent": 22, "text": "Cash", "desc": "", "res_id": "com.ubercab:id/payment_text", "cls": "android.widget.TextView", "bounds": [156, 1926, 560, 1986], "clickable": false, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false},
+      {"id": 24, "parent": null, "text": "Confirm Uber Go", "desc": "", "res_id": "com.ubercab:id/confirm_button", "cls": "android.widget.Button", "bounds": [40, 2110, 1040, 2240], "clickable": true, "editable": false, "scrollable": false, "checked": null, "selected": false, "enabled": true, "sensitive": false}
+    ],
+    "screenshot_b64": null
+  },
+  "history": [
+    {
+      "action": {
+        "type": "open_url",
+        "url": "uber://?action=setPickup&pickup=my_location&dropoff[latitude]=28.6315&dropoff[longitude]=77.2167&dropoff[nickname]=Hanuman%20Mandir&dropoff[formatted_address]=Hanuman%20Mandir%2C%20CP"
+      },
+      "outcome": "ok",
+      "note": null
+    },
+    {"action": {"type": "tap", "node": 10}, "outcome": "ok", "note": null},
+    {"action": {"type": "tap", "node": 6}, "outcome": "ok", "note": null}
+  ],
+  "confirmations_granted": []
+}

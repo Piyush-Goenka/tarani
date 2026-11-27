@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cohelper.example/schemas/family-token.schema.json",
+  "title": "Co-helper /family-token",
+  "description": "POST /family-token with x-member-token: a joined family phone sends its new Firebase token after Firebase rotates it (plan > Contracts v1 > Endpoints).",
+  "$defs": {
+    "request": {
+      "description": "FamilyTokenRequest.",
+      "type": "object",
+      "properties": {
+        "fcm_token": { "type": "string", "minLength": 1 }
+      },
+      "required": ["fcm_token"],
+      "additionalProperties": false
+    },
+    "response": {
+      "description": "FamilyTokenResponse: always { \"ok\": true }.",
+      "type": "object",
+      "properties": {
+        "ok": { "type": "boolean", "const": true }
+      },
+      "required": ["ok"],
+      "additionalProperties": false
+    }
+  }
+}

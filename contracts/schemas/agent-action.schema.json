@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cohelper.example/schemas/agent-action.schema.json",
+  "title": "Co-helper agent action",
+  "description": "One step of the agent loop (plan > Contracts v1 > Screen snapshot and agent actions). Validate against #/$defs/action; the other $defs are its twelve variants, keyed by the type const.",
+  "$defs": {
+    "action": {
+      "description": "AgentAction: exactly one of the twelve variants.",
+      "type": "object",
+      "oneOf": [
+        { "$ref": "#/$defs/tap" },
+        { "$ref": "#/$defs/tap_xy" },
+        { "$ref": "#/$defs/type" },
+        { "$ref": "#/$defs/scroll" },
+        { "$ref": "#/$defs/back" },
+        { "$ref": "#/$defs/home" },
+        { "$ref": "#/$defs/open_app" },
+        { "$ref": "#/$defs/open_url" },
+        { "$ref": "#/$defs/wait" },
+        { "$ref": "#/$defs/ask_user" },
+        { "$ref": "#/$defs/confirm_consequential" },
+        { "$ref": "#/$defs/done" }
+      ]
+    },
+    "NodeId": {
+      "description": "A node id from the snapshot the action was chosen on.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "tap": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "tap" },
+        "node": { "$ref": "#/$defs/NodeId" }
+      },
+      "required": ["type", "node"],
+      "additionalProperties": false
+    },
+    "tap_xy": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "tap_xy" },
+        "x": { "description": "Screen pixels.", "type": "integer", "minimum": 0 },
+        "y": { "description": "Screen pixels.", "type": "integer", "minimum": 0 }
+      },
+      "required": ["type", "x", "y"],
+      "additionalProperties": false
+    },
+    "type": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "type" },
+        "node": { "$ref": "#/$defs/NodeId" },
+        "text": { "type": "string" },
+        "submit": { "description": "Press the keyboard's action key after typing.", "type": "boolean" }
+      },
+      "required": ["type", "node", "text", "submit"],
+      "additionalProperties": false
+    },
+    "scroll": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "scroll" },
+        "direction": { "type": "string", "enum": ["up", "down", "left", "right"] },
+        "node": {
+          "description": "The scrollable node, or null to scroll the whole screen.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        }
+      },
+      "required": ["type", "direction", "node"],
+      "additionalProperties": false
+    },
+    "back": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "back" }
+      },
+      "required": ["type"],
+      "additionalProperties": false
+    },
+    "home": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "home" }
+      },
+      "required": ["type"],
+      "additionalProperties": false
+    },
+    "open_app": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "open_app" },
+        "package": { "description": "Must be in contracts/allowlist.json; the rules engine enforces it.", "type": "string" }
+      },
+      "required": ["type", "package"],
+      "additionalProperties": false
+    },
+    "open_url": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "open_url" },
+        "url": {
+          "description": "Must start with an allowlisted prefix. Not format uri on purpose: the Uber deep link keeps literal brackets.",
+          "type": "string"
+        }
+      },
+      "required": ["type", "url"],
+      "additionalProperties": false
+    },
+    "wait": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "wait" },
+        "ms": { "type": "integer", "minimum": 100, "maximum": 5000 }
+      },
+      "required": ["type", "ms"],
+      "additionalProperties": false
+    },
+    "ask_user": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "ask_user" },
+        "question": { "description": "In the reply language.", "type": "string" }
+      },
+      "required": ["type", "question"],
+      "additionalProperties": false
+    },
+    "confirm_consequential": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "confirm_consequential" },
+        "category": { "$ref": "common.schema.json#/$defs/Category" },
+        "summary": { "description": "What will happen, in the reply language, for the spoken double confirmation.", "type": "string" },
+        "amount_inr": { "description": "Whole rupees, or null when no amount applies.", "type": ["integer", "null"], "minimum": 0 }
+      },
+      "required": ["type", "category", "summary", "amount_inr"],
+      "additionalProperties": false
+    },
+    "done": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "done" },
+        "success": { "type": "boolean" },
+        "result": { "description": "What to tell the parent, in the reply language; may be \"\".", "type": "string" }
+      },
+      "required": ["type", "success", "result"],
+      "additionalProperties": false
+    }
+  }
+}

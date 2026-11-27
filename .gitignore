@@ -30,3 +30,8 @@ docs/board/tasks/.locks/
 
 # The planning call transcript names real people, so it stays out of git
 docs/trascript.md
+
+# Firebase config and service-account keys never go into git (CH-26, CH-35)
+android/app/google-services.json
+*firebase-adminsdk*.json
+*service-account*.json

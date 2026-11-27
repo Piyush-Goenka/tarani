@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cohelper.example/schemas/screen-snapshot.schema.json",
+  "title": "Co-helper screen snapshot",
+  "description": "The screen as the accessibility service serializes it (plan > Contracts v1 > Screen snapshot and agent actions; CH-10 builds it).",
+  "$defs": {
+    "node": {
+      "description": "ScreenNode. A node is kept when it is visible and has text or desc, or is clickable, editable or scrollable.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Index within this snapshot only: ids run 0 to n-1 in depth-first order.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "parent": {
+          "description": "Id of the nearest kept ancestor, or null for a top-level node.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "text": { "description": "\"\" when absent, and always \"\" for a sensitive node.", "type": "string" },
+        "desc": { "description": "Content description, \"\" when absent.", "type": "string" },
+        "res_id": { "description": "View resource id, \"\" when absent.", "type": "string" },
+        "cls": { "description": "Class name, such as android.widget.Button, \"\" when absent.", "type": "string" },
+        "bounds": {
+          "description": "[left, top, right, bottom] in screen pixels.",
+          "type": "array",
+          "items": { "type": "integer" },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "clickable": { "type": "boolean" },
+        "editable": { "type": "boolean" },
+        "scrollable": { "type": "boolean" },
+        "checked": { "description": "null when the view is not checkable.", "type": ["boolean", "null"] },
+        "selected": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "sensitive": { "description": "A password field or an accessibility-data-sensitive view.", "type": "boolean" }
+      },
+      "required": ["id", "parent", "text", "desc", "res_id", "cls", "bounds", "clickable", "editable", "scrollable", "checked", "selected", "enabled", "sensitive"],
+      "additionalProperties": false
+    },
+    "snapshot": {
+      "description": "ScreenSnapshot.",
+      "type": "object",
+      "properties": {
+        "package": { "description": "Package name of the app on screen.", "type": "string" },
+        "captured_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "width": { "description": "Screen width in pixels.", "type": "integer", "minimum": 1 },
+        "height": { "description": "Screen height in pixels.", "type": "integer", "minimum": 1 },
+        "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+        "screenshot_b64": {
+          "description": "Base64 screenshot when the caller asked for one, otherwise null.",
+          "type": ["string", "null"],
+          "contentEncoding": "base64"
+        }
+      },
+      "required": ["package", "captured_at", "width", "height", "nodes", "screenshot_b64"],
+      "additionalProperties": false
+    }
+  }
+}

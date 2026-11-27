@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cohelper.example/schemas/family-feed.schema.json",
+  "title": "Co-helper /family-feed",
+  "description": "GET /family-feed?key=<view_key>&after_seq=<int>: the dashboard's view of the log (plan > Contracts v1 > Endpoints). There is no request body, so only response is defined.",
+  "$defs": {
+    "response": {
+      "description": "FamilyFeedResponse.",
+      "type": "object",
+      "properties": {
+        "family": { "$ref": "common.schema.json#/$defs/FamilyInfo" },
+        "events": {
+          "description": "Rows with seq > after_seq, in ascending seq order.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ActionRow" },
+          "maxItems": 200
+        },
+        "last_seen": {
+          "description": "The last request from the parent's phone, or null.",
+          "anyOf": [{ "$ref": "common.schema.json#/$defs/Timestamp" }, { "type": "null" }]
+        }
+      },
+      "required": ["family", "events", "last_seen"],
+      "additionalProperties": false
+    },
+    "ActionRow": {
+      "description": "Every LogEvent field plus the chain fields. family_id is not included.",
+      "type": "object",
+      "allOf": [{ "$ref": "log-event.schema.json#/$defs/LogEventFields" }],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 1 },
+        "server_ts": { "$ref": "common.schema.json#/$defs/Timestamp", "description": "Set by log-action; part of the hash." },
+        "prev_hash": { "$ref": "common.schema.json#/$defs/Hash", "description": "The previous row's hash; 64 zeros for seq 1." },
+        "hash": { "$ref": "common.schema.json#/$defs/Hash" }
+      },
+      "required": ["seq", "server_ts", "prev_hash", "hash"],
+      "unevaluatedProperties": false
+    }
+  }
+}

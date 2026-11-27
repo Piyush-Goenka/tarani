@@ -35,3 +35,7 @@ docs/trascript.md
 android/app/google-services.json
 *firebase-adminsdk*.json
 *service-account*.json
+
+# Python bytecode (render_board.py leaves docs/board/__pycache__/ behind)
+__pycache__/
+*.pyc

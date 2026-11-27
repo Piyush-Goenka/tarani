@@ -4,7 +4,7 @@ Every document for the project lives here.
 
 | What | Where |
 |---|---|
-| The planning call (Hinglish transcript) | [trascript.md](trascript.md) |
+| The planning call (Hinglish transcript) | `trascript.md`, kept on the team's laptops only: it names real people, so it stays out of git |
 | Research report: what we are building, who else does it, what we can reuse | [research/Elderly voice agent landscape and tools.md](research/Elderly%20voice%20agent%20landscape%20and%20tools.md) |
 | Research notes behind the report | [research/notes/](research/notes/) |
 | Device findings (CH-04) and integration notes (CH-50 onward) | `research/device-spike.md` and `research/integration/CH-XX.md`, one file per integration card (created by those cards) |

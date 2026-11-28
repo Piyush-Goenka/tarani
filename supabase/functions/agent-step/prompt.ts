@@ -8,6 +8,10 @@ import { compactSnapshot, noTags, plainText } from "./compact.ts";
 /** How many of the latest history items the model sees. */
 export const HISTORY_ITEMS = 8;
 
+// A tel: entry allows exactly that number (urlAllowed in validate.ts); every other entry is a prefix.
+const PHONE_LINKS = allowlist.url_prefixes.filter((p) => p.startsWith("tel:"));
+const LINK_PREFIXES = allowlist.url_prefixes.filter((p) => !p.startsWith("tel:"));
+
 const SYSTEM_PROMPT = [
   "You are the agent inside Co-helper, a voice helper that uses Android apps on behalf of an elderly parent in India.",
   "Each request gives you the parent's goal, the current screen and the latest steps, and you reply with the next single action.",
@@ -41,7 +45,8 @@ const SYSTEM_PROMPT = [
   "- done: `success` and `result` (what to tell the parent, in reply_language).",
   "",
   `Apps you may open: ${allowlist.packages.join(", ")}.`,
-  `Links you may open start with: ${allowlist.url_prefixes.join(", ")}.`,
+  `Links you may open start with: ${LINK_PREFIXES.join(", ")}.`,
+  `Phone links you may open, exactly as written: ${PHONE_LINKS.join(", ")}.`,
   "",
   "# The rules",
   "",

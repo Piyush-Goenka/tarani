@@ -25,7 +25,7 @@ export const site: Site = {
     "Your parent speaks in their own language. Co-helper does the task in the apps already on their phone, asks twice before anything final, and keeps the family in the loop.",
   taglineScript: { text: "बोलो, हो जाएगा।", lang: "hi" },
   description:
-    "Co-helper is a voice-first Android helper for parents in India. They speak in their own language, and it books rides, orders groceries and reminds them about medicine in their own apps, asking twice before anything final.",
+    "Co-helper is a voice-first Android helper for older parents in India. They speak in their own language, and it books rides and groceries in their own apps, asking twice before anything final.",
 };
 
 export const nav: NavLink[] = [
@@ -47,15 +47,15 @@ export const hero = {
 export const problem = {
   heading: "Your parents have the phone. The apps were not built for them.",
   intro:
-    "Most parents in India now own a smartphone, but booking a ride or ordering groceries means small buttons, English screens and the fear of a wrong tap. Their children often live in another city.",
+    "Many older Indians now have a smartphone, but booking a ride or ordering groceries means small buttons, English screens and the fear of a wrong tap. Their children often live in another city.",
 };
 
 export const stats: Stat[] = [
   {
     value: "149 million",
-    label: "Indians were 60 or older in 2022. By 2050 there will be 347 million.",
+    label: "Indians were 60 or older in 2022, a number projected to reach 347 million by 2050.",
     source: {
-      title: "India Ageing Report 2023, UNFPA and IIPS",
+      title: "India Ageing Report 2023",
       url: "https://india.unfpa.org/sites/default/files/pub-pdf/iar_2023_rgb_web.pdf",
       year: 2023,
     },
@@ -73,7 +73,7 @@ export const stats: Stat[] = [
     value: "₹4,005 crore",
     label: "lost by senior citizens to cyber fraud in 2025, across 1,03,488 complaints.",
     source: {
-      title: "Rajya Sabha reply, reported by Asianet Newsable",
+      title: "Asianet Newsable",
       url: "https://newsable.asianetnews.com/india/senior-citizens-women-lost-rs-7-769-crore-to-cyber-fraud-in-2025-articleshow-u9oad8w",
       year: 2025,
     },
@@ -200,7 +200,45 @@ export const flows: Flow[] = [
       { speaker: "cohelper", lang: "hi", text: "पक्का? हाँ बोलिए तो मैं आगे बढ़ूँ।", gloss: "Are you sure? Say yes and I will go ahead." },
       { speaker: "parent", lang: "hi", confirm: true, text: "हाँ, बुक करो।", gloss: "Yes, book it." },
       { speaker: "app", lang: "hi", screen: "ride-booked", text: "ऑटो बुक हो गया।", gloss: "Auto booked." },
-      { speaker: "cohelper", lang: "hi", text: "ऑटो बुक हो गया है, 3 मिनट में आएगा। पैसे कैश में देने हैं। परिवार को भी बता दिया है।", gloss: "The auto is booked and arrives in 3 minutes. Pay in cash. Your family has been told too." },
+      { speaker: "cohelper", lang: "hi", text: "ऑटो बुक हो गया है, 3 मिनट में आएगा। पैसे कैश में देने हैं। परिवार वाले भी इसे देख सकते हैं।", gloss: "The auto is booked and arrives in 3 minutes. Pay in cash. Your family can see it too." },
+    ],
+  },
+  {
+    id: "ride-ta",
+    kind: "ride",
+    title: "Ride (Tamil)",
+    lang: "ta",
+    steps: [
+      { speaker: "parent", lang: "ta", screen: "home", target: "mic", text: "ஹனுமான் மந்திருக்குப் போகணும், ஒரு ஆட்டோ கூப்பிடு.", gloss: "I need to go to Hanuman Mandir. Call me an auto." },
+      { speaker: "cohelper", lang: "ta", text: "ஹனுமான் மந்திருக்கு ஆட்டோ வேண்டும், சரியா?", gloss: "An auto to Hanuman Mandir, right?" },
+      { speaker: "parent", lang: "ta", text: "ஆமா, சரிதான்.", gloss: "Yes, that is right." },
+      { speaker: "app", lang: "ta", screen: "ride-list", target: "ride-auto", text: "Uber திறக்கப்பட்டது, ஆட்டோ தேர்ந்தெடுக்கப்பட்டது.", gloss: "Opened Uber and chose Auto." },
+      { speaker: "app", lang: "ta", screen: "ride-cash", target: "ride-cash", text: "பணம் செலுத்தும் முறை: கேஷ்.", gloss: "Payment method: Cash." },
+      { speaker: "cohelper", lang: "ta", screen: "ride-confirm", target: "ride-confirm", text: "ஹனுமான் மந்திருக்கு ஆட்டோ: ₹120, 3 நிமிடத்தில் வரும், கேஷாகக் கொடுக்க வேண்டும். புக் செய்யட்டுமா?", gloss: "Auto to Hanuman Mandir: ₹120, arrives in 3 minutes, pay in cash. Shall I book it?" },
+      { speaker: "parent", lang: "ta", confirm: true, text: "ஆமா.", gloss: "Yes." },
+      { speaker: "cohelper", lang: "ta", text: "நிச்சயமாகவா? ஆமாம் என்று சொன்னால் தொடர்கிறேன்.", gloss: "Are you sure? Say yes and I will go ahead." },
+      { speaker: "parent", lang: "ta", confirm: true, text: "ஆமா, புக் பண்ணு.", gloss: "Yes, book it." },
+      { speaker: "app", lang: "ta", screen: "ride-booked", text: "ஆட்டோ புக் செய்யப்பட்டது.", gloss: "Auto booked." },
+      { speaker: "cohelper", lang: "ta", text: "ஆட்டோ புக் ஆகிவிட்டது, 3 நிமிடத்தில் வரும். கட்டணத்தை டிரைவரிடம் கேஷாகக் கொடுங்கள். குடும்பத்தினரும் இதைப் பார்க்கலாம்.", gloss: "The auto is booked and arrives in 3 minutes. Pay the driver in cash. Your family can see it too." },
+    ],
+  },
+  {
+    id: "ride-bn",
+    kind: "ride",
+    title: "Ride (Bengali)",
+    lang: "bn",
+    steps: [
+      { speaker: "parent", lang: "bn", screen: "home", target: "mic", text: "হনুমান মন্দিরে যাব, একটা অটো ডেকে দাও।", gloss: "I need to go to Hanuman Mandir. Call me an auto." },
+      { speaker: "cohelper", lang: "bn", text: "হনুমান মন্দিরে যাওয়ার জন্য অটো ডাকতে হবে, তাই তো?", gloss: "An auto to Hanuman Mandir, right?" },
+      { speaker: "parent", lang: "bn", text: "হ্যাঁ, ঠিক আছে।", gloss: "Yes, that is right." },
+      { speaker: "app", lang: "bn", screen: "ride-list", target: "ride-auto", text: "Uber খুলে অটো বেছে নেওয়া হলো।", gloss: "Opened Uber and chose Auto." },
+      { speaker: "app", lang: "bn", screen: "ride-cash", target: "ride-cash", text: "পেমেন্ট: ক্যাশ।", gloss: "Payment: Cash." },
+      { speaker: "cohelper", lang: "bn", screen: "ride-confirm", target: "ride-confirm", text: "হনুমান মন্দিরের অটো: ১২০ টাকা, ৩ মিনিটে আসবে, ভাড়া ক্যাশে দিতে হবে। বুক করে দেব?", gloss: "Auto to Hanuman Mandir: ₹120, arrives in 3 minutes, pay the fare in cash. Shall I book it?" },
+      { speaker: "parent", lang: "bn", confirm: true, text: "হ্যাঁ।", gloss: "Yes." },
+      { speaker: "cohelper", lang: "bn", text: "আপনি নিশ্চিত তো? হ্যাঁ বললে এগিয়ে যাব।", gloss: "Are you sure? Say yes and I will go ahead." },
+      { speaker: "parent", lang: "bn", confirm: true, text: "হ্যাঁ, বুক করো।", gloss: "Yes, book it." },
+      { speaker: "app", lang: "bn", screen: "ride-booked", text: "অটো বুক হয়ে গেছে।", gloss: "Auto booked." },
+      { speaker: "cohelper", lang: "bn", text: "অটো বুক হয়ে গেছে, ৩ মিনিটে আসবে। ভাড়াটা ক্যাশে দেবেন। পরিবারের লোকেরাও এটা দেখতে পাবেন।", gloss: "The auto is booked and arrives in 3 minutes. Pay the fare in cash. Your family can see it too." },
     ],
   },
   {
@@ -219,7 +257,7 @@ export const flows: Flow[] = [
       { speaker: "cohelper", lang: "en", text: "Are you sure? Say yes and I will go ahead." },
       { speaker: "parent", lang: "en", confirm: true, text: "Yes, book it." },
       { speaker: "app", lang: "en", screen: "ride-booked", text: "Auto booked." },
-      { speaker: "cohelper", lang: "en", text: "Your auto is booked and arrives in 3 minutes. Pay the driver in cash. Your family has been told too." },
+      { speaker: "cohelper", lang: "en", text: "Your auto is booked and arrives in 3 minutes. Pay the driver in cash. Your family can see it too." },
     ],
   },
   {
@@ -228,17 +266,17 @@ export const flows: Flow[] = [
     title: "Groceries (Bengali)",
     lang: "bn",
     steps: [
-      { speaker: "parent", lang: "bn", screen: "home", target: "mic", text: "আধা কেজি ক্যাপসিকাম আনিয়ে দাও।", gloss: "Get me half a kilo of capsicum." },
-      { speaker: "cohelper", lang: "bn", text: "আধা কেজি ক্যাপসিকাম, ক্যাশ অন ডেলিভারিতে। ঠিক আছে?", gloss: "Half a kilo of capsicum, cash on delivery. Is that right?" },
+      { speaker: "parent", lang: "bn", screen: "home", target: "mic", text: "এক কেজি ক্যাপসিকাম আনিয়ে দাও।", gloss: "Get me a kilo of capsicum." },
+      { speaker: "cohelper", lang: "bn", text: "এক কেজি ক্যাপসিকাম, ক্যাশ অন ডেলিভারিতে। ঠিক আছে?", gloss: "A kilo of capsicum, cash on delivery. Is that right?" },
       { speaker: "parent", lang: "bn", text: "হ্যাঁ, ঠিক আছে।", gloss: "Yes, that is right." },
-      { speaker: "app", lang: "bn", screen: "grocery-search", target: "grocery-add", text: "Blinkit খুলে ক্যাপসিকাম কার্টে রাখা হলো।", gloss: "Opened Blinkit and put capsicum in the cart." },
+      { speaker: "app", lang: "bn", screen: "grocery-search", target: "grocery-add", text: "Blinkit খুলে ক্যাপসিকাম কার্টে যোগ করা হলো।", gloss: "Opened Blinkit and added capsicum to the cart." },
       { speaker: "app", lang: "bn", screen: "grocery-cart", target: "grocery-cod", text: "পেমেন্ট: ক্যাশ অন ডেলিভারি।", gloss: "Payment: cash on delivery." },
-      { speaker: "cohelper", lang: "bn", target: "grocery-place", text: "কার্টে আধা কেজি ক্যাপসিকাম, মোট ৪৫ টাকা, ক্যাশ অন ডেলিভারি। অর্ডার করে দেব?", gloss: "In the cart: half a kilo of capsicum, ₹45 in all, cash on delivery. Shall I place the order?" },
+      { speaker: "cohelper", lang: "bn", target: "grocery-place", text: "কার্টে আছে এক কেজি ক্যাপসিকাম, মোট ৪৫ টাকা, ক্যাশ অন ডেলিভারি। অর্ডার করে দেব?", gloss: "In the cart: a kilo of capsicum, ₹45 in all, cash on delivery. Shall I place the order?" },
       { speaker: "parent", lang: "bn", confirm: true, text: "হ্যাঁ।", gloss: "Yes." },
-      { speaker: "cohelper", lang: "bn", text: "নিশ্চিত তো? হ্যাঁ বললে এগিয়ে যাব।", gloss: "Are you sure? Say yes and I will go ahead." },
+      { speaker: "cohelper", lang: "bn", text: "আপনি নিশ্চিত তো? হ্যাঁ বললে এগিয়ে যাব।", gloss: "Are you sure? Say yes and I will go ahead." },
       { speaker: "parent", lang: "bn", confirm: true, text: "হ্যাঁ, অর্ডার করো।", gloss: "Yes, place the order." },
       { speaker: "app", lang: "bn", screen: "grocery-placed", text: "অর্ডার হয়ে গেছে।", gloss: "Order placed." },
-      { speaker: "cohelper", lang: "bn", text: "অর্ডার হয়ে গেছে, ১৫ মিনিটে আসবে। টাকা ডেলিভারির সময় দেবেন। পরিবারকেও জানানো হয়েছে।", gloss: "The order is placed and arrives in 15 minutes. Pay when it is delivered. Your family has been told too." },
+      { speaker: "cohelper", lang: "bn", text: "অর্ডার হয়ে গেছে, ১৫ মিনিটে আসবে। টাকাটা ডেলিভারির সময় দেবেন। পরিবারের লোকেরাও এটা দেখতে পাবেন।", gloss: "The order is placed and arrives in 15 minutes. Pay when it is delivered. Your family can see it too." },
     ],
   },
   {
@@ -290,8 +328,9 @@ export const safety = {
   heading: "The rules live in code, not in the AI",
   intro: "The model understands the request and reads the screen. Fixed rules decide what it is allowed to do.",
   rules: [
-    { title: "Only apps on the list", body: "It works only inside the apps and sites approved at setup. It never opens WhatsApp, banking or UPI apps." },
-    { title: "No payment screens", body: "A screen that asks for a UPI PIN, an OTP, a CVV or a card number stops the task at once." },
+    { title: "Only apps on the list", body: "It works only inside a short list of apps and sites, such as Uber, Blinkit and Google Maps. It never opens WhatsApp, banking or UPI apps." },
+    { title: "No payment screens", body: "It only chooses Cash or Cash on Delivery. A screen that asks for a UPI PIN, an OTP, a CVV or a card number stops the task at once." },
+    { title: "A spending cap", body: "It refuses anything over ₹1,500 and tells the family. The family can change the limit." },
     { title: "Two yeses before anything final", body: "Booking, ordering, submitting a form or placing a call needs two spoken or tapped yeses." },
     { title: "Rehearsal mode", body: "On by default. It stops one tap before any final button, so a practice run never books a real ride." },
     { title: "One word stops it", body: "Say “ruko” or press the stop button and the task ends straight away." },
@@ -299,13 +338,13 @@ export const safety = {
   privacyHeading: "Privacy",
   privacy: [
     "Your parent sees the same log the family sees.",
-    "Setup asks what to share, and your parent agrees to it.",
+    "Family members join with the code or link shown on your parent's phone at setup.",
   ],
 };
 
 export const comparisonSection = {
   heading: "Built for a different person",
-  intro: "General assistants are getting good at using apps. They are built for a fluent English-speaking owner on a new phone.",
+  intro: "Some assistants can now use apps for you. Gemini, Siri and dots are built for a fluent English-speaking owner on a new phone.",
   checked: "Checked on 28 November 2026.",
   ourLine:
     "Co-helper is built for a parent who speaks Hindi, Tamil, Bengali or another Indian language, on the phone they already have, with their child in the loop. It never touches their money.",
@@ -315,7 +354,7 @@ export const comparisonSection = {
 export const comparison: Comparison[] = [
   {
     assistant: "Gemini screen automation",
-    builtFor: "Tasks in English, Japanese, Korean and Spanish only, on 2026 flagship phones, for adults without supervised accounts. No activity log is documented.",
+    builtFor: "Tasks only in English, Japanese, Korean and Spanish, on 2026 flagship phones, and not on supervised accounts. No activity log is documented. On Pixel 10 and Galaxy S26 you can stop a task but not take over.",
     source: { title: "Google Help", url: "https://support.google.com/gemini/answer/16940971?hl=en" },
   },
   {
@@ -324,13 +363,18 @@ export const comparison: Comparison[] = [
     source: { title: "Apple Newsroom", url: "https://www.apple.com/ci/newsroom/2026/06/apple-introduces-siri-ai-a-profoundly-more-capable-and-personal-assistant/" },
   },
   {
-    assistant: "ChatGPT and OpenAI dots",
-    builtFor: "No official way to operate Android apps. dots works on its own cloud computer and shows its activity only to the account owner.",
+    assistant: "ChatGPT",
+    builtFor: "No official way to operate Android apps.",
+    source: { title: "OpenAI Community", url: "https://community.openai.com/t/feature-request-chatgpt-as-full-device-voice-operator/1387054" },
+  },
+  {
+    assistant: "OpenAI dots",
+    builtFor: "Works on its own cloud computer, with web and business-app plugins. It states no Indian languages and shows its activity only to the account owner.",
     source: { title: "OpenAI", url: "https://openai.com/index/introducing-dots/" },
   },
   {
     assistant: "Perplexity Assistant",
-    builtFor: "Talks in Hindi, then opens the app and leaves you to finish. It keeps no record for the family.",
+    builtFor: "Talks in Hindi, then opens Uber with rides shown and leaves you to finish. It keeps no record for the family.",
     source: { title: "TechCrunch", url: "https://techcrunch.com/2025/01/23/perplexity-launches-an-assistant-for-android" },
   },
 ];
@@ -353,14 +397,14 @@ export const roadmapSection = {
 
 export const roadmap: string[] = [
   "A WhatsApp front end, so a parent can send a voice note instead of opening an app.",
-  "Routines the family sets up, and Android AppFunctions, so it can follow Play Store rules.",
+  "Routines the family sets up, and Android AppFunctions, designed to fit Play Store rules.",
   "More Indian languages as speech models add them.",
   "Doctor appointments.",
   "Step-by-step help with the pension life certificate.",
 ];
 
 export const footer = {
-  team: "Made by a two-person team. Names to be added.",
+  team: "Made by the Co-helper team. Names to be added.",
   contactLabel: "Contact",
   contact: "team@example.com",
   prototypeNote: "Co-helper is a hackathon prototype. It runs on the team's own test phones and is not on the Play Store.",
@@ -375,7 +419,8 @@ export const links: Links = {
 /** Every source cited on the page, for the footer list. */
 export const sources: Source[] = [
   ...stats.map((s) => s.source),
-  ...comparison.map((c) => ({ ...c.source, year: 2026 })),
+  // The comparison was checked in November 2026; the Perplexity article is from January 2025.
+  ...comparison.map((c) => ({ ...c.source, year: c.source.url.includes("techcrunch.com/2025/") ? 2025 : 2026 })),
 ];
 
 /** Everything above, for the content tests. */

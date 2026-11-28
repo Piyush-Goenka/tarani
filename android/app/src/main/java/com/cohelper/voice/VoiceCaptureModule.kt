@@ -2,6 +2,7 @@ package com.cohelper.voice
 
 import com.cohelper.AppGraph
 import com.cohelper.core.ports.DebugAction
+import com.cohelper.core.ports.OverlayEvent
 import com.cohelper.core.ports.SpeechInput
 import com.cohelper.voice.capture.AudioRecordSource
 import com.cohelper.voice.capture.CloudSpeechInput
@@ -11,8 +12,12 @@ import com.cohelper.voice.capture.PushToTalkRecorder
 import com.cohelper.voice.session.VoiceSessionService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -20,11 +25,12 @@ import kotlinx.coroutines.withTimeoutOrNull
  * Voice capture (CH-13): [speechInput] records one utterance from the microphone (16 kHz WAV, ending on
  * silence) and sends it to /stt through the backend client.
  *
- * [stopSignals] ends a recording early. CH-50 passes the overlay's MicPressed and StopPressed events as a
- * flow without replay, so the press that started a listen does not end it.
+ * [stopSignals] ends a recording early. AppGraph passes the overlay's MicPressed and StopPressed events
+ * ([overlayStopSignals]), a flow without replay, so the press that started a listen does not end it.
  *
- * Recording with another app in front needs [VoiceSessionService] running; CH-50 starts it from the home
- * screen. Every recording counts as activity, so the session does not stop for being idle.
+ * Recording with another app in front needs [VoiceSessionService] running; ConversationModule starts it each
+ * time the home screen becomes visible. Every recording counts as activity, so the session does not stop for
+ * being idle.
  */
 class VoiceCaptureModule(
     private val graph: AppGraph,
@@ -68,6 +74,17 @@ class VoiceCaptureModule(
         }
     }
 }
+
+/**
+ * The overlay's mic and stop presses as [VoiceCaptureModule]'s stop signals: MicPressed and StopPressed only,
+ * each as Unit. [events] (the overlay's events) is read only when a listen subscribes, so building the graph
+ * does not build the overlay. The overlay's events replay nothing, so a listen never sees the press that
+ * started it. ConversationModule handles the same presses for the controller; this only ends a recording.
+ */
+fun overlayStopSignals(events: () -> Flow<OverlayEvent>): Flow<Unit> =
+    flow { emitAll(events()) }
+        .filter { it == OverlayEvent.MicPressed || it == OverlayEvent.StopPressed }
+        .map { }
 
 /** The microphone, telling the session about each recording so it does not stop for being idle. */
 private class SessionActivitySource(private val mic: PcmSource) : PcmSource by mic {

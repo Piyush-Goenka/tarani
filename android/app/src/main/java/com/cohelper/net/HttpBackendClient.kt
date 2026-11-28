@@ -18,6 +18,8 @@ import com.cohelper.core.model.TtsRequest
 import com.cohelper.core.model.TtsResponse
 import com.cohelper.core.model.UnderstandRequest
 import com.cohelper.core.model.UnderstandResponse
+import com.cohelper.core.net.BackendHealth
+import com.cohelper.core.net.NetworkHealth
 import com.cohelper.core.ports.BackendClient
 import com.cohelper.core.ports.BackendError
 import kotlinx.coroutines.Dispatchers
@@ -63,6 +65,12 @@ import kotlin.coroutines.resumeWithException
  * - An I/O failure or a passed time limit: "network".
  * - A 2xx answer that does not decode as the contract type: "bad_response".
  *
+ * **Network signal (CH-27).** A call that ends in "network" is reported to [health] as a network
+ * failure, and any 2xx answer as a success, both stamped by [clock] when the call ends. The default,
+ * the app-wide NetworkHealth, is the one CloudSpeechOutput reads, so right after a stall the network
+ * phrase is spoken by the phone's own voice without waiting for /tts. Other errors and cancelled
+ * calls report nothing.
+ *
  * Nothing is retried here; callers decide (QueuedEventLog and the agent loop have their own).
  * Redirects are not followed, so a token never travels to another address.
  */
@@ -73,14 +81,22 @@ class HttpBackendClient(
     private val memberToken: () -> String? = { null },
     client: OkHttpClient = defaultClient(),
     private val timeouts: Timeouts = Timeouts(),
+    private val health: BackendHealth = NetworkHealth,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) : BackendClient {
 
-    /** Whole-call limits in milliseconds, one per endpoint (CH-25). Tests pass short ones. */
+    /**
+     * Whole-call limits in milliseconds, one per endpoint (CH-25). Tests pass short ones.
+     *
+     * stt (13 s) and agent-step (18 s) are shorter than CH-25's 20 s (CH-27): a stalled call ends at its
+     * limit and the phone's own voice then speaks the network phrase at once, so the parent hears it
+     * within 20 s (plan > Review Focus 3).
+     */
     data class Timeouts(
-        val sttMs: Long = 20_000,
+        val sttMs: Long = 13_000,
         val ttsMs: Long = 15_000,
         val understandMs: Long = 15_000,
-        val agentStepMs: Long = 20_000,
+        val agentStepMs: Long = 18_000,
         val logMs: Long = 10_000,
         val pairMs: Long = 15_000,
         val familyJoinMs: Long = 15_000,
@@ -156,6 +172,7 @@ class HttpBackendClient(
     /**
      * POSTs [body] to [endpoint] and decodes the answer. It runs on Dispatchers.IO: the JSON can be
      * megabytes of audio, and there the time limit runs on the real clock, even under a test dispatcher.
+     * How the call ended goes to [health]: a 2xx answer as a success, a "network" failure as a failure.
      */
     private suspend fun <Req, Res> post(
         endpoint: Endpoint,
@@ -167,8 +184,10 @@ class HttpBackendClient(
         try {
             val request = request(endpoint, body, bodySerializer)
             val reply = exchange(endpoint, request, timeoutMs)
+            if (reply.code in 200..299) health.recordSuccess(clock())
             Result.success(decode(endpoint, reply, answerSerializer))
         } catch (e: BackendError) {
+            if (e.code == BackendError.NETWORK) health.recordNetworkFailure(clock())
             Result.failure(e)
         }
     }

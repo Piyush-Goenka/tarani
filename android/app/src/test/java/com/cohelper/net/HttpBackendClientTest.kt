@@ -9,6 +9,8 @@ import com.cohelper.core.model.SttResponse
 import com.cohelper.core.model.TtsResponse
 import com.cohelper.core.model.UnderstandRequest
 import com.cohelper.core.model.UnderstandResponse
+import com.cohelper.core.net.BackendHealth
+import com.cohelper.core.net.RecordingBackendHealth
 import com.cohelper.core.ports.BackendError
 import com.cohelper.fakes.fixture
 import com.cohelper.fakes.fixtureText
@@ -58,6 +60,9 @@ class HttpBackendClientTest {
         logMs = 5_000, pairMs = 5_000, familyJoinMs = 5_000, familyTokenMs = 5_000,
     )
 
+    /** This test's own network signal, so no test reaches the app-wide NetworkHealth. */
+    private val health = RecordingBackendHealth()
+
     private fun client(
         token: String? = "tok",
         appKey: String = "app-key",
@@ -66,7 +71,9 @@ class HttpBackendClientTest {
         timeouts: HttpBackendClient.Timeouts = fast.copy(logMs = logTimeoutMs),
         baseUrl: String = server.url("/").toString(),
         http: OkHttpClient = HttpBackendClient.defaultClient(),
-    ) = HttpBackendClient(baseUrl, appKey, { token }, { memberToken }, http, timeouts)
+        health: BackendHealth = this.health,
+        clock: () -> Long = { CLOCK_NOW },
+    ) = HttpBackendClient(baseUrl, appKey, { token }, { memberToken }, http, timeouts, health, clock)
 
     private fun json(body: String): MockResponse =
         MockResponse().setHeader("Content-Type", "application/json; charset=utf-8").setBody(body)
@@ -179,7 +186,7 @@ class HttpBackendClientTest {
     @Test
     fun aSlowAnswerWithinTheLimitIsNotCutShort() = runTest {
         // agent-step may take longer than OkHttp's default 10 s read timeout; the per-call limit
-        // (20 s there) decides, so a client's shorter read timeout must not end the call first.
+        // (18 s there) decides, so a client's shorter read timeout must not end the call first.
         server.enqueue(json(fixtureText("understand.response.ride-hi")).setHeadersDelay(600, TimeUnit.MILLISECONDS))
         val impatient = OkHttpClient.Builder().readTimeout(100, TimeUnit.MILLISECONDS).build()
         assertEquals(
@@ -415,10 +422,11 @@ class HttpBackendClientTest {
 
     @Test
     fun defaultTimeoutsAreTheCards() {
-        // Each one is within the 20 s in which the parent must hear the network phrase (Review Focus 3).
+        // CH-25's limits, with stt and agent-step shortened by CH-27 so that a stall plus the phone's
+        // own voice stays within the 20 s in which the parent must hear the network phrase (Review Focus 3).
         val t = HttpBackendClient.Timeouts()
         assertEquals(
-            listOf(20_000L, 15_000L, 15_000L, 20_000L, 10_000L, 15_000L, 15_000L, 10_000L),
+            listOf(13_000L, 15_000L, 15_000L, 18_000L, 10_000L, 15_000L, 15_000L, 10_000L),
             listOf(t.sttMs, t.ttsMs, t.understandMs, t.agentStepMs, t.logMs, t.pairMs, t.familyJoinMs, t.familyTokenMs),
         )
         assertFailsWith<IllegalArgumentException> { HttpBackendClient.Timeouts(logMs = 0) }
@@ -430,4 +438,73 @@ class HttpBackendClientTest {
             assertFailsWith<IllegalArgumentException>(bad) { HttpBackendClient(bad, "k", { "tok" }) }
         }
     }
+
+    // ---------------------------------------------------------------------------------------------
+    // CH-27: the shared network signal and the 20 s budget (plan > Review Focus 3)
+
+    @Test
+    fun networkFailureIsRecorded() = runTest {
+        // The server takes the request and never answers, like a stalled mobile network.
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
+        val started = System.nanoTime()
+        val error = client(timeouts = fast.copy(sttMs = 300), clock = { elapsedMs(started) })
+            .stt(fixture("stt.request.hindi")).backendError()
+        assertEquals("network", error.code)
+        val failedAt = health.failures.single()
+        assertTrue(failedAt >= 300, "stamped when the call ended ($failedAt ms in), not when it started")
+        assertTrue(health.successes.isEmpty())
+    }
+
+    @Test
+    fun successRecordsSuccess() = runTest {
+        server.enqueue(json(fixtureText("stt.response.hindi")))
+        client().stt(fixture("stt.request.hindi")).getOrThrow()
+        assertEquals(listOf(CLOCK_NOW), health.successes)
+        assertTrue(health.failures.isEmpty())
+    }
+
+    @Test
+    fun defaultTimeoutsFitTheTwentySecondBudget() {
+        // A stalled call ends at its limit, and the phone's own voice then speaks the network phrase at
+        // once (CloudSpeechOutput skips /tts after a network failure), so the parent hears it within 20 s.
+        val t = HttpBackendClient.Timeouts()
+        assertTrue(t.sttMs <= 13_000, "stt ${t.sttMs} ms")
+        assertTrue(t.agentStepMs <= 18_000, "agent-step ${t.agentStepMs} ms")
+        assertEquals(15_000, t.understandMs)
+    }
+
+    @Test
+    fun onlyNetworkFailuresAndTwoHundredsAreRecorded() = runTest {
+        // An error answer, or a call that never left the phone, says nothing about the network...
+        server.enqueue(MockResponse().setResponseCode(401).setBody(fixtureText("error.response.unauthorized")))
+        server.enqueue(MockResponse().setResponseCode(502).setBody("<html>Bad gateway</html>"))
+        assertEquals("unauthorized", client().log(anyEvent).backendError().code)
+        assertEquals("internal", client().understand(anyReq).backendError().code)
+        assertEquals("unauthorized", client(token = null).understand(anyReq).backendError().code)
+        assertTrue(health.failures.isEmpty() && health.successes.isEmpty(), "nothing recorded yet")
+        // ... a 2xx shows the network works, even when its body does not decode ...
+        server.enqueue(json("not json"))
+        assertEquals("bad_response", client().understand(anyReq).backendError().code)
+        assertEquals(listOf(CLOCK_NOW), health.successes)
+        // ... and a dropped connection is a network failure.
+        repeat(3) { server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START)) }
+        assertEquals("network", client().understand(anyReq).backendError().code)
+        assertEquals(listOf(CLOCK_NOW), health.failures)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun cancellingIsNotANetworkFailure() = runTest {
+        // "Ruko" cancels the task and its call; that says nothing about the network.
+        server.enqueue(json(fixtureText("understand.response.ride-hi")).setHeadersDelay(30, TimeUnit.SECONDS))
+        val job = launch { client().understand(anyReq) }
+        runCurrent()
+        assertNotNull(server.takeRequest(5, TimeUnit.SECONDS), "the request reached the server")
+        job.cancel()
+        job.join()
+        assertTrue(health.failures.isEmpty() && health.successes.isEmpty())
+    }
 }
+
+/** What the injected clock says in tests that do not move it. */
+private const val CLOCK_NOW = 1_764_300_000_000L

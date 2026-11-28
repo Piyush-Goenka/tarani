@@ -273,6 +273,23 @@ Deno.test("every word on CH-14's STOP list stops, with the stopped phrase", () =
   }
 });
 
+Deno.test("the phone's extra stop forms (CH-14) also stop without the model", async () => {
+  const { llm, call } = await harness();
+  for (
+    const w of ["band kar do", "bas kar do", "बंद कर दो", "बस कर दो", "rok do", "रोक दो", "ruk", "रुक", "रुकिये", "wait", "स्टॉप"]
+  ) {
+    assertEquals((await call({ transcript: w })).intent, "stop", w);
+  }
+  assertEquals(llm.calls.length, 0);
+});
+
+Deno.test("a stop form inside a longer request still goes to the model", async () => {
+  const { llm, call } = await harness();
+  llm.queue(fixture("understand.response.ride-hi"));
+  await call({ transcript: "wait, mandir ke liye auto bula do" });
+  assertEquals(llm.calls.length, 1);
+});
+
 Deno.test("the Devanagari forms of roko, band karo and bas karo stop without the model", async () => {
   const { llm, call } = await harness();
   for (const w of ["रोको", "बंद करो", "बस करो"]) {

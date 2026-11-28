@@ -6,13 +6,14 @@ import com.cohelper.a11y.exec.A11yActionExecutor
 import com.cohelper.a11y.exec.AndroidAppLauncher
 import com.cohelper.a11y.exec.AndroidNodeActions
 import com.cohelper.a11y.exec.AppLauncher
+import com.cohelper.a11y.overlay.AccessibilityOverlay
+import com.cohelper.a11y.overlay.overlayDemo
 import com.cohelper.a11y.service.A11yScreenReader
 import com.cohelper.a11y.service.CoHelperAccessibilityService
 import com.cohelper.a11y.service.ServiceBridge
 import com.cohelper.core.allowlist.Allowlist
 import com.cohelper.core.model.AgentAction
 import com.cohelper.core.model.ScreenSnapshot
-import com.cohelper.core.noop.NoopOverlayUi
 import com.cohelper.core.ports.ActionExecutor
 import com.cohelper.core.ports.DebugAction
 import com.cohelper.core.ports.OverlayUi
@@ -43,11 +44,12 @@ class A11yModule(private val graph: AppGraph) {
     /** True while the accessibility service is connected. */
     val serviceReady: () -> Boolean = { ServiceBridge.isConnected() }
 
-    val overlay: OverlayUi by lazy { NoopOverlayUi }
+    val overlay: OverlayUi by lazy { AccessibilityOverlay(ServiceBridge.service, graph.phrases) }
 
     val debugActions: List<DebugAction> = listOf(
         DebugAction("Dump screen") { dumpScreen() },
         DebugAction("Tap 'Where to?' (Uber home)") { tapWhereTo() },
+        DebugAction("Overlay demo") { if (serviceReady()) overlayDemo(overlay, graph.settings.settings.value.homeLanguage) else SERVICE_OFF },
     )
 
     /**

@@ -162,6 +162,16 @@
             </intent-filter>
         </receiver>
 
+        <!--
+          The adb debug bridge (CH-28): screen dumps and debug actions over `adb shell am broadcast -n`.
+          Exported for adb's explicit broadcasts, and guarded by DUMP, which the adb shell holds and no
+          installed app can get. It does nothing in a release build (BuildConfig.DEBUG).
+        -->
+        <receiver
+            android:name=".debug.DebugBridgeReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+
         <service
             android:name=".family.FamilyMessagingService"
             android:exported="false">

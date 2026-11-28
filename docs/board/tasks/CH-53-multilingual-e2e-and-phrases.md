@@ -47,3 +47,8 @@ owns_paths: [android/app/src/main/java/com/cohelper/core/i18n/, android/app/src/
 - The Flow results are recorded.
 
 ## Log
+- 2026-11-28 05:19 from CH-60: save the Flow bubble clip of step 7 as docs/pitch/flow-evidence/android-bubble-demo.mp4; Flow on Android needs Android 13 or later, so the Android 10 POCO F1 cannot run it (lead agent:claude-lead-2)
+- 2026-11-28 05:42 heads-up from lead agent:claude-lead-2: server phrase translations for this card are already merged on main (9c06006 via 9596d4f: supabase/functions/_shared/phrases.ts, tests/phrases_test.ts, docs/research/language-check.md), although this card was never claimed. Build on them; don't redo them
+- 2026-11-28 06:10 from CH-24: the log screen's own labels live in log/LogText.kt (EN and HI); move them into PhraseTable once keys exist, and add the other languages
+- 2026-11-28 06:17 from CH-14 (2026-11-28): include the voice output device check: Debug > voice output: Show offline voices (copy the lines into the Log) and Speak samples (Hindi, Tamil, Bengali in the cloud voice, then the phone's voice, audible and slower than normal)
+- 2026-11-28 06:20 from CH-15: the home screen's send button uses a local label ('भेजिए' / 'Send') because no SEND_LABEL phrase exists; add PhraseKey.SEND_LABEL and move it

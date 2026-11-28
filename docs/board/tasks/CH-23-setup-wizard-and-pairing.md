@@ -1,7 +1,7 @@
 ---
 id: CH-23
 title: Setup wizard and pairing
-status: in_progress
+status: done
 priority: P0
 lane: android-setup
 suggested_owner: teammate-b
@@ -84,12 +84,12 @@ class PairingService(backend: BackendClient, settings: SettingsStore) {
 @Test fun pairingFailureLeavesSettingsUntouched() = runTest { /* backend failure -> Result.failure, settings unchanged */ }
 ```
 - [x] 2. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.setup.*'`. Expected: FAIL. Implement the pure classes and `PairingService`, then run again. Expected: PASS.
-- [ ] 3. Implement the screens and `SetupRoute`. Live status comes from:
+- [x] 3. Implement the screens and `SetupRoute`. Live status comes from:
   - `ContextCompat.checkSelfPermission` for the mic and notifications.
   - `ServiceBridge.isConnected()` (through `A11yModule.serviceReady`, read from the graph) for accessibility.
   - `canScheduleExactAlarms()` for exact alarms.
   - `PowerManager.isIgnoringBatteryOptimizations` for the battery.
-- [ ] 4. Fill in `SetupModule`: `pairing`, `checklist(): List<ChecklistItem>` (built from live status), and the debug action "Show checklist".
+- [x] 4. Fill in `SetupModule`: `pairing`, `checklist(): List<ChecklistItem>` (built from live status), and the debug action "Show checklist".
 - [ ] 5. Device check, recording OEM quirks in the Log:
   1. Run the whole wizard on one phone over an ADB install.
   2. Pair against the deployed `/pair` (after CH-34), or a fake when that is not ready yet.
@@ -108,3 +108,12 @@ class PairingService(backend: BackendClient, settings: SettingsStore) {
 - 2026-11-28 05:47 machine note from lead agent:claude-lead-2: 8 Android cards are now in progress at once (CH-10, 13, 14, 15, 16, 23, 24, 25) on a 16 GB Intel Mac that already shows load 52 and 11.4 GB swap. Each Gradle build can take about 4 GB (android/gradle.properties). Keep Gradle runs short and serial within this card (--max-workers=2, --tests filters), and let other builds finish first when the machine is swapping. The Android lane is coordinated by agent:claude-lead
 - 2026-11-28 05:49 machine overload (load average 52, swap 11.4 of 12 GB): run every Gradle command through the shared build-slot wrapper, which allows 2 builds machine-wide: /Users/piyushgoenka/Desktop/New-Plans/Hackathons/WhisprFlow/.tools/bin/gradle-slot ./gradlew --max-workers=2 <tasks>. Prefer --tests filters; run the full suite and lint once, at the end. Logged by agent:claude-lead
 - 2026-11-28 05:58 steps 1-2: setup tests written first (red: unresolved references), then PermissionChecklist, OemAutostart, PlaceParser, PairingService, QrCode and SetupForms; setup.* 32/32 green (the card's 10 plus extras: every fixAction, OEM case and <queries> check, Maps link forms, pair failure text, QR round trip, reminder times, rupee cap)
+- 2026-11-28 06:10 steps 3-4: SetupRoute runs 8 steps (role, welcome, pair, permissions, places, reminders, safety, done) from SetupScreens.kt; SetupModule has pairing, liveStatus(), checklist() and debug 'Show checklist' (also prints whether Co-helper is switched on in Accessibility settings and the OEM autostart screen). Extra files, all in setup/: SetupSystem.kt (live status, Settings intents with fallbacks, autostart, Geocoder, share) and SetupForms.kt (step order, language names in own script, reminder times, rupee cap), tests SetupFormsTest and QrCodeTest. Nothing outside owns_paths changed
+- 2026-11-28 06:10 deviations: real names used (A11yModule.serviceReady is a () -> Boolean, no ServiceBridge yet, so the Accessibility row stays red until CH-11; NetModule.backend is the no-op client until CH-25, Pair then says the build has no backend address; RemindersModule.rescheduleAll() is a no-op until CH-22). Pair code is read from settings.familyJoinLink (AppSettings has no code field; no contract change). Below API 33 the notifications row uses areNotificationsEnabled() and Fix opens the app's notification settings. Fix shows only on rows that are off; the Battery row always offers OEM Autostart and App info, since MIUI's settings cannot be read. Places has a second box for a Maps link or 'lat, lng', parsed first, else Geocoder (India box first), so the saved address stays readable. No Back on the role question of a fresh install. Done also speaks DONE_GENERIC (silent until CH-14). Added 'Pair again' with a confirmation
+- 2026-11-28 06:10 note for CH-15/CH-50: role PARENT is saved at the role question (as the card says), so if the app is closed mid-setup the next launch opens Home. Way back: debug 'Reset role' (setup then reopens at the role question, and SetupRoute starts at Welcome with saved values when role is already PARENT); Home could also link to the 'setup' route
+- 2026-11-28 06:10 step 5 for the human (not run here): build, adb install -r app-debug.apk on the POCO F1 (pm clear com.cohelper.app or debug 'Reset role' for a fresh run). Needs android/secrets.properties plus CH-25 merged and /pair deployed for pairing. 1) Role > parent > name + language. 2) Pair: 6-char code, scan both QR codes with another phone (cohelper://join?code=..., dashboard URL), Share text. 3) Permissions, Fix each red row and come back; record on MIUI 12: mic dialog; notifications Fix opens MIUI's page; where Co-helper sits under Accessibility and whether the row turns green (needs CH-11; debug Show checklist says 'switched on in Settings: yes/no'); Exact alarm is always green below API 31; Battery Fix: system dialog or fallback; does Open Autostart reach MIUI's Autostart list; paths of Battery saver > No restrictions and Other permissions (lock screen, pop-ups). 4) Place 'Temple' by address via Geocoder, and pasted '28.6315, 77.2167'; Check on map. 5) Reminder 08:00, 20:00. 6) Safety defaults rehearsal on, Rs 1,500. 7) Done summary, Test your voice opens Home
+- 2026-11-28 06:10 status -> in_review: branch ch-23-setup-wizard-and-pairing, staged (16 files, setup/ only); setup.* 32/32 green (the card's 10 incl. checklistReportsAccessibilityOff, plus 22 extras); full :app:assembleDebug :app:testDebugUnitTest 78/78, assembleDebug ok; device check waits for the human
+- 2026-11-28 06:10 from CH-24 (optional): call graph.log.queue.flushNow() right after a successful pairing, so events queued before pairing go out at once instead of within 60 s
+- 2026-11-28 06:13 final check through .tools/bin/gradle-slot (missed the 05:49 wrapper note for the earlier 5 runs, which went straight to ./gradlew, one at a time with --max-workers=2): :app:assembleDebug :app:testDebugUnitTest :app:lintDebug BUILD SUCCESSFUL, tests 78/78 (setup 32), lint 0 issues after swapping Uri.parse for toUri (2 UseKtx warnings, no NewApi); SetupSystem.kt re-staged
+- 2026-11-28 06:14 merged into main: commit fa29067, merge 5549a72; verification build of merged main running
+- 2026-11-28 06:14 status -> done: merged: commit fa29067, merge 5549a72; merged main builds and passes 173/173 unit tests. Worktree and branch removed. The device check (step 5: wizard on the POCO F1, pairing once CH-25 and /pair are live, QR scan, each Fix button on MIUI 12, Places lookup, reminders) moves to CH-50 step 4, which runs the wizard on the phone

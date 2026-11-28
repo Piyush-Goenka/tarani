@@ -1,14 +1,32 @@
-import { footer, sources } from "../content";
+import { footer, site, sources } from "../content";
 
-// STUB (sections agent replaces). Contract: export SiteFooter(), no props; team, contact,
-// prototype note and the numbered source list (id="sources").
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <div className="container">
-        <p>{footer.team}</p>
-        <h2 id="sources">{footer.sourcesHeading}</h2>
-        <ol>{sources.map((s) => <li key={s.url}><a href={s.url}>{s.title}</a></li>)}</ol>
+      <div className="container site-footer__grid">
+        <div className="site-footer__about">
+          <p className="site-footer__name">{site.name}</p>
+          <p>{footer.prototypeNote}</p>
+          <p>{footer.team}</p>
+          <dl className="site-footer__contact">
+            <dt className="site-footer__contact-label">{footer.contactLabel}</dt>
+            <dd>
+              <a href={`mailto:${footer.contact}`}>{footer.contact}</a>
+            </dd>
+          </dl>
+        </div>
+        <div className="site-footer__sources">
+          <h2 id="sources" className="site-footer__heading">
+            {footer.sourcesHeading}
+          </h2>
+          <ol className="site-footer__list">
+            {sources.map((source, i) => (
+              <li key={`${i}-${source.url}`} className="site-footer__source">
+                <a href={source.url}>{source.title}</a> ({source.year})
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </footer>
   );

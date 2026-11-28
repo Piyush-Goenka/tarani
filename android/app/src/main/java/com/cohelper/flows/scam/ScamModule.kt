@@ -7,7 +7,6 @@ import androidx.core.net.toUri
 import com.cohelper.AppGraph
 import com.cohelper.core.allowlist.Allowlist
 import com.cohelper.core.model.Lang
-import com.cohelper.core.noop.NoopConfirmationUi
 import com.cohelper.core.ports.ConfirmationUi
 import com.cohelper.core.ports.DebugAction
 import com.cohelper.core.ports.TaskExecutor
@@ -31,7 +30,8 @@ class ScamModule(private val graph: AppGraph) {
      * after FlowsModule. Until then the offer is not asked on this path, so nothing is dialled; the verdict
      * the parent heard already names 1930.
      */
-    private val conversationConfirm: ConfirmationUi = NoopConfirmationUi
+    // A getter, not a stored value: FlowsModule is built before ConversationModule (CH-50).
+    private val conversationConfirm: ConfirmationUi get() = graph.conversation.confirmationUi
 
     /** The executor for the SCAM_CHECK intent (the parent read the message aloud). */
     val executor: TaskExecutor? by lazy {

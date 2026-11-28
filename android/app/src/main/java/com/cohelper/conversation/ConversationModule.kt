@@ -2,34 +2,41 @@ package com.cohelper.conversation
 
 import com.cohelper.AppGraph
 import com.cohelper.core.model.Intent
+import com.cohelper.core.model.Lang
+import com.cohelper.core.ports.AppSettings
 import com.cohelper.core.ports.ConfirmationUi
 import com.cohelper.core.ports.DebugAction
+import com.cohelper.core.ports.MicState
 import com.cohelper.core.ports.OverlayEvent
+import com.cohelper.core.ports.OverlayUi
+import com.cohelper.core.ports.Role
 import com.cohelper.core.ports.TaskRouter
 import com.cohelper.ui.home.homeUiState
+import com.cohelper.voice.session.VoiceSessionService
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 /**
- * The conversation lane (CH-15): the controller, its router and the voice yes/no, built from whatever the
- * graph provides today. Until the other lanes land those parts are CH-02's no-ops: the mic hears nothing,
- * nothing is spoken aloud, and typed text ends with the network phrase on screen (no backend configured).
+ * The conversation lane (CH-15): the controller, its router and the voice yes/no.
  *
- * CH-50 replaces the no-ops inside the other modules. Here it only has to point [onHomeVisible] at
- * VoiceSessionService.start: the router and the overlay's mic and stop buttons are already wired below.
+ * CH-50 wiring: [onHomeVisible] starts the microphone session, the overlay mic rests at IDLE while the
+ * accessibility service is connected on the parent's phone, and the overlay's mic and stop buttons drive the
+ * controller over any app. RulesModule's consent gate asks through [confirmationUi] as well.
  */
 class ConversationModule(private val graph: AppGraph) {
 
     /**
      * Intent to executor: every flow that has one (FlowsModule.executors), the reminder answer
      * (RemindersModule.ackExecutor) and the agent loop as the fallback for ride, grocery, route and form.
-     * Each part is picked up as its card lands; with none of them the parent hears TRY_AGAIN after a yes.
      */
     val router: TaskRouter by lazy {
         val reminder = graph.reminders.ackExecutor?.let { Intent.REMINDER_ACK to it }
         MapTaskRouter(executors = graph.flows.executors + listOfNotNull(reminder), fallback = graph.agent.agentLoop)
     }
 
-    /** Yes or no by voice and overlay buttons. CH-50 also hands this to RulesModule's ConsentGate. */
+    /** Yes or no by voice and overlay buttons, for the read-back here and for RulesModule's ConsentGate. */
     val confirmationUi: ConfirmationUi by lazy {
         VoiceConfirmationUi(
             overlay = graph.a11y.overlay,
@@ -39,7 +46,7 @@ class ConversationModule(private val graph: AppGraph) {
         )
     }
 
-    val controller: ConversationController by lazy {
+    private val controllerBuilt = lazy {
         ConversationController(
             scope = graph.appScope,
             speechIn = graph.voiceCapture.speechInput,
@@ -60,8 +67,14 @@ class ConversationModule(private val graph: AppGraph) {
         )
     }
 
-    /** Runs each time the parent's home screen becomes visible. CH-50: `{ VoiceSessionService.start(graph.context) }`. */
-    val onHomeVisible: () -> Unit = {}
+    val controller: ConversationController by controllerBuilt
+
+    /**
+     * Runs each time the parent's home screen becomes visible: starts (or refreshes) the microphone session, so
+     * the overlay mic can record while Uber or another app is in front (plan > Decisions 6). Android allows the
+     * start only while Co-helper is in front, which it is here.
+     */
+    val onHomeVisible: () -> Unit = { VoiceSessionService.start(graph.context) }
 
     val debugActions: List<DebugAction> = listOf(
         DebugAction("Home preview") { homePreview() },
@@ -87,6 +100,17 @@ class ConversationModule(private val graph: AppGraph) {
                 }
             }
         }
+        // The overlay mic at rest (CH-12 asks the app to show it): IDLE in the home language once the service
+        // connects on the parent's phone. Read after the settings load, so the stored role and language count.
+        graph.appScope.launch {
+            graph.awaitSettingsLoaded()
+            showMicAtRest(
+                connected = graph.a11y.serviceConnected,
+                settings = graph.settings.settings,
+                overlay = graph.a11y.overlay,
+                conversationIdle = { !controllerBuilt.isInitialized() || controller.state.value == ConvState.Idle },
+            )
+        }
     }
 
     /** What the home screen shows right now, as text: the state, its labels in the home language, the last sentence. */
@@ -110,3 +134,28 @@ class ConversationModule(private val graph: AppGraph) {
         const val SAMPLE_REQUEST = "हनुमान मंदिर के लिए ऑटो बुला दो"
     }
 }
+
+/**
+ * Keeps the overlay mic at rest, until [connected] completes (never, in the app):
+ * - When the accessibility service connects on the parent's phone, the mic shows IDLE in the home language,
+ *   and again when the home language changes. On any other role it is HIDDEN: a family phone never shows it.
+ * - While the service is off nothing is called: the overlay draws nothing then, and when the service connects
+ *   again it redraws its last state, which this sets to IDLE once more.
+ * - During a conversation ([conversationIdle] false) the mic is left alone: the controller shows IDLE itself
+ *   when the conversation ends.
+ */
+internal suspend fun showMicAtRest(
+    connected: Flow<Boolean>,
+    settings: Flow<AppSettings>,
+    overlay: OverlayUi,
+    conversationIdle: () -> Boolean,
+) {
+    combine(connected, settings) { on, app -> if (on) RestingMic(app.role == Role.PARENT, app.homeLanguage) else null }
+        .distinctUntilChanged()
+        .collect { rest ->
+            if (rest != null && conversationIdle()) overlay.showMic(if (rest.shown) MicState.IDLE else MicState.HIDDEN, rest.lang)
+        }
+}
+
+/** How the mic rests while the service is connected: shown (IDLE) or not, labelled in [lang]. */
+private data class RestingMic(val shown: Boolean, val lang: Lang)

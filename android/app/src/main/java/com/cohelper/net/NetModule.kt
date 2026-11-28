@@ -24,6 +24,11 @@ class NetModule(private val graph: AppGraph) {
      */
     val http: OkHttpClient by lazy { HttpBackendClient.defaultClient() }
 
+    /**
+     * The time limits stay at HttpBackendClient.Timeouts' defaults on purpose (CH-27: stt 13 s, agent-step
+     * 18 s, the rest 10 to 15 s): with the shared NetworkHealth signal they keep the network phrase within
+     * 20 s (plan > Review Focus 3). Change them only together with that check.
+     */
     val backend: BackendClient by lazy {
         if (backendNote != null) {
             NoopBackendClient

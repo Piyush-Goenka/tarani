@@ -26,6 +26,7 @@ import com.cohelper.rules.RulesModule
 import com.cohelper.setup.SetupModule
 import com.cohelper.voice.VoiceCaptureModule
 import com.cohelper.voice.VoiceOutputModule
+import com.cohelper.voice.overlayStopSignals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,8 +35,10 @@ import kotlinx.coroutines.SupervisorJob
  * The app's object graph, built once in [CoHelperApp.onCreate] (plan > Android ports > Module pattern).
  *
  * Each lane owns one module file and edits only that file; this class only constructs the modules
- * (CH-50 changes constructor calls here when it wires the real parts). Modules are constructed eagerly,
- * in dependency order, so their init blocks run at app start; their contents are lazy.
+ * (CH-50 wired the real parts through these constructor calls). Modules are constructed eagerly, in
+ * dependency order, so their init blocks run at app start; their contents are lazy. A module that needs one
+ * built after it reads it at first use, never in its constructor: RulesModule's consent asks through
+ * ConversationModule's confirmation UI, and voice capture's stop signals come from the overlay.
  *
  * Background work started from a module's init block should use [appScope] (main thread, so it starts
  * only after the whole graph is built) and switch dispatchers inside, with `withContext(Dispatchers.IO)`.
@@ -59,7 +62,8 @@ class AppGraph(val context: Context) {
     val net = NetModule(this)
     val log = LogModule(this)
     val a11y = A11yModule(this)
-    val voiceCapture = VoiceCaptureModule(this)
+    /** A press on the overlay's mic or stop button ends a recording early (read when a listen starts). */
+    val voiceCapture = VoiceCaptureModule(this, stopSignals = overlayStopSignals { a11y.overlay.events })
     val voiceOutput = VoiceOutputModule(this)
     val rules = RulesModule(this)
     val agent = AgentModule(this)

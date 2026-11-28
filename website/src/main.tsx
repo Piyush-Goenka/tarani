@@ -1,10 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-// Anek: Latin and Devanagari with both axes (weight and width), Bangla and Tamil with weight only.
-import "@fontsource-variable/anek-latin/standard.css";
-import "@fontsource-variable/anek-devanagari/standard.css";
-import "@fontsource-variable/anek-bangla/wght.css";
-import "@fontsource-variable/anek-tamil/wght.css";
+// Anek, subset to this page's text by scripts/subset-fonts.py (run `npm run fonts` after copy changes).
+import "./styles/fonts.css";
 import "./styles/base.css";
 import "./styles/tokens.css";
 import "./styles/flow.css";

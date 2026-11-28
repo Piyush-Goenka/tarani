@@ -15,6 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 class CloudSpeechInputTest {
 
@@ -54,6 +55,23 @@ class CloudSpeechInputTest {
         backend.sttReplies += Result.success(SttResponse("haan", Lang.HI, "hin", 0.9, "elevenlabs"))
         input(speech(20_000)).listen(maxMs = 7_000)
         assertEquals(44 + 7_000 * 32, uploadedWavBytes())
+    }
+
+    @Test
+    fun shortAnswerEndsSoonAfterSpeech() = runTest {
+        backend.sttReplies += Result.success(SttResponse("haan", Lang.HI, "hin", 0.9, "elevenlabs"))
+        val started = testScheduler.timeSource.markNow()
+        assertEquals("haan", input(speech(300) + silence(10_000)).listen(maxMs = 7_000)?.text)
+        assertTrue(started.elapsedNow() <= 1_500.milliseconds, "a 300 ms answer took ${started.elapsedNow()}")
+        assertEquals(44 + (300 + 1_200) * 32, uploadedWavBytes())
+    }
+
+    @Test
+    fun requestKeepsTheLongerTrailingSilence() = runTest {
+        backend.sttReplies += Result.success(SttResponse("mandir ke liye auto bula do", Lang.HI, "hin", 0.9, "elevenlabs"))
+        // A 2 s pause mid-sentence does not end a request; 2.5 s of silence after the speech does.
+        input(speech(1_000) + silence(2_000) + speech(1_000) + silence(10_000)).listen()
+        assertEquals(44 + (1_000 + 2_000 + 1_000 + 2_500) * 32, uploadedWavBytes())
     }
 
     @Test

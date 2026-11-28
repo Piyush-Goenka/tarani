@@ -1,0 +1,9 @@
+# Untracked by design (plan > Android manifest and shared files). The repo root .gitignore covers the
+# build output; these keep machine and team config out of git from inside android/ as well.
+/app/google-services.json
+/secrets.properties
+/local.properties
+/.gradle/
+/.kotlin/
+/build/
+/app/build/

@@ -3,6 +3,8 @@ package com.cohelper.voice.output
 import com.cohelper.core.model.Lang
 import com.cohelper.core.model.TtsRequest
 import com.cohelper.core.model.TtsResponse
+import com.cohelper.core.net.BackendHealth
+import com.cohelper.core.net.NetworkHealth
 import com.cohelper.core.ports.BackendClient
 import com.cohelper.core.ports.BackendError
 import com.cohelper.core.ports.SpeechOutput
@@ -22,6 +24,12 @@ import kotlinx.coroutines.withTimeoutOrNull
  * - When /tts fails, returns empty or broken audio, takes longer than [cloudTimeoutMs], or the audio
  *   cannot be played, [fallback] (the phone's own voice) speaks the rest of the text in the same
  *   language, and the cloud is not asked again for that text.
+ * - While [health] says the network recently failed, /tts is not asked at all: [fallback] speaks at
+ *   once, so after a stalled call the parent hears the network phrase within 20 s instead of after
+ *   another [cloudTimeoutMs] (CH-27, plan > Review Focus 3). This is checked before each part.
+ * - A /tts call that fails with "network", or gets no answer within [cloudTimeoutMs], is reported to
+ *   [health] as a network failure, stamped by [clock]. The default, the app-wide NetworkHealth, is the
+ *   one HttpBackendClient reports to, and a 2xx answer to any backend call clears it.
  * - [stop] silences everything at once: the clip playing, the fallback, and every part not yet spoken.
  * - Calls speak one at a time, in the order they arrive.
  */
@@ -31,6 +39,8 @@ class CloudSpeechOutput(
     private val fallback: SpeechOutput,
     private val speed: Double = DEFAULT_SPEED,
     private val cloudTimeoutMs: Long = CLOUD_TIMEOUT_MS,
+    private val health: BackendHealth = NetworkHealth,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) : SpeechOutput {
 
     init {
@@ -42,7 +52,8 @@ class CloudSpeechOutput(
 
     /**
      * Why the last [speak] fell back to the phone's voice: a BackendError code such as "network",
-     * or "timeout", "bad_audio", "empty_audio" or "player: ...". Null when the cloud voice spoke it all.
+     * or "timeout", "bad_audio", "empty_audio", "player: ..." or [NETWORK_RECENT] (the cloud was not
+     * asked). Null when the cloud voice spoke it all.
      */
     @Volatile
     var lastFallbackReason: String? = null
@@ -56,7 +67,11 @@ class CloudSpeechOutput(
             lastFallbackReason = null
             for ((index, part) in parts.withIndex()) {
                 if (stops.get() != stopsAtStart) return
-                val failure = speakFromCloud(part, lang, stopsAtStart) ?: continue
+                val failure = if (health.networkRecentlyFailed(clock())) {
+                    NETWORK_RECENT
+                } else {
+                    speakFromCloud(part, lang, stopsAtStart) ?: continue
+                }
                 if (stops.get() != stopsAtStart) return
                 lastFallbackReason = failure
                 fallback.speak(parts.subList(index, parts.size).joinToString(" "), lang)
@@ -74,13 +89,13 @@ class CloudSpeechOutput(
     /** Fetches and plays one part. Returns null when it played (or was stopped), else why it could not. */
     private suspend fun speakFromCloud(part: String, lang: Lang, stopsAtStart: Int): String? {
         val reply = try {
-            withTimeoutOrNull(cloudTimeoutMs) { backend.tts(TtsRequest(part, lang, speed)) } ?: return "timeout"
+            withTimeoutOrNull(cloudTimeoutMs) { backend.tts(TtsRequest(part, lang, speed)) } ?: return networkFailed(TIMEOUT)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            return reasonFor(e)
+            return failureFor(e)
         }
-        val response = reply.getOrElse { return reasonFor(it) }
+        val response = reply.getOrElse { return failureFor(it) }
         val audio = decode(response) ?: return "bad_audio"
         if (audio.isEmpty()) return "empty_audio"
         if (stops.get() != stopsAtStart) return null
@@ -101,7 +116,17 @@ class CloudSpeechOutput(
             null
         }
 
-    private fun reasonFor(error: Throwable): String = (error as? BackendError)?.code ?: error::class.simpleName ?: "error"
+    /** Why [error] kept the cloud voice from speaking. A "network" failure is reported to [health] as well. */
+    private fun failureFor(error: Throwable): String {
+        val reason = (error as? BackendError)?.code ?: error::class.simpleName ?: "error"
+        return if (reason == BackendError.NETWORK) networkFailed(reason) else reason
+    }
+
+    /** Reports a network failure to [health], so the next sentences skip /tts, and returns [reason]. */
+    private fun networkFailed(reason: String): String {
+        health.recordNetworkFailure(clock())
+        return reason
+    }
 
     companion object {
         /** plan > Global Constraints > Speech defaults. */
@@ -116,6 +141,12 @@ class CloudSpeechOutput(
 
         /** How long to wait for /tts before the phone's voice speaks instead. */
         const val CLOUD_TIMEOUT_MS = 6_000L
+
+        /** [lastFallbackReason] when the network had recently failed, so /tts was not asked. */
+        const val NETWORK_RECENT = "network_recent"
+
+        /** [lastFallbackReason] when /tts gave no answer within [CLOUD_TIMEOUT_MS]. */
+        private const val TIMEOUT = "timeout"
     }
 }
 

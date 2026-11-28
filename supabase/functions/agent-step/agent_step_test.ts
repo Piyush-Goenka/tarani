@@ -171,10 +171,15 @@ async function call(
   return { status: res.status, body: await res.json() };
 }
 
-/** Runs fn with console.warn and console.error silenced: invalid replies and provider errors are logged. */
-async function quietly<T>(fn: () => Promise<T>): Promise<T> {
+/**
+ * Runs fn with console.warn and console.error silenced (invalid replies, refusals and provider
+ * errors are logged). Each warning goes into `warnings`, one string per call.
+ */
+async function quietly<T>(fn: () => Promise<T>, warnings: string[] = []): Promise<T> {
   const { warn, error } = console;
-  console.warn = () => {};
+  console.warn = (...args: unknown[]) => {
+    warnings.push(args.map(String).join(" "));
+  };
   console.error = () => {};
   try {
     return await fn();
@@ -225,7 +230,7 @@ Deno.test("two invalid replies return done(false)", async () => {
   const { status, body } = await quietly(() => call(deps));
   assertEquals(status, 200);
   assertEquals(body, {
-    action: { type: "done", success: false, result: phrase("apology", "hi") },
+    action: { type: "done", success: false, result: phrase("task_failed", "hi") },
     narration: "",
     thought: "invalid model output",
   });
@@ -315,6 +320,10 @@ Deno.test("validate checks scroll targets, links and wait times", () => {
   assertEquals(validateAction({ type: "open_url", url: "https://m.uber.com.evil.example/" }, s, allow), [
     "url not allowed",
   ]);
+  // A tel: entry names one number, as on the phone (Allowlist.kt): no longer number starting with it.
+  for (const url of ["tel:19301234", "tel:9999999999"]) {
+    assertEquals(validateAction({ type: "open_url", url }, s, allow), ["url not allowed"], url);
+  }
   for (const ms of [99, 5001]) assertEquals(validateAction({ type: "wait", ms }, s, allow), ["wait out of range"]);
 });
 
@@ -329,6 +338,8 @@ Deno.test("validate accepts valid actions", () => {
     { type: "home" },
     { type: "open_app", package: "com.ubercab" },
     fixture("agent-action.action.open-url"),
+    { type: "open_url", url: "tel:1930" },
+    { type: "open_url", url: "tel:14567" },
     { type: "wait", ms: 100 },
     { type: "wait", ms: 5000 },
     fixture("agent-action.action.ask-user"),
@@ -514,9 +525,31 @@ Deno.test("a request that breaks the contract is a 400 and never reaches the mod
   assertEquals(llm.calls.length, 0);
 });
 
-Deno.test("a provider failure is a 502 provider_error", async () => {
+Deno.test("a model refusal ends the task with done(false), not a network error", async () => {
   const { deps, llm } = await setup();
-  llm.queue(new ProviderError("claude", 503, "connection failed"));
-  const { status, body } = await quietly(() => call(deps));
-  assertEquals([status, body.error.code], [502, "provider_error"]);
+  llm.queue(new ProviderError("claude", 422, "refusal: cyber"));
+  const warnings: string[] = [];
+  const { status, body } = await quietly(() => call(deps), warnings);
+  assertEquals(status, 200);
+  assertEquals(body, {
+    action: { type: "done", success: false, result: phrase("task_failed", "hi") },
+    narration: "",
+    thought: "model refused",
+  });
+  assertEquals(warnings, ["agent-step: model refused: refusal: cyber"]);
+
+  const retried = await setup();
+  retried.llm.queue(flat({ type: "tap", node: 999 }), new ProviderError("claude", 422, "refusal: unspecified"));
+  assertEquals((await quietly(() => call(retried.deps))).body.thought, "model refused");
+  assertEquals(retried.llm.calls.length, 2);
+});
+
+Deno.test("every other provider failure keeps its error status", async () => {
+  const cases = [[502, 502, "provider_error"], [503, 502, "provider_error"], [429, 429, "rate_limited"]] as const;
+  for (const [providerStatus, status, code] of cases) {
+    const { deps, llm } = await setup();
+    llm.queue(new ProviderError("claude", providerStatus, "upstream trouble"));
+    const res = await quietly(() => call(deps));
+    assertEquals([res.status, res.body.error.code], [status, code], `provider status ${providerStatus}`);
+  }
 });

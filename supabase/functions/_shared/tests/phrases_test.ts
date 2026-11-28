@@ -7,6 +7,7 @@ const KEYS: Record<PhraseKey, true> = {
   network: true,
   no_payment: true,
   stopped: true,
+  task_failed: true,
 };
 
 function placeholders(value: string): string[] {

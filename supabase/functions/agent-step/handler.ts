@@ -1,7 +1,8 @@
 // POST /agent-step (CH-33): the next single action of the agent loop. The model fills FLAT_SCHEMA;
 // its reply becomes a contract action, which must pass the contract, the screen and the allowlist.
-// An invalid reply is retried once with the errors, and a second invalid reply ends the task with
-// done(false) and the apology phrase, so the phone never receives an action it cannot trust.
+// An invalid reply is retried once with the errors. A second invalid reply, or a model refusal,
+// ends the task with done(false) and the task_failed phrase: the phone never receives an action it
+// cannot trust, and a refusal never sounds like a network failure.
 import { requireDevice } from "../_shared/auth.ts";
 import allowlist from "../_shared/contracts/allowlist.json" with { type: "json" };
 import {
@@ -12,7 +13,7 @@ import {
   type ScreenSnapshot,
 } from "../_shared/contracts/types.ts";
 import type { Deps } from "../_shared/deps.ts";
-import { contractErrors, errorResponse, json, readJson } from "../_shared/http.ts";
+import { contractErrors, errorResponse, json, ProviderError, readJson } from "../_shared/http.ts";
 import type { Effort, LlmJsonRequest } from "../_shared/llm.ts";
 import { phrase } from "../_shared/phrases.ts";
 import { buildRetryNote, buildSystemPrompt, buildUserPrompt } from "./prompt.ts";
@@ -38,16 +39,32 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 
     let retryNote: string | null = null;
     for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
-      const reply = await deps.llm.json<unknown>({ ...request, user: retryNote ? `${user}\n\n${retryNote}` : user });
+      let reply: unknown;
+      try {
+        reply = await deps.llm.json<unknown>({ ...request, user: retryNote ? `${user}\n\n${retryNote}` : user });
+      } catch (err) {
+        if (!isRefusal(err)) throw err;
+        // The message is "refusal: <category>" (CH-30): it never carries screen text.
+        console.warn(`agent-step: model refused: ${err.message}`);
+        return json(200, endTask(body.reply_language, "model refused"));
+      }
       const checked = checkReply(reply, body.snapshot);
       if ("response" in checked) return json(200, checked.response);
       console.warn(`agent-step: invalid model reply (attempt ${attempt} of ${ATTEMPTS}): ${checked.errors.join("; ")}`);
       retryNote = buildRetryNote(checked.errors, checked.rejected);
     }
-    return json(200, giveUp(body.reply_language));
+    return json(200, endTask(body.reply_language, "invalid model output"));
   } catch (err) {
     return errorResponse(err);
   }
+}
+
+/**
+ * The model declined, after any server-side fallbacks: the adapter reports that as
+ * ProviderError 422 (CH-30). Every other provider error keeps its errorResponse mapping.
+ */
+function isRefusal(err: unknown): err is ProviderError {
+  return err instanceof ProviderError && err.status === 422;
 }
 
 /** CLAUDE_AGENT_EFFORT when it names an effort (any case), otherwise "medium" (plan > Decisions 11). */
@@ -101,11 +118,11 @@ function textOf(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
-/** The reply after a second invalid model output: end the task and apologise in the parent's language. */
-function giveUp(lang: Lang): AgentStepResponse {
+/** Ends the task with done(false) and the task_failed phrase in the parent's language. */
+function endTask(lang: Lang, thought: string): AgentStepResponse {
   return {
-    action: { type: "done", success: false, result: phrase("apology", lang) },
+    action: { type: "done", success: false, result: phrase("task_failed", lang) },
     narration: "",
-    thought: "invalid model output",
+    thought,
   };
 }

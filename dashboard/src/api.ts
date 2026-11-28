@@ -7,6 +7,7 @@ export const DEMO_KEY = "demo";
 
 /** How often the dashboard asks family-feed for new events (plan, Decision 4). */
 export const POLL_MS = 2000;
+export const FEED_REQUEST_TIMEOUT_MS = 10_000;
 
 /** The demo family feed: contracts/fixtures/family-feed.response.demo.json. */
 export const DEMO_FEED = demoJson as unknown as FamilyFeedResponse;
@@ -52,7 +53,7 @@ export class FeedError extends Error {
  * LIMITS.feedMaxEvents, with the family and when the phone was last seen.
  * The key "demo" answers from the fixture instead, the same way the server would.
  */
-export async function fetchFeed(base: string, key: string, afterSeq: number): Promise<FamilyFeedResponse> {
+export async function fetchFeed(base: string, key: string, afterSeq: number, signal?: AbortSignal): Promise<FamilyFeedResponse> {
   if (key === DEMO_KEY) {
     return {
       family: { ...DEMO_FEED.family },
@@ -63,8 +64,10 @@ export async function fetchFeed(base: string, key: string, afterSeq: number): Pr
   if (!base) throw new FeedError(0, "no_backend", "VITE_BACKEND_BASE_URL is not set");
   // A plain GET with no custom headers, so the browser needs no CORS preflight.
   const url = `${base.replace(/\/+$/, "")}/family-feed?key=${encodeURIComponent(key)}&after_seq=${afterSeq}`;
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await fetch(url, { cache: "no-store", signal });
   const body: unknown = await res.json().catch(() => null);
+  // Cancellation can interrupt the body read even after the headers arrive.
+  signal?.throwIfAborted();
   if (!res.ok) {
     const error = (body as Partial<ErrorBody> | null)?.error;
     throw new FeedError(res.status, error?.code ?? `http_${res.status}`, error?.message ?? res.statusText);
@@ -87,19 +90,28 @@ export interface FeedHandlers {
 /**
  * Polls family-feed every `intervalMs`, with after_seq set to the last seq
  * received. A full page is followed at once by the next one, so a long log loads
- * without waiting. Network and server errors are retried on the next tick; an
+ * without waiting. Timeouts, network and server errors are retried on the next tick; an
  * unknown key (404), a bad request (400) or a missing backend URL stop polling.
- * Returns a function that stops it.
+ * Returns a function that stops polling and aborts the active request.
  */
 export function pollFeed(base: string, key: string, handlers: FeedHandlers, intervalMs: number = POLL_MS): () => void {
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let activeRequest: AbortController | undefined;
   let afterSeq = 0;
 
   const tick = async () => {
     try {
-      for (;;) {
-        const page = await fetchFeed(base, key, afterSeq);
+      while (!stopped) {
+        const request = new AbortController();
+        activeRequest = request;
+        const deadline = setTimeout(() => {
+          request.abort(new DOMException("family-feed request timed out", "TimeoutError"));
+        }, FEED_REQUEST_TIMEOUT_MS);
+        const page = await fetchFeed(base, key, afterSeq, request.signal).finally(() => {
+          clearTimeout(deadline);
+          activeRequest = undefined;
+        });
         if (stopped) return;
         handlers.onPage(page);
         const top = page.events.reduce((max, e) => Math.max(max, e.seq), afterSeq);
@@ -119,6 +131,7 @@ export function pollFeed(base: string, key: string, handlers: FeedHandlers, inte
   return () => {
     stopped = true;
     clearTimeout(timer);
+    activeRequest?.abort();
   };
 }
 

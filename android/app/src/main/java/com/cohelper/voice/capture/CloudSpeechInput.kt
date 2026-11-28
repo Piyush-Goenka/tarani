@@ -13,6 +13,9 @@ import kotlin.coroutines.cancellation.CancellationException
  * [SpeechInput] through the backend: records one utterance with [recorder], wraps it as 16 kHz WAV and
  * sends it to /stt with the language left unset, so the provider detects it (plan > Speech defaults).
  *
+ * A listen of at most [SHORT_ANSWER_MAX_MS] is a yes/no answer and ends by [SHORT_ANSWER]; a longer one is
+ * a request and ends by [REQUEST]. The SpeechInput port stays as it is: maxMs alone tells them apart.
+ *
  * [stopSignals] ends a recording early (CH-50 passes the overlay's mic and stop presses). Every listen
  * subscribes to it afresh, so it must not replay old presses: the press that started a listen would
  * otherwise end it at once.
@@ -28,8 +31,14 @@ class CloudSpeechInput(
      * [BackendError] when /stt fails, and BackendError [MIC_UNAVAILABLE] when the microphone cannot record.
      */
     override suspend fun listen(maxMs: Long): Heard? {
+        val profile = if (maxMs <= SHORT_ANSWER_MAX_MS) SHORT_ANSWER else REQUEST
         val pcm = try {
-            recorder.record(maxMs = maxMs.coerceAtMost(MAX_UPLOAD_MS), stop = stopSignals)
+            recorder.record(
+                maxMs = maxMs.coerceAtMost(MAX_UPLOAD_MS),
+                minSpeechMs = profile.minSpeechMs,
+                trailingSilenceMs = profile.trailingSilenceMs,
+                stop = stopSignals,
+            )
         } catch (e: MicUnavailableException) {
             throw BackendError(MIC_UNAVAILABLE, e.message ?: "the microphone is unavailable")
         }
@@ -48,7 +57,19 @@ class CloudSpeechInput(
         return Heard(text, reply.language, reply.confidence.toFloat(), rawLanguage = reply.raw_language)
     }
 
+    /** A recording may end once it holds [minSpeechMs] of speech, after [trailingSilenceMs] of silence. */
+    data class ListenProfile(val minSpeechMs: Long, val trailingSilenceMs: Long)
+
     companion object {
+        /** Listens up to this long are yes/no answers: VoiceConfirmationUi (CH-15) listens for 7 s. */
+        const val SHORT_ANSWER_MAX_MS = 10_000L
+
+        /** A "haan" holds only a few hundred ms of speech, so end 1.2 s after it instead of at the cap. */
+        val SHORT_ANSWER = ListenProfile(minSpeechMs = 200, trailingSilenceMs = 1_200)
+
+        /** A request is a sentence with pauses, so keep the card's 600 ms of speech and 2.5 s of silence. */
+        val REQUEST = ListenProfile(minSpeechMs = 600, trailingSilenceMs = 2_500)
+
         /** The BackendError code for a microphone that cannot record (no permission, or another app holds it). */
         const val MIC_UNAVAILABLE = "mic_unavailable"
 

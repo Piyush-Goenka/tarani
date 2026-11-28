@@ -1,11 +1,11 @@
 ---
 id: CH-35
 title: Family push: join, tokens and FCM alerts
-status: todo
+status: in_progress
 priority: P0
 lane: backend
 suggested_owner: teammate-b
-owner: none
+owner: agent:claude-s2-ch-35
 estimate: M
 depends_on: [CH-34]
 owns_paths: [supabase/functions/family-join/, supabase/functions/family-token/, supabase/functions/_shared/fcm.ts, supabase/functions/_shared/alerter_push.ts, supabase/functions/_shared/alerter.ts, supabase/functions/_shared/tests/push_test.ts]
@@ -72,7 +72,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response>   // i
   3. Return 200 `{ ok: true }`.
 
 **Steps**
-- [ ] 1. Write the failing tests. They use `MemoryRepo`, a fake `PushSender` that records messages, and a mocked `fetchFn` for `FcmSender`:
+- [x] 1. Write the failing tests. They use `MemoryRepo`, a fake `PushSender` that records messages, and a mocked `fetchFn` for `FcmSender`:
 ```ts
 Deno.test("join links a member with a valid code", async () => {
   const r = await joinCall({ pair_code: "abc-234", display_name: "Rohan", fcm_token: "f1" }, appKey);
@@ -111,3 +111,7 @@ Deno.test("alerterFromEnv is a no-op without FCM settings", ...);
 
 ## Log
 - 2026-11-28 05:05 from CH-01: FamilyJoinRequest.pair_code accepts lower case, spaces and dashes (normalize after readJson); PairResponse.join_link is exactly cohelper://join?code=<pair_code>
+- 2026-11-28 05:15 from CH-03: alerterFromEnv takes (repo, env?) so the push alerter can read members; deps.ts builds dependencies lazily once per isolate, so CH-35 only replaces the body of alerterFromEnv in alerter.ts
+- 2026-11-28 05:22 claimed by agent:claude-s2-ch-35 (forced)
+- 2026-11-28 05:22 force-start approved by the human 2026-11-28 to run in parallel with CH-34 (in progress); unit tests need only the committed CH-03 code; works in worktree .worktrees/ch-35-family-push on branch ch-35-family-push
+- 2026-11-28 05:29 started in .worktrees/ch-35-family-push: baseline deno task test 69 passed, 0 failed; commit process per coordinator: the agent stages its files, the coordinator commits

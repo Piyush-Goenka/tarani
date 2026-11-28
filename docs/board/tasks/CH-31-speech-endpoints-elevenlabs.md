@@ -1,11 +1,11 @@
 ---
 id: CH-31
 title: Speech endpoints with ElevenLabs
-status: todo
+status: in_review
 priority: P0
 lane: backend
 suggested_owner: teammate-b
-owner: none
+owner: agent:claude-s2-ch-31
 estimate: M
 depends_on: [CH-03]
 owns_paths: [supabase/functions/_shared/stt.ts, supabase/functions/_shared/tts.ts, supabase/functions/_shared/stt_elevenlabs.ts, supabase/functions/_shared/tts_elevenlabs.ts, supabase/functions/_shared/tests/speech_test.ts, supabase/functions/stt/, supabase/functions/tts/]
@@ -55,7 +55,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response>   // i
 - **Errors** go through `errorResponse`. A provider failure is a 502 `provider_error`.
 
 **Steps**
-- [ ] 1. Write the failing `speech_test.ts`, with fake `Stt` and `Tts` in the deps and a mocked `fetchFn` for the adapter tests:
+- [x] 1. Write the failing `speech_test.ts`, with fake `Stt` and `Tts` in the deps and a mocked `fetchFn` for the adapter tests:
 ```ts
 Deno.test("stt normalizes the provider language", async () => {
   const res = await sttHandle(post(fixture("stt.request.hindi"), { "x-device-token": "tok" }), deps({ stt: fakeStt({ text: "namaste", raw_language: "hin", confidence: 0.9 }) }));
@@ -70,7 +70,7 @@ Deno.test("tts refuses Flash models", () => assertThrows(() => new ElevenLabsTts
 Deno.test("tts passes the requested speed", ...);              // voice_settings.speed === 0.85
 Deno.test("tts cache hit skips the provider", ...);            // the same request twice -> the provider is called once
 ```
-- [ ] 2. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the classes, then run again. Expected: PASS.
+- [x] 2. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the classes, then run again. Expected: PASS.
 - [ ] 3. With the human:
   1. Choose `ELEVENLABS_VOICE_ID`: a multilingual voice that sounds natural in Hindi and Tamil.
   2. Set the secrets (`supabase secrets set ELEVENLABS_API_KEY=... ELEVENLABS_VOICE_ID=... ELEVENLABS_STT_MODEL=... ELEVENLABS_TTS_MODEL=eleven_v4_turbo`).
@@ -85,3 +85,14 @@ Deno.test("tts cache hit skips the provider", ...);            // the same reque
 - The deployed `/stt` returns `language: "hi"` for a Hindi clip, and `/tts` returns playable MP3.
 
 ## Log
+- 2026-11-28 05:15 claimed by agent:claude-s2-ch-31 (forced)
+- 2026-11-28 05:15 force-start approved by the human 2026-11-28 to run in parallel with CH-03; edits to the CH-03 stubs stt.ts and tts.ts replace only sttFromEnv and ttsFromEnv and keep every export
+- 2026-11-28 05:22 work moved to worktree .worktrees/ch-31-speech-endpoints on branch ch-31-speech-endpoints-elevenlabs (from main bb7fc1b) per the coordinator; nothing had been written in ROOT yet; baseline deno task test in the worktree 69 passed, 0 failed
+- 2026-11-28 05:29 API check 2026-11-28, speech-to-text (ElevenLabs API reference speech-to-text/convert and the models page): verified POST https://api.elevenlabs.io/v1/speech-to-text, the xi-api-key header, multipart model_id (required) and file, optional language_code (ISO 639-1 or 639-3; unset means auto-detect), and the reply's text, language_code and language_probability (all required in the single-channel reply). Difference: scribe_v2 is now the previous model and the models page names scribe_v3 the current recommendation for recorded audio (scribe_v1 is deprecated). Kept the card's default scribe_v2 (plan, .env.example); ELEVENLABS_STT_MODEL=scribe_v3 switches it with no code change. The docs disagree on the reply's code form (examples hi-style, description hin-style); normalizeLanguage maps both
+- 2026-11-28 05:29 API check 2026-11-28, text-to-speech (text-to-speech/convert reference, models page, Eleven v4 page, changelog 2026-09-28, help center): verified POST /v1/text-to-speech/{voice_id}, xi-api-key, output_format mp3_44100_64 (allowed; the default is mp3_44100_128), body text, model_id and voice_settings with stability (default 0.5), similarity_boost (default 0.75) and speed (default 1; the help center gives 0.7 to 1.2, so 0.85 is in range). eleven_v4_turbo exists and covers all 11 reply languages; Flash v2.5 covers only hi and ta of them, so the card's reason for refusing Flash holds
+- 2026-11-28 05:29 UNVERIFIED, for the live check in step 3: (a) the docs offer eleven_v4_turbo only through the Text to Dialogue WebSocket (wss://api.elevenlabs.io/v1/text-to-dialogue/stream-input) and never say whether POST /v1/text-to-speech accepts it; (b) the Eleven v4 page says Style and Speed sliders are not available in Eleven v4, so speed 0.85 may be ignored or refused with v4 Turbo. Coded as the card says (REST endpoint, speed sent); the model comes from ELEVENLABS_TTS_MODEL, so it can change at deploy. If either fails live, the human picks: slow playback on the phone, a model with speed control, or a Text to Dialogue WebSocket adapter (new card)
+- 2026-11-28 05:29 language_code for TTS: the reference defines it as language enforcement (ISO 639-1; models that do not support the code ignore it; multilingual_v2 does not support it), and the Eleven v4 page documents it for the v4 family with ISO 639-1 codes for all 11 reply languages, so the adapter sends language_code only for eleven_v4* models
+- 2026-11-28 05:38 implementation decisions: (1) additive interface change in stt.ts and tts.ts: an optional readonly provider on Stt and Tts, plus model and voice on Tts. The handlers report the provider and key the tts cache on model and voice without hard-coding ElevenLabs, so CH-37's Sarvam classes only set these fields and never edit the handlers. Every CH-03 export and signature is kept (UnwiredStt and UnwiredTts stay, with neutral messages; CH-32's tests use them). (2) tts handle takes an optional third argument, the LruCache (default: the exported module-scope ttsCache of 200 entries), so tests inject a fresh cache. (3) tts_elevenlabs.ts reuses elevenLabsFetch exported from stt_elevenlabs.ts, because no new shared file is allowed outside owns_paths. (4) The card's consumed names match the real CH-03 exports; nothing renamed
+- 2026-11-28 05:38 behavior details: an ElevenLabs non-2xx becomes a ProviderError with ElevenLabs' status and the first 300 characters of its body (429 answers rate_limited, anything else 502 provider_error); no response becomes ProviderError status 0 (502); a reply without text or with empty audio is a ProviderError. The STT adapter trims the text, maps an empty language_code to null and clamps language_probability to 0..1. The stt.request schema caps audio_b64 at 2,000,000 characters (exactly 1,500,000 bytes), so oversized clips get the schema's own 400 first; decodeAudio's byte-exact audio_too_large check is unit-tested directly. An unknown STT_PROVIDER or TTS_PROVIDER (sarvam too, until CH-37), a missing key or voice, or a Flash model throws in the factory, which deps.ts turns into a JSON 500 for that request only. Formatted with deno fmt --line-width 120, like CH-03
+- 2026-11-28 05:38 verified: speech_test.ts 29 passed, 0 failed (the card's 7 plus 22 on contract shapes, auth and validation, cache key fields, failures not cached, LRU order, the adapters' wire format, error mapping and the env factories); five mutations (cache read removed, language_code always sent, speed dropped, Flash check off, size check off) each fail at least one test; deno task test in the worktree 98 passed, 0 failed; main 105ad72 plus this branch's files 175 passed, 0 failed; deno check of stt/index.ts and tts/index.ts and deno lint clean. No network call, key or deploy was used. Step 3 (voice choice, secrets, deploy, Hindi and Tamil clips) is left unticked for the human
+- 2026-11-28 05:39 status -> in_review: branch ch-31-speech-endpoints-elevenlabs (worktree .worktrees/ch-31-speech-endpoints, based on main bb7fc1b): 9 files staged, not committed, for the coordinator to commit as feat(backend): stt and tts endpoints with elevenlabs. speech_test.ts 29/29, worktree deno task test 98/98, main 105ad72 plus this branch 175/175, index.ts files type-check, lint clean. Voice choice, secrets, deploy and live Hindi and Tamil clips wait for the human: needs ELEVENLABS_API_KEY, a voice id and a linked Supabase project. Open: eleven_v4_turbo on the REST text-to-speech endpoint and its speed support are unverified in the docs (see Log)

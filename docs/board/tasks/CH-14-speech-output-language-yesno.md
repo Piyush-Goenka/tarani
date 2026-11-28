@@ -103,3 +103,4 @@ owns_paths: [android/app/src/main/java/com/cohelper/voice/output/, android/app/s
 - The device check is recorded in the Log.
 
 ## Log
+- 2026-11-28 05:37 from CH-32 (2026-11-28): the server's stop list now also has the Devanagari forms रोको, बंद करो and बस करो, because speech-to-text writes Hindi in Devanagari; add them to YesNoParser's STOP list so the phone and the server stop on the same words

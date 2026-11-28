@@ -1,11 +1,11 @@
 ---
 id: CH-30
 title: LLM adapters (Claude Sonnet 5.5 default, Gemini switch)
-status: todo
+status: done
 priority: P0
 lane: backend
 suggested_owner: teammate-b
-owner: none
+owner: agent:claude-s2-ch-30
 estimate: M
 depends_on: [CH-03]
 owns_paths: [supabase/functions/_shared/llm.ts, supabase/functions/_shared/llm_claude.ts, supabase/functions/_shared/llm_gemini.ts, supabase/functions/_shared/gemini_schema.ts, supabase/functions/_shared/tests/llm_test.ts]
@@ -73,7 +73,7 @@ export function llmFromEnv(env?: (name: string) => string | undefined): Llm   //
   - Google may use free-tier Gemini data to improve its products, so the demo uses placeholder names and addresses only.
 
 **Steps**
-- [ ] 1. Write the failing `llm_test.ts`. A fake client records the params, and `fetchFn` is mocked for Gemini:
+- [x] 1. Write the failing `llm_test.ts`. A fake client records the params, and `fetchFn` is mocked for Gemini:
 ```ts
 Deno.test("claude params: model, cached system, schema, effort, fallbacks", () => {
   const p = buildClaudeParams({ system: "S", user: "U", schema: SMALL, effort: "low" }, "claude-sonnet-5-5", "medium");
@@ -94,7 +94,7 @@ Deno.test("llmFromEnv defaults to claude", ...);                          // LLM
 Deno.test("gemini sends the schema and parses JSON", ...);                // mocked fetch
 ```
   The `checkStructuredOutputSchema` test expects three findings: the object is open, `a` is not required, and `maxLength` is used.
-- [ ] 2. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the files, then run again. Expected: PASS.
+- [x] 2. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the files, then run again. Expected: PASS.
 - [ ] 3. Live check, with the human's key set as a secret and never written to a file:
   1. Call `llmFromEnv().json(...)` twice from a small throwaway script. Use a system prompt longer than 512 tokens (the draft `/understand` prompt works) and a tiny schema.
   2. Record the latency of both calls in the Log.
@@ -108,3 +108,17 @@ Deno.test("gemini sends the schema and parses JSON", ...);                // moc
 - The live check shows a cache hit on the second call.
 
 ## Log
+- 2026-11-28 05:15 claimed by agent:claude-s2-ch-30 (forced)
+- 2026-11-28 05:15 force-start approved by the human 2026-11-28 to run in parallel with CH-03; edits to the CH-03 stub llm.ts are additive (checkStructuredOutputSchema first, for CH-32 and CH-33) and replace only llmFromEnv, as the stub's comment invites
+- 2026-11-28 05:19 checkStructuredOutputSchema available in _shared/llm.ts
+- 2026-11-28 05:23 moved to worktree .worktrees/ch-30-llm-adapters (branch ch-30-llm-adapters from main bb7fc1b); ROOT llm.ts restored; guard (llm.ts + tests/llm_test.ts) staged there for the commit feat(backend): structured-output schema guard; not committed by the agent: the user's CLAUDE.md requires the user's own per-commit OK; baseline deno task test in the worktree 75/75
+- 2026-11-28 05:29 claude adapter green in the worktree: llm_claude.ts (buildClaudeParams, parseClaudeMessage, ClaudeLlm, claudeLlmFromEnv) on @anthropic-ai/sdk 1.14.0 as pinned (resolves, has fallbacks 'default' and the server-side-fallback-2026-07-01 beta; deno.json untouched); llmFromEnv now returns ClaudeLlm; llm_test.ts 21/21; Gemini next
+- 2026-11-28 05:32 checkStructuredOutputSchema committed on ch-30-llm-adapters at 1fb5330 (from the staged snapshot; commit made outside this agent) and merged to main at d08c4c8
+- 2026-11-28 05:36 claude-api skill vs card: (1) with fallbacks 'default', Sonnet 5.5 retries only cyber and frontier_llm declines (on claude-sonnet-5); bio, reasoning_extraction and general_harms declines return as refusal, so ProviderError 422; (2) the skill recommends messages.parse() with Zod; kept beta.messages.create with output_config.format, which the skill documents for raw JSON Schema (endpoints validate with Ajv); (3) typed with SDK types instead of the card's unknown: ClaudeClient.create, buildClaudeParams and parseClaudeMessage use Anthropic.Beta.MessageCreateParamsNonStreaming and BetaMessage, per the card's SDK-types bullet; tests compare whole system and messages values instead of p.system[0]
+- 2026-11-28 05:36 choices: max_tokens is maxOutputTokens ?? 16000; an image type Claude cannot read throws ProviderError 500 before any call; usage (input, cache read, output tokens, served model) is logged in json(), so parse stays pure; not-JSON errors carry only the text length; llmFromEnv lowercases LLM_PROVIDER and throws on unknown values or missing keys; CH-03 names used as they are (Effort, LlmJsonRequest, Llm, UnwiredLlm kept, llmFromEnv, Env, requireEnv, ProviderError); deno.json SDK pin 1.14.0 unchanged
+- 2026-11-28 05:36 gemini done: REST generateContent with generationConfig.responseJsonSchema (listed in the current generateContent reference), so toGeminiSchema and gemini_schema.ts were not needed (the card's fallback path); images as inlineData/mimeType, the reference's names for inline_data; x-goog-api-key header; GEMINI_MODEL required with no default (pin it from GET /v1beta/models; a models/ prefix is accepted); the schema guard runs for Gemini too; blocked prompt or non-STOP finish gives 422, MAX_TOKENS 502; not run live (needs GEMINI_API_KEY); Google's JSON Schema docs do not list const
+- 2026-11-28 05:36 step 3 live check not run: needs ANTHROPIC_API_KEY; a throwaway script outside the repo is ready (path in the agent's report)
+- 2026-11-28 05:36 status -> in_review: branch ch-30-llm-adapters: guard committed at 1fb5330 (merged to main d08c4c8); the Claude adapter and Gemini switch are staged in the worktree but not committed, because the user's CLAUDE.md needs the user's own OK for each commit (message: feat(backend): claude sonnet 5.5 json adapter with gemini switch); llm_test.ts 27/27, deno task test in the worktree 96/96, deno fmt (width 120) and deno lint clean; live cache check waits for the human: needs ANTHROPIC_API_KEY
+- 2026-11-28 05:37 part 1 merged into main: commit 1fb5330 (checkStructuredOutputSchema), merge d08c4c8
+- 2026-11-28 05:38 review note from lead agent:claude-lead-2 (non-blocking): llm_claude.ts matches the current Claude API reference (no thinking field, no sampling params, output_config.format json_schema plus effort, fallbacks default with server-side-fallback-2026-07-01, cached system block, refusal and max_tokens checked first). One gap: new Anthropic({ apiKey }) keeps the SDK defaults (10 min timeout, 2 retries), but the phone gives up after 15 s (understand) and 20 s (agent-step) per CH-25. Suggest a per-request timeout just under the phone's (for example 13 s understand, 18 s agent-step) and maxRetries 0 or 1, so a slow call ends as provider_error instead of running and retrying after the parent already heard the network phrase
+- 2026-11-28 05:39 status -> done: merged into main: commits 1fb5330 and aae65bc, merges d08c4c8 and 430c4be; main backend 199/199. The live cache check (step 3) moves to CH-38 step 4; a ready script is in the coordinator's scratchpad (ch30_live_check.ts)

@@ -1,11 +1,11 @@
 ---
 id: CH-32
 title: understand endpoint
-status: todo
+status: in_review
 priority: P0
 lane: backend
 suggested_owner: teammate-b
-owner: none
+owner: agent:claude-s2-ch-32
 estimate: L
 depends_on: [CH-30]
 owns_paths: [supabase/functions/understand/]
@@ -56,7 +56,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response>
   6. Always set `reply_language` to the request's value.
 
 **Steps**
-- [ ] 1. Write the failing `understand_test.ts` (a `FakeLlm` returns queued replies and records its calls):
+- [x] 1. Write the failing `understand_test.ts` (a `FakeLlm` returns queued replies and records its calls):
 ```ts
 Deno.test("stop words skip the LLM", async () => { for (const w of ["ruko", "stop", "रुको"]) {
   const r = await call({ transcript: w }); assertEquals(r.intent, "stop"); } assertEquals(llm.calls.length, 0); });
@@ -74,7 +74,7 @@ Deno.test("scam mode is described in the user prompt", ...);      // <mode>scam_
 Deno.test("user prompt lists saved place labels only", ...);      // labels yes, lat/lng no
 Deno.test("requires a device token", ...);                        // 401
 ```
-- [ ] 2. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the files, then run again. Expected: PASS.
+- [x] 2. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the files, then run again. Expected: PASS.
 - [ ] 3. Deploy with `supabase functions deploy understand`. Then run a quality check: send these 12 utterances against the real model and record each intent and `say` in the Log.
   - Hindi: "mandir ke liye auto bula do", "ek kilo shimla mirch mangwa do", "Rajiv Chowk kaise jaun metro se", "dawai le li".
   - Hinglish: "mujhe Dr Sharma ke clinic jaana hai".
@@ -95,3 +95,14 @@ Deno.test("requires a device token", ...);                        // 401
 
 ## Log
 - 2026-11-28 05:05 from CH-01: the understand.response schema requires slots to be exactly {} for stop, smalltalk, refuse_payment and unknown; clarifying replies may keep their intent with destination_query "" or items []
+- 2026-11-28 05:15 claimed by agent:claude-s2-ch-32 (forced)
+- 2026-11-28 05:15 force-start approved by the human 2026-11-28 to run in parallel with CH-30 (building now); tests use a FakeLlm, so only the Llm interface and checkStructuredOutputSchema are needed from _shared/llm.ts
+- 2026-11-28 05:34 code lives in worktree .worktrees/ch-32-understand-endpoint, branch ch-32-understand-endpoint, fast-forwarded to main d08c4c8 for checkStructuredOutputSchema; nothing was ever written under ROOT/supabase/functions/understand/
+- 2026-11-28 05:34 names: _shared matched the card (Deps, requireDevice, readJson, json, errorResponse, phrase); the Ajv check is contractErrors from http.ts. Extra exports beyond the card: buildRetryPrompt (prompt.ts), apologyReply and STOP_WORDS (precheck.ts)
+- 2026-11-28 05:34 precheck: a transcript made only of stop words counts, repeats included (ruko ruko, Bas karo, ruko!), after NFC, lower case, dropping punctuation, the danda and zero-width joiners; a stop word inside a longer request (thoda ruko phir auto bulao) goes to the model. Blank means blank after trim, as the card says
+- 2026-11-28 05:34 retry: the second user prompt is the first one plus <last_output> (the rejected JSON, so the Ajv paths have context) plus the card's sentence Your last output was invalid: <errors>. Return valid JSON only. An unknown CLAUDE_UNDERSTAND_EFFORT (not low, medium or high, any case) falls back to low with a console.warn. Provider errors (refusal, 429, 5xx) go out through errorResponse as 502 or 429, not as the apology
+- 2026-11-28 05:34 prompt choices beyond the card: destination_query and to_query in English letters (CH-18 matches saved labels inside destination_query); a clarifying question names the task, because the next request carries only pending_question and the answer; grocery read-backs say Cash on Delivery; Hindi avoids gendered first-person verbs, like phrases.ts. Four examples, none of them one of the 12 quality-check utterances. User prompt escapes < and > in every data field, so a transcript cannot close its tag or forge <mode>
+- 2026-11-28 05:34 step 3 left for the human: deploy and the 12-utterance check need the CH-30 adapter, ANTHROPIC_API_KEY and a linked Supabase project. That live call is also the first proof that the API compiles MODEL_SCHEMA (its {} slot branch is an empty closed object)
+- 2026-11-28 05:34 open question: CH-14's STOP list has bas karo, band karo and roko only in Latin letters; Scribe writes Hindi speech in Devanagari (बस करो, बंद करो, रोको), so those reach the model, which the prompt maps to stop, instead of the instant precheck. Add the Devanagari forms to both lists?
+- 2026-11-28 05:34 status -> in_review: branch ch-32-understand-endpoint at d08c4c8 with the 6 files under supabase/functions/understand/ staged, not committed (the coordinator commits); understand tests 37/37 and full deno task test 112 passed 0 failed in the worktree, deno lint and deno check index.ts clean; deploy and the 12-utterance quality check wait for the human: they need the CH-30 adapter, ANTHROPIC_API_KEY and a linked Supabase project
+- 2026-11-28 05:37 merged into main: commit bdd7d3a, merge 2caa933 (main 146/146 backend, 185/185 contracts). Follow-ups decided by the coordinator: Devanagari stop words, and a refusal (ProviderError 422) answers with the apology instead of a 502

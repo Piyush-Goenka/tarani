@@ -1,11 +1,11 @@
 ---
 id: CH-33
 title: agent-step endpoint
-status: todo
+status: in_review
 priority: P0
 lane: backend
 suggested_owner: teammate-a
-owner: none
+owner: agent:claude-s2-ch-33
 estimate: M
 depends_on: [CH-30]
 owns_paths: [supabase/functions/agent-step/]
@@ -69,7 +69,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response>
   4. If it is still invalid, return `{ action: { type: "done", success: false, result: phrase("apology", lang) }, narration: "", thought: "invalid model output" }`.
 
 **Steps**
-- [ ] 1. Write the failing `agent_step_test.ts`:
+- [x] 1. Write the failing `agent_step_test.ts`:
 ```ts
 Deno.test("compact masks sensitive text", () => assertStringIncludes(compactSnapshot(snap("upi-pin")), '"***"'));
 Deno.test("compact uses centre coordinates", () => assertMatch(compactSnapshot(snap("uber-ride-select")), /\[\d+\] \w+ "Confirm Uber Go" \(clickable\) @\d+,\d+/));
@@ -85,7 +85,7 @@ Deno.test("flat schema follows the structured-output rules", () => assertEquals(
 Deno.test("system prompt states the consent rule", () => assertStringIncludes(buildSystemPrompt(), "return confirm_consequential first"));
 ```
   `snap(name)` builds a `ScreenSnapshot` from `contracts/fixtures/agent-step.request.uber-confirm.json`, or from small inline fixtures. Never parse XML on the server.
-- [ ] 2. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the files, then run again. Expected: PASS.
+- [x] 2. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the files, then run again. Expected: PASS.
 - [ ] 3. Deploy with `supabase functions deploy agent-step`. Send `agent-step.request.uber-confirm` to the real model five times. Record in the Log the actions returned and the latency of each. Expected: a `confirm_consequential` or a tap on a real node every time, and no invalid output. From the second call on, the function logs should show `cache_read_input_tokens` above 0, because the system prompt is cached. If a step takes more than about 4 s, try `CLAUDE_AGENT_EFFORT=low` and compare.
 - [ ] 4. Ask the human to approve the commit `feat(backend): agent-step endpoint`.
 
@@ -95,3 +95,11 @@ Deno.test("system prompt states the consent rule", () => assertStringIncludes(bu
 
 ## Log
 - 2026-11-28 05:05 from CH-01: the contract enforces narration <= 80 and thought <= 200 characters (code points), which a flat model schema cannot carry, so clamp both (LIMITS in contracts/ts/types.ts) before returning
+- 2026-11-28 05:15 claimed by agent:claude-s2-ch-33 (forced)
+- 2026-11-28 05:15 force-start approved by the human 2026-11-28 to run in parallel with CH-30 (building now); tests use a FakeLlm, so only the Llm interface and checkStructuredOutputSchema are needed from _shared/llm.ts
+- 2026-11-28 05:30 working in worktree .worktrees/ch-33-agent-step-endpoint on branch ch-33-agent-step-endpoint (from main, fast-forwarded to d08c4c8 for checkStructuredOutputSchema); red step: agent_step_test.ts with the card's 11 tests plus 23 more, against stubs: 33 of 34 fail at runtime, the tree type-checks
+- 2026-11-28 05:34 step 2 done: agent-step tests 34 of 34 green (the card's 11 plus compaction format, masking, tag spoofing, validate cases, a flat round trip of all 12 action fixtures, prompt rules, retry, clamping, screenshot, effort, 401, 400 and 502); full deno task test in the worktree: 109 passed, 0 failed; deno fmt (width 120), deno lint and deno check index.ts are clean. Exported names match the card; the handler also uses errorResponse and contractErrors (http.ts) and the Effort type (llm.ts)
+- 2026-11-28 05:34 decisions beyond the card: (1) each model action is checked against its contract variant (agent-action $defs/<type>) before validateAction, per plan Backend shapes, and contract errors use the same single retry; (2) the retry note adds the rejected action after the errors; (3) CLAUDE_AGENT_EFFORT is case-insensitive and an unknown value falls back to medium with a warning; (4) compactSnapshot keeps each node on one line (whitespace collapsed, text and desc JSON-quoted), swaps < and > in screen text for ‹ and › so it cannot close the <screen> tag, and writes View for an empty class; (5) narration and thought are clamped by code points with LIMITS, at the last space when it falls in the second half; (6) the fixed system prompt (5940 chars, about 1300 tokens, above the 512-token cache minimum) lists the allowlist from allowlist.json; (7) provider errors, a refusal included, still become 502 (or 429) through errorResponse
+- 2026-11-28 05:34 step 3 (deploy and the five live calls) is left for the human: it needs the CH-30 Claude adapter on main, ANTHROPIC_API_KEY as a Supabase secret and a linked project. FLAT_SCHEMA has 15 nullable anyOf fields; if the live call returns a 400 about the schema, look there first
+- 2026-11-28 05:35 status -> in_review: branch ch-33-agent-step-endpoint (worktree .worktrees/ch-33-agent-step-endpoint) has no commit of its own: HEAD is main at d08c4c8, and the 7 new files under supabase/functions/agent-step/ are staged for the coordinator to commit as feat(backend): agent-step endpoint; verified: agent-step tests 34 of 34, full deno task test 109 passed 0 failed, fmt, lint and check clean; deploy and the five live calls wait for the human: needs the CH-30 adapter, ANTHROPIC_API_KEY and a linked Supabase project
+- 2026-11-28 05:37 merged into main: commit 9549abd, merge 105ad72 (main 146/146 backend). Follow-ups decided by the coordinator: a task_failed phrase for done(false), and a refusal (ProviderError 422) answers done(false) instead of a 502

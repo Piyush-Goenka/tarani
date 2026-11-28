@@ -1,46 +1,92 @@
 package com.cohelper.setup
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cohelper.core.ports.Role
 import com.cohelper.ui.LocalAppGraph
 import com.cohelper.ui.LocalNavController
 import com.cohelper.ui.Routes
-import com.cohelper.ui.theme.BigButton
-import com.cohelper.ui.theme.ElderDimens
 import kotlinx.coroutines.launch
 
 /**
- * One-time setup, route "setup", shown while the role is UNSET. A placeholder until CH-23: it only asks
- * the first question, who uses this phone, saves the role and opens that mode's start route.
+ * One-time setup, route "setup" (CH-23). It opens on a fresh install (role UNSET) at the role question.
+ * "This phone is for my parent" saves role PARENT and walks through the wizard: welcome, pair,
+ * permissions, saved places, reminders, safety, done. "I am family" saves role FAMILY and opens the
+ * family route (CH-26). Opened again on a parent's phone, it starts at the welcome step with the saved
+ * values filled in. Each step saves as it goes, so leaving half way keeps what was done.
  */
 @Composable
 fun SetupRoute() {
     val graph = LocalAppGraph.current
     val nav = LocalNavController.current
     val scope = rememberCoroutineScope()
-
-    fun choose(role: Role, route: String) {
-        scope.launch {
-            graph.settings.update { it.copy(role = role) }
-            nav.navigate(route) { popUpTo(Routes.SETUP) { inclusive = true } }
-        }
+    val settings by graph.settings.settings.collectAsStateWithLifecycle()
+    var step by rememberSaveable {
+        mutableStateOf(if (graph.settings.settings.value.role == Role.PARENT) SetupStep.WELCOME else SetupStep.ROLE)
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize().padding(ElderDimens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(ElderDimens.Gap),
-    ) {
-        Text(text = "Co-helper setup", style = MaterialTheme.typography.headlineLarge)
-        Text(text = "Setup placeholder (CH-23). Who uses this phone?", style = MaterialTheme.typography.bodyLarge)
-        BigButton(text = "This phone is for my parent", onClick = { choose(Role.PARENT, Routes.HOME) })
-        BigButton(text = "I am family", onClick = { choose(Role.FAMILY, Routes.FAMILY) })
+    // System back walks back through the steps; on the first step it leaves as usual.
+    BackHandler(enabled = step.previous() != null) { step.previous()?.let { step = it } }
+
+    val back: () -> Unit = { step.previous()?.let { step = it } }
+    val next: () -> Unit = { step.next()?.let { step = it } }
+    val leaveSetup: () -> Unit = { nav.popBackStack() }
+
+    fun finishAt(route: String) = nav.navigate(route) { popUpTo(Routes.SETUP) { inclusive = true } }
+
+    when (step) {
+        SetupStep.ROLE -> RoleScreen(
+            onParent = {
+                scope.launch {
+                    graph.settings.update { it.copy(role = Role.PARENT) }
+                    step = SetupStep.WELCOME
+                }
+            },
+            onFamily = {
+                scope.launch {
+                    graph.settings.update { it.copy(role = Role.FAMILY) }
+                    finishAt(Routes.FAMILY)
+                }
+            },
+            // On a fresh install setup is the first screen, so there is nothing to go back to.
+            onBack = if (nav.previousBackStackEntry != null) leaveSetup else null,
+        )
+        SetupStep.WELCOME -> WelcomeScreen(
+            settings = settings,
+            onBack = back,
+            onNext = { name, home ->
+                scope.launch {
+                    graph.settings.update { it.copy(parentName = name, homeLanguage = home) }
+                    step = SetupStep.PAIR
+                }
+            },
+        )
+        SetupStep.PAIR -> PairScreen(graph = graph, settings = settings, onBack = back, onNext = next)
+        SetupStep.PERMISSIONS -> PermissionsScreen(
+            graph = graph,
+            onPair = { step = SetupStep.PAIR },
+            onBack = back,
+            onNext = next,
+        )
+        SetupStep.PLACES -> PlacesScreen(graph = graph, settings = settings, onBack = back, onNext = next)
+        SetupStep.REMINDERS -> RemindersScreen(graph = graph, settings = settings, onBack = back, onNext = next)
+        SetupStep.SAFETY -> SafetyScreen(graph = graph, settings = settings, onBack = back, onNext = next)
+        SetupStep.DONE -> DoneScreen(
+            graph = graph,
+            settings = settings,
+            onBack = back,
+            onTestVoice = {
+                scope.launch {
+                    graph.settings.update { if (it.role == Role.UNSET) it.copy(role = Role.PARENT) else it }
+                    finishAt(Routes.HOME)
+                }
+            },
+        )
     }
 }

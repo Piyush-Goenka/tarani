@@ -4,7 +4,7 @@
 import { assert, assertEquals, assertFalse, assertStringIncludes } from "@std/assert";
 import { Ajv2020 } from "ajv";
 import { NoopAlerter } from "../_shared/alerter.ts";
-import { INTENTS, type UnderstandRequest, type UnderstandResponse } from "../_shared/contracts/types.ts";
+import { INTENTS, type Lang, type UnderstandRequest, type UnderstandResponse } from "../_shared/contracts/types.ts";
 import type { Deps } from "../_shared/deps.ts";
 import { envFrom } from "../_shared/env.ts";
 import { contractErrors, ProviderError } from "../_shared/http.ts";
@@ -115,6 +115,32 @@ async function quietly<T>(fn: () => Promise<T>): Promise<T> {
     console.warn = warn;
     console.error = error;
   }
+}
+
+/** Runs fn and returns what it printed with console.warn, with console.error silenced. */
+async function warnings<T>(fn: () => Promise<T>): Promise<{ result: T; warned: string[] }> {
+  const { warn, error } = console;
+  const warned: string[] = [];
+  console.warn = (...args: unknown[]) => warned.push(args.map(String).join(" "));
+  console.error = () => {};
+  try {
+    return { result: await fn(), warned };
+  } finally {
+    console.warn = warn;
+    console.error = error;
+  }
+}
+
+/** The apology reply in `lang`, written out here rather than taken from precheck.ts. */
+function apologyIn(lang: Lang): UnderstandResponse {
+  return {
+    intent: "unknown",
+    slots: {},
+    reply_language: lang,
+    say: phrase("apology", lang),
+    needs_confirmation: false,
+    clarifying_question: null,
+  };
 }
 
 /** CH-14's STOP list, copied from the card so the test does not trust precheck.ts's own copy. */
@@ -245,6 +271,21 @@ Deno.test("every word on CH-14's STOP list stops, with the stopped phrase", () =
       clarifying_question: null,
     }, w);
   }
+});
+
+Deno.test("the Devanagari forms of roko, band karo and bas karo stop without the model", async () => {
+  const { llm, call } = await harness();
+  for (const w of ["रोको", "बंद करो", "बस करो"]) {
+    assertEquals(await call({ transcript: w }), {
+      intent: "stop",
+      slots: {},
+      reply_language: "hi",
+      say: phrase("stopped", "hi"),
+      needs_confirmation: false,
+      clarifying_question: null,
+    }, w);
+  }
+  assertEquals(llm.calls.length, 0);
 });
 
 Deno.test("stop words ignore case, punctuation, spacing and repeats", () => {
@@ -498,6 +539,34 @@ Deno.test("a provider failure is a 502 provider_error, and a rate limit a 429", 
     assertEquals(body.error.code, code);
     assertEquals(contractErrors("error", "response", body), []);
   }
+});
+
+Deno.test("a model refusal (ProviderError 422) gets the apology, not a network error", async () => {
+  const { llm, call } = await harness();
+  llm.queue(new ProviderError("claude", 422, "refusal: general_harms"));
+  const { result, warned } = await warnings(() => call());
+  assertEquals(result, apologyIn("hi"));
+  assertEquals(llm.calls.length, 1);
+  assertEquals(warned.length, 1);
+  assertStringIncludes(warned[0], "refusal: general_harms");
+  assertFalse(warned[0].includes(request().transcript), "the warning never carries the transcript");
+});
+
+Deno.test("a refusal on the retry gets the apology too", async () => {
+  const { llm, call } = await harness();
+  llm.queue({ intent: "ride" }, new ProviderError("claude", 422, "refusal: cyber"));
+  assertEquals(await quietly(() => call({ reply_language: "en" })), apologyIn("en"));
+  assertEquals(llm.calls.length, 2);
+});
+
+Deno.test("a max_tokens failure (ProviderError 502) is still a 502 provider_error", async () => {
+  const { llm, post } = await harness();
+  llm.queue(new ProviderError("claude", 502, "max_tokens"));
+  const res = await quietly(() => post(fixture("understand.request.ride-hi")));
+  assertEquals(res.status, 502);
+  const body = await res.json();
+  assertEquals(body.error.code, "provider_error");
+  assertEquals(contractErrors("error", "response", body), []);
 });
 
 Deno.test("a provider failure on the retry is still a provider error", async () => {

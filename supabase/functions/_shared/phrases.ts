@@ -1,30 +1,67 @@
-// Fixed sentences the server speaks without asking a model: the apology when a model reply stays
-// invalid, the stop acknowledgement, and so on. English and Hindi for now; CH-53 adds the other
-// reply languages. Hindi avoids gendered first-person verbs ("रोक दिया है", not "रुक गया").
+// Fixed sentences for server replies that do not need a model.
 import type { Lang } from "./contracts/types.ts";
 
 export type PhraseKey = "apology" | "network" | "no_payment" | "stopped";
 
-const PHRASES: Record<PhraseKey, { en: string } & Partial<Record<Lang, string>>> = {
+const PHRASES: Record<PhraseKey, Record<Lang, string>> = {
   apology: {
     en: "Sorry, I could not understand that. Please say it again.",
     hi: "माफ़ कीजिए, बात समझ नहीं आई। कृपया फिर से बोलिए।",
+    bn: "দুঃখিত, বুঝতে পারিনি। আবার বলুন।",
+    ta: "மன்னிக்கவும், புரியவில்லை. மீண்டும் சொல்லுங்கள்.",
+    te: "క్షమించండి, అర్థం కాలేదు. మళ్లీ చెప్పండి.",
+    mr: "माफ करा, समजलं नाही. पुन्हा सांगा.",
+    gu: "માફ કરશો, સમજાયું નહીં. ફરીથી કહો.",
+    kn: "ಕ್ಷಮಿಸಿ, ಅರ್ಥವಾಗಲಿಲ್ಲ. ಮತ್ತೊಮ್ಮೆ ಹೇಳಿ.",
+    ml: "ക്ഷമിക്കണം, മനസ്സിലായില്ല. വീണ്ടും പറയാമോ?",
+    pa: "ਮਾਫ਼ ਕਰਨਾ, ਸਮਝ ਨਹੀਂ ਆਈ। ਫਿਰ ਦੱਸੋ ਜੀ।",
+    or: "କ୍ଷମା କରିବେ, ବୁଝିପାରିଲି ନାହିଁ। ପୁଣି କହନ୍ତୁ।",
   },
   network: {
-    en: "The internet is not working right now. Please try again in a little while.",
+    en:
+      "The internet is not working right now. Please try again in a little while.",
     hi: "अभी इंटरनेट ठीक से नहीं चल रहा है। थोड़ी देर बाद फिर से कोशिश कीजिए।",
+    bn: "এখন ইন্টারনেট চলছে না। একটু পরে চেষ্টা করুন।",
+    ta: "இணையம் இப்போது வேலை செய்யவில்லை. சற்று நேரம் கழித்து முயலுங்கள்.",
+    te: "ఇప్పుడు ఇంటర్నెట్ పనిచేయడం లేదు. కాసేపయ్యాక మళ్లీ ప్రయత్నించండి.",
+    mr: "सध्या इंटरनेट चालत नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.",
+    gu: "અત્યારે ઇન્ટરનેટ ચાલતું નથી. થોડી વાર પછી ફરી પ્રયાસ કરો.",
+    kn: "ಈಗ ಇಂಟರ್ನೆಟ್ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ. ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.",
+    ml: "ഇപ്പോൾ ഇന്റർനെറ്റ് പ്രവർത്തിക്കുന്നില്ല. കുറച്ചു കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ.",
+    pa: "ਹੁਣ ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਚੱਲ ਰਿਹਾ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    or: "ଏବେ ଇଣ୍ଟରନେଟ୍ ଚାଲୁନାହିଁ। ଟିକେ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
   },
   no_payment: {
-    en: "Co-helper never handles money or payments. Please ask your family to help with this.",
-    hi: "Co-helper पैसे या पेमेंट का काम कभी नहीं करता। इसके लिए अपने परिवार से मदद लीजिए।",
+    en:
+      "Co-helper never handles money or payments. Please ask your family to help with this.",
+    hi:
+      "Co-helper पैसे या पेमेंट का काम कभी नहीं करता। इसके लिए अपने परिवार से मदद लीजिए।",
+    bn: "কো-হেল্পার টাকা বা পেমেন্ট সামলায় না। পরিবারের সাহায্য নিন।",
+    ta: "கோ-ஹெல்பர் பணப் பரிவர்த்தனைகளைச் செய்யாது. குடும்பத்தினரிடம் உதவி கேளுங்கள்.",
+    te: "కో-హెల్పర్ డబ్బు, చెల్లింపుల పనులు చేయదు. కుటుంబ సభ్యుల సహాయం తీసుకోండి.",
+    mr: "को-हेल्पर पैशांचे व्यवहार करत नाही. घरच्यांची मदत घ्या.",
+    gu: "કો-હેલ્પર પૈસાની લેવડદેવડ કરતું નથી. પરિવારની મદદ લો.",
+    kn: "ಕೋ-ಹೆಲ್ಪರ್ ಹಣದ ವ್ಯವಹಾರ ಮಾಡುವುದಿಲ್ಲ. ಮನೆಯವರ ಸಹಾಯ ಕೇಳಿ.",
+    ml: "കോ-ഹെൽപ്പർ പണമിടപാടുകൾ ചെയ്യില്ല. വീട്ടുകാരുടെ സഹായം ചോദിക്കൂ.",
+    pa: "ਕੋ-ਹੈਲਪਰ ਪੈਸੇ ਦਾ ਲੈਣ-ਦੇਣ ਨਹੀਂ ਕਰਦਾ। ਪਰਿਵਾਰ ਦੀ ਮਦਦ ਲਓ ਜੀ।",
+    or: "କୋ-ହେଲ୍ପର ଟଙ୍କା କାରବାର କରେ ନାହିଁ। ପରିବାରର ସାହାଯ୍ୟ ନିଅନ୍ତୁ।",
   },
   stopped: {
     en: "Okay, I have stopped.",
     hi: "ठीक है, रोक दिया है।",
+    bn: "ঠিক আছে, থামিয়ে দিয়েছি।",
+    ta: "சரி, நிறுத்திவிட்டேன்.",
+    te: "సరే, ఆపేశాను.",
+    mr: "ठीक आहे, थांबवलं आहे.",
+    gu: "ઠીક છે, અટકાવી દીધું છે.",
+    kn: "ಸರಿ, ನಿಲ್ಲಿಸಿದ್ದೇನೆ.",
+    ml: "ശരി, നിർത്തി.",
+    pa: "ਠੀਕ ਹੈ, ਰੋਕ ਦਿੱਤਾ ਹੈ।",
+    or: "ଠିକ୍ ଅଛି, ବନ୍ଦ କରିଦେଲି।",
   },
 };
 
-/** The phrase in `lang`, or in English when that language has no translation yet. */
+/** The fixed phrase in a supported reply language. */
 export function phrase(key: PhraseKey, lang: Lang): string {
   const entry = PHRASES[key];
   return entry[lang] ?? entry.en;

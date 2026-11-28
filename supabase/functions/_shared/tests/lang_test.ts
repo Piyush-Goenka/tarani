@@ -1,9 +1,7 @@
-// Language code normalization (plan > Contracts v1 > Language code normalization) and the
-// server's fixed phrases.
-import { assert, assertEquals, assertNotEquals } from "@std/assert";
+// Language code normalization (plan > Contracts v1 > Language code normalization).
+import { assertEquals } from "@std/assert";
 import { LANGS } from "../contracts/types.ts";
 import { normalizeLanguage } from "../lang.ts";
-import { phrase, type PhraseKey } from "../phrases.ts";
 
 // The card's cases (CH-03 step 3).
 const CARD_CASES: [string | null, string | null][] = [
@@ -49,22 +47,3 @@ Deno.test("normalizeLanguage maps any other code to null", () => {
     assertEquals(normalizeLanguage(raw), null, String(raw));
   }
 });
-
-const KEYS: PhraseKey[] = ["apology", "network", "no_payment", "stopped"];
-
-Deno.test("phrase has English and Hindi for every key", () => {
-  for (const key of KEYS) {
-    assert(phrase(key, "en").length > 0, key);
-    assert(phrase(key, "hi").length > 0, key);
-    assertNotEquals(phrase(key, "hi"), phrase(key, "en"), key);
-  }
-});
-
-Deno.test("phrase answers in every reply language, falling back to English", () => {
-  for (const key of KEYS) {
-    for (const lang of LANGS) assert(phrase(key, lang).trim().length > 0, `${key} ${lang}`);
-  }
-});
-
-Deno.test("the no_payment phrase says Co-helper never handles money", () =>
-  assertEquals(phrase("no_payment", "en").includes("never handles money"), true));

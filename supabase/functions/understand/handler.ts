@@ -1,12 +1,12 @@
 // POST /understand (CH-32): what the parent said becomes an intent, typed slots and one sentence in
 // their language (plan > Contracts v1 > /understand). Stop words and blank input are answered
 // without the model. Otherwise the model fills MODEL_SCHEMA, the server adds reply_language, and
-// the result must pass the full contract; one retry tells the model what was wrong, and a reply
-// that is still invalid becomes the apology, so the phone always gets a speakable answer.
+// the result must pass the full contract; one retry tells the model what was wrong. A reply that
+// is still invalid, or a refusal, becomes the apology, so the phone always gets a speakable answer.
 import { requireDevice } from "../_shared/auth.ts";
 import type { Lang, UnderstandRequest, UnderstandResponse } from "../_shared/contracts/types.ts";
 import type { Deps } from "../_shared/deps.ts";
-import { contractErrors, errorResponse, json, readJson } from "../_shared/http.ts";
+import { contractErrors, errorResponse, json, ProviderError, readJson } from "../_shared/http.ts";
 import type { Effort } from "../_shared/llm.ts";
 import { apologyReply, precheck } from "./precheck.ts";
 import { buildRetryPrompt, buildSystemPrompt, buildUserPrompt } from "./prompt.ts";
@@ -31,7 +31,9 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 /**
  * Asks the model, then checks its reply (with the request's reply_language) against the full
  * understand.response contract. An invalid reply is retried once with the problems added; after
- * that the apology goes back. Provider errors propagate, and handle turns them into 502 or 429.
+ * that the apology goes back. A refusal also gets the apology, because the phone speaks any error
+ * response as a network failure; every other provider error propagates, and handle turns it into
+ * 502 or 429.
  */
 async function understand(request: UnderstandRequest, deps: Deps): Promise<UnderstandResponse> {
   const lang = request.reply_language;
@@ -40,7 +42,15 @@ async function understand(request: UnderstandRequest, deps: Deps): Promise<Under
   const effort = understandEffort(deps.env);
   let prompt = user;
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
-    const output = await deps.llm.json<unknown>({ system, user: prompt, schema: MODEL_SCHEMA, effort });
+    let output: unknown;
+    try {
+      output = await deps.llm.json<unknown>({ system, user: prompt, schema: MODEL_SCHEMA, effort });
+    } catch (err) {
+      if (!isRefusal(err)) throw err;
+      // The adapter's message names the refusal category, never what the parent said.
+      console.warn(`understand: the model declined, answering with the apology: ${err.message}`);
+      return apologyReply(lang);
+    }
     const reply = withReplyLanguage(output, lang);
     const problems = contractErrors("understand", "response", reply);
     if (problems.length === 0) return inContractOrder(reply as UnderstandResponse);
@@ -49,6 +59,11 @@ async function understand(request: UnderstandRequest, deps: Deps): Promise<Under
     prompt = buildRetryPrompt(user, output, problems);
   }
   return apologyReply(lang);
+}
+
+/** A refusal: CH-30 turns stop_reason "refusal" into ProviderError(provider, 422, "refusal: <category>"). */
+function isRefusal(err: unknown): err is ProviderError {
+  return err instanceof ProviderError && err.status === 422;
 }
 
 /** The model's object with reply_language set from the request; anything else stays as it is, to fail validation. */

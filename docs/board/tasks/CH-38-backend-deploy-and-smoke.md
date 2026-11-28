@@ -1,7 +1,7 @@
 ---
 id: CH-38
 title: Backend deploy script and contract smoke test
-status: in_progress
+status: blocked
 priority: P0
 lane: backend
 suggested_owner: teammate-b
@@ -79,14 +79,14 @@ The `_smoke` folder sits beside `_shared`, so it shares the functions' import ma
 - Each run creates one throwaway family. The `actions` table is append-only, so say in the script header that smoke data stays in the database.
 
 **Steps**
-- [ ] 1. Write the failing `smoke_test.ts`. It uses a fake `fetchFn` that routes by path and answers with the contract response fixtures, so no test touches the network:
+- [x] 1. Write the failing `smoke_test.ts`. It uses a fake `fetchFn` that routes by path and answers with the contract response fixtures, so no test touches the network:
   - `allPassAgainstFixtures`: every check is PASS, or SKIP for stt without `--wav`, and the exit code is 0.
   - `brokenReplyFails`: a reply with a required field missing is FAIL, and the exit code is 1.
   - `missingFunctionSkips`: a 404 for `agent-step` gives SKIP and no FAIL.
   - `tokensRedacted`: no full token appears in the output.
   - `envFileFiltering`: a pure helper, also used by `deploy.sh`'s documentation, drops empty values and `SUPABASE_*` names.
-- [ ] 2. Run `cd supabase/functions && deno test --allow-env --allow-read _smoke/`. Expected: FAIL. Implement the files, then run again. Expected: PASS. Then run the full `deno task test`.
-- [ ] 3. Check `deploy.sh`:
+- [x] 2. Run `cd supabase/functions && deno test --allow-env --allow-read _smoke/`. Expected: FAIL. Implement the files, then run again. Expected: PASS. Then run the full `deno task test`.
+- [x] 3. Check `deploy.sh`:
   - `bash -n supabase/deploy.sh`.
   - `--dry-run` with a throwaway env file and no linked project. Expected: the preflight messages for the missing values and link.
   - `--dry-run` with every value filled with placeholders and a fake `project-ref`. Expected: every command printed, no secret value printed, and nothing run.
@@ -103,3 +103,12 @@ The `_smoke` folder sits beside `_shared`, so it shares the functions' import ma
 - 2026-11-28 05:26 claimed by agent:claude-s2-ch-38
 - 2026-11-28 05:26 works in worktree .worktrees/ch-38-backend-deploy on branch ch-38-backend-deploy-and-smoke
 - 2026-11-28 05:39 carried over from the merged backend cards, all for step 4 once the project exists: CH-03 migration apply and append-only check; CH-30 live cache check (second call shows cache_read_input_tokens above 0); CH-34 pair, log, feed, duplicate smoke; CH-32 the 12-utterance quality check (at least 10 of 12); CH-33 five live agent-step calls on uber-confirm; CH-31 and CH-35 live checks when they merge
+- 2026-11-28 05:39 WT baseline deno task test 75 passed, 0 failed (branch from main d08c4c8). Local CLI is Supabase 3.1.0: db push targets the local database unless --remote is given, functions deploy has --no-verify-jwt, --import-map and --use-api, secrets set has --env-file; only bash 3.2 on this Mac, so deploy.sh stays bash-3.2 compatible
+- 2026-11-28 05:41 CH-31 risks to test in step 4: (1) ElevenLabs documents eleven_v4_turbo only on the Text to Dialogue WebSocket and says v4 has no speed control, so check that /tts works with it on the normal endpoint and that speed 0.85 is audible; if not, set ELEVENLABS_TTS_MODEL to a multilingual model that covers the reply languages (never Flash) or slow playback on the phone. (2) scribe_v3 is now ElevenLabs' recommended speech-to-text model; try ELEVENLABS_STT_MODEL=scribe_v3 on the Hindi and Tamil clips and keep the better one
+- 2026-11-28 05:44 worktree .worktrees/ch-38-backend-deploy is IN USE by agent:claude-s2-ch-38 (uncommitted work). Its branch tip is an old main commit, so it looks merged: do not remove it or force-delete the branch; the coordinator removes it after merging
+- 2026-11-28 05:59 steps 1-2 done: _smoke/smoke_test.ts 15 tests failed on the stubs, then 15/15 pass; full deno task test 90 passed, 0 failed (75 + 15). The fake backend checks request schemas and auth headers and chains real hashes; the CLI also passed 12/12 end to end against a localhost copy of it (--wav, --with-push)
+- 2026-11-28 06:02 step 3 done with bash 3.2: bash -n ok; dry run with a throwaway env and no link gives a FIX per missing value plus the link FIX (exit 1); dry run with placeholders and a fake project-ref prints link-free db push --remote, secrets set, one functions deploy --use-api --no-verify-jwt --import-map supabase/functions/deno.json call, the smoke command and the manual steps, with no value printed and nothing run (checked with a recording fake CLI, then with SUPABASE_BIN at ROOT/.tools/bin/supabase). shellcheck is not installed, so skipped. Extra: the non-dry path against the fake CLI sends a 0600 temp env file that the CLI's own dotenv reader decodes to exactly the intended values, and the trap deletes it, also on failure
+- 2026-11-28 06:02 CLI adaptations from the card: db push --remote (3.1.0 targets the local stack by default); functions deploy runs once for all existing functions instead of once per name, because 3.1.0 asks for confirmation per hosted change; --use-api added so no Docker is needed. Merge check: main (603e48b) now has all ten functions; in a scratch snapshot of main plus _smoke/, deno task test is 303 passed, 0 failed, and the smoke checks pass 12/12 against main's real handlers with MemoryRepo and fake providers
+- 2026-11-28 06:03 status -> in_review: branch ch-38-backend-deploy-and-smoke, staged (supabase/deploy.sh 100755, supabase/functions/_smoke/{checks,smoke,smoke_test}.ts); tests: _smoke 15 passed 0 failed, full deno task test 90 passed 0 failed, deno lint and check clean; dry runs (bash 3.2): missing values and no link give one FIX each (exit 1), placeholders with a fake project-ref print every command with no value printed and nothing run (recording fake CLI), 26/26 scripted deploy checks pass; merge check on main 603e48b: 303 passed, smoke 12/12 against the real handlers; step 4 waits for the human's Supabase project
+- 2026-11-28 06:04 status -> blocked: code merged: commit dbf0e83, merge 8b4cc5e (smoke 12/12 against the merged handlers in memory). Step 4 waits for the human: create the Supabase project, fill supabase/.env from .env.example, then run supabase/deploy.sh and the smoke command it prints. The CLI asks before each hosted change; SUPABASE_YES=1 skips the prompts
+- 2026-11-28 06:04 worktree and branch removed after the merge

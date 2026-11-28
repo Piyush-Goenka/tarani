@@ -1,11 +1,11 @@
 ---
 id: CH-36
 title: Daily digest
-status: todo
+status: in_review
 priority: P1
 lane: backend
 suggested_owner: teammate-b
-owner: none
+owner: agent:codex-digest
 estimate: S
 depends_on: [CH-35]
 owns_paths: [supabase/functions/daily-digest/, supabase/migrations/20261128000002_cron.sql]
@@ -31,12 +31,12 @@ owns_paths: [supabase/functions/daily-digest/, supabase/migrations/2026112800000
   - The cron migration enables `pg_cron` and `pg_net`, and schedules `daily-digest` at `30 15 * * *` UTC (21:00 IST). The job calls `net.http_post` with the function URL and the `x-cron-secret` header, both read from Supabase Vault (`vault.decrypted_secrets`, names `digest_url` and `cron_secret`). No secret ever appears in the SQL file.
 
 **Steps**
-- [ ] 1. Write the failing `digest_test.ts`:
+- [x] 1. Write the failing `digest_test.ts`:
   - `countsKinds`: from fixture rows, the body's counts line equals `Tasks done: 2 | Rides: 1 | Orders: 1 | Reminders taken: 1, missed: 1 | Blocked: 1 | Scam checks: 0`.
   - `nullWhenEmpty`.
   - `badCronSecret401`.
   - `sendsOnePerMember`.
-- [ ] 2. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the files, then run again. Expected: PASS.
+- [x] 2. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the files, then run again. Expected: PASS.
 - [ ] 3. With the human:
   1. Add the Vault secrets `digest_url` and `cron_secret` in the dashboard.
   2. Run `supabase db push` for the cron migration.
@@ -49,3 +49,9 @@ owns_paths: [supabase/functions/daily-digest/, supabase/migrations/2026112800000
 - A manual run delivers a digest.
 
 ## Log
+- 2026-11-28 05:39 claimed by agent:codex-digest (forced)
+- 2026-11-28 05:39 Formatter merged as 5b521ed. Starting handler and Vault-backed schedule with a fake push sender in .worktrees/codex-ch-36-daily-digest. Production FCM wiring and live delivery wait for CH-35.
+- 2026-11-28 05:41 Handler, production entry point and Vault-backed cron migration implemented. Backend worktree 208/208 tests. Production entry checks against the current CH-35 provider in a disposable snapshot. Keep the branch unmerged until CH-35 lands, then verify against main. Live cron and phone delivery remain pending.
+- 2026-11-28 05:44 from CH-35 (2026-11-28): FcmSender (supabase/functions/_shared/fcm.ts) and PushAlerter (_shared/alerter_push.ts) are on main at merge efe6107; wire the digest's production PushSender to FcmSender
+- 2026-11-28 05:44 status -> in_review: 287/287 backend tests against main efe6107 with merged CH-35. Production entry type-check and mocked Supabase/OAuth/FCM delivery passed. Awaiting Git identity for commit and merge. Live Supabase migration and family phone receipt remain pending.
+- 2026-11-28 05:45 Merged as 9f2a2f3 (commit 0288c71, Piyush-Goenka). Production entry type-check and 287/287 backend tests passed on main. Deleted the verified merged branch and clean worktree. Live Supabase migration and family phone delivery remain in review.

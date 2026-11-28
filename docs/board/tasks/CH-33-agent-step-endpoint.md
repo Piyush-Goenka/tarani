@@ -1,7 +1,7 @@
 ---
 id: CH-33
 title: agent-step endpoint
-status: in_review
+status: done
 priority: P0
 lane: backend
 suggested_owner: teammate-a
@@ -103,3 +103,9 @@ Deno.test("system prompt states the consent rule", () => assertStringIncludes(bu
 - 2026-11-28 05:34 step 3 (deploy and the five live calls) is left for the human: it needs the CH-30 Claude adapter on main, ANTHROPIC_API_KEY as a Supabase secret and a linked project. FLAT_SCHEMA has 15 nullable anyOf fields; if the live call returns a 400 about the schema, look there first
 - 2026-11-28 05:35 status -> in_review: branch ch-33-agent-step-endpoint (worktree .worktrees/ch-33-agent-step-endpoint) has no commit of its own: HEAD is main at d08c4c8, and the 7 new files under supabase/functions/agent-step/ are staged for the coordinator to commit as feat(backend): agent-step endpoint; verified: agent-step tests 34 of 34, full deno task test 109 passed 0 failed, fmt, lint and check clean; deploy and the five live calls wait for the human: needs the CH-30 adapter, ANTHROPIC_API_KEY and a linked Supabase project
 - 2026-11-28 05:37 merged into main: commit 9549abd, merge 105ad72 (main 146/146 backend). Follow-ups decided by the coordinator: a task_failed phrase for done(false), and a refusal (ProviderError 422) answers done(false) instead of a 502
+- 2026-11-28 05:42 from CH-02: the Android Allowlist matches tel: entries exactly, because prefix matching would let tel:1930 dial tel:19301234; validateAction should match tel: URLs exactly too
+- 2026-11-28 05:44 worktree .worktrees/ch-33-agent-step-endpoint is IN USE by agent:claude-s2-ch-33 (uncommitted follow-up work). Its branch tip is an old main commit, so it looks merged: do not remove it or force-delete the branch; the coordinator removes it after merging
+- 2026-11-28 05:46 follow-up (coordinator's decisions), staged on branch ch-33-agent-step-endpoint after a fast-forward to main 999adae, no commit: (1) new phrase key task_failed in _shared/phrases.ts, an additive shared-file change the coordinator approved; done(false) now speaks task_failed instead of apology. CH-53 had made every key carry all 11 languages, and phrases_test requires each to differ from English, so the given en and hi are joined by bn, ta, te, mr, gu, kn, ml, pa and or, composed from CH-53's own wording for sorry, try again and ask family for help in each language: a native speaker should check those nine. phrases_test KEYS gains task_failed. (2) a model refusal (ProviderError 422) now returns 200 done(false) with task_failed and thought 'model refused', and warns only the error message; every other provider error keeps its mapping (502 and 503 give 502, 429 stays 429)
+- 2026-11-28 05:46 also, from the CH-02 note: validateAction matches tel: entries exactly (urlAllowed, the same rule as Allowlist.kt), so tel:19301234 is rejected, and the system prompt lists the phone links as exact numbers. Verified: agent-step tests 35 of 35, phrases 2 of 2, full deno task test 239 passed 0 failed; fmt, lint and deno check clean; staged: agent-step/{handler,prompt,validate,agent_step_test}.ts, _shared/phrases.ts, _shared/tests/phrases_test.ts
+- 2026-11-28 05:48 status -> done: follow-ups merged: commit 1cae5f7, merge a3e55e8: refusal (ProviderError 422) gives done(false) with the new task_failed phrase (all 11 languages; bn, ta, te, mr, gu, kn, ml, pa, or need a native speaker's check), and tel: allowlist entries match exactly. Deploy and the five live calls move to CH-38 step 4
+- 2026-11-28 05:48 worktree and branch removed after the merge

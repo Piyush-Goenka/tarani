@@ -1,7 +1,7 @@
 ---
 id: CH-35
 title: Family push: join, tokens and FCM alerts
-status: in_progress
+status: done
 priority: P0
 lane: backend
 suggested_owner: teammate-b
@@ -92,7 +92,7 @@ Deno.test("fcm sender maps 404 to unregistered", ...);
 Deno.test("alerterFromEnv is a no-op without FCM settings", ...);
 ```
   For the JWT test, generate a throwaway RSA key inside the test (`crypto.subtle.generateKey`, exported as PKCS8). Never commit a real key.
-- [ ] 2. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the files, then run again. Expected: PASS.
+- [x] 2. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the files, then run again. Expected: PASS.
 - [ ] 3. With the human, set up the service account:
   1. In the Firebase project from CH-26, create a service-account key: Project settings > Service accounts > Generate new private key.
   2. Set `FCM_PROJECT_ID` and `FCM_SERVICE_ACCOUNT_JSON` as Supabase secrets, with the JSON as one string.
@@ -115,3 +115,9 @@ Deno.test("alerterFromEnv is a no-op without FCM settings", ...);
 - 2026-11-28 05:22 claimed by agent:claude-s2-ch-35 (forced)
 - 2026-11-28 05:22 force-start approved by the human 2026-11-28 to run in parallel with CH-34 (in progress); unit tests need only the committed CH-03 code; works in worktree .worktrees/ch-35-family-push on branch ch-35-family-push
 - 2026-11-28 05:29 started in .worktrees/ch-35-family-push: baseline deno task test 69 passed, 0 failed; commit process per coordinator: the agent stages its files, the coordinator commits
+- 2026-11-28 05:42 steps 1-2: red run 71 passed, 44 failed (stubs); green run deno task test 115 passed, 0 failed (69 CH-03 + push_test 29 + family_join_test 11 + family_token_test 6); deno check of both index.ts and deno lint clean; 10 mutation checks each caught by its test. Exported names match the card; no differences found
+- 2026-11-28 05:42 additions beyond the card: alerter_push.ts also exports dashboardUrl(base, viewKey) (used by formatAlert and family-join; drops trailing slashes, relative /?key= when DASHBOARD_BASE_URL is unset) and ALERT_BODY_MAX_CHARS; PushAlerter pushes once per distinct token (a phone that joined twice) and re-reads members before clearing, so a token rotated during the push is kept; family-join trims display_name and answers 400 for a blank one
+- 2026-11-28 05:42 FcmSender extras: 8 s timeout per Google call; a 401 drops the cached access token; concurrent sends share one token exchange; kid header from private_key_id; escaped newlines in private_key tolerated; a bad FCM_SERVICE_ACCOUNT_JSON is logged (never quoted) and returns error. alerter.ts: only the alerterFromEnv body, its two stub comments and the unused param names (_repo, _env) changed; exports and types unchanged, deps.ts untouched
+- 2026-11-28 05:42 steps 3-5 wait for the human: Firebase service-account key (project from CH-26), secrets FCM_PROJECT_ID, FCM_SERVICE_ACCOUNT_JSON and DASHBOARD_BASE_URL, deploy family-join family-token log-action (log-action needs CH-34 merged first), then the live push; with no CH-26 phone ready the live check moves to CH-52. Step 6: the coordinator commits
+- 2026-11-28 05:42 status -> in_review: branch ch-35-family-push, 10 files staged, not committed (coordinator commits); base commit ae1122b; deno task test 115 passed, 0 failed (46 new: push 29, family-join 11, family-token 6); deno check and lint clean; service account, deploy and live push wait for the human
+- 2026-11-28 05:44 status -> done: merged into main: commit e5fb433, merge efe6107; main backend 284/284. Service account, deploy and the live push move to CH-38 step 4 (the live push itself to CH-52 if no family phone runs CH-26 yet)

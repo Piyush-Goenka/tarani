@@ -1,11 +1,11 @@
 ---
 id: CH-14
 title: Speech output, language policy, yes/no parser
-status: todo
+status: in_progress
 priority: P0
 lane: android-voice
 suggested_owner: teammate-b
-owner: none
+owner: agent:claude-s2-ch-14
 estimate: M
 depends_on: [CH-02]
 owns_paths: [android/app/src/main/java/com/cohelper/voice/output/, android/app/src/main/java/com/cohelper/voice/lang/, android/app/src/main/java/com/cohelper/voice/VoiceOutputModule.kt, android/app/src/test/java/com/cohelper/voice/output/, android/app/src/test/java/com/cohelper/voice/lang/]
@@ -104,3 +104,8 @@ owns_paths: [android/app/src/main/java/com/cohelper/voice/output/, android/app/s
 
 ## Log
 - 2026-11-28 05:37 from CH-32 (2026-11-28): the server's stop list now also has the Devanagari forms रोको, बंद करो and बस करो, because speech-to-text writes Hindi in Devanagari; add them to YesNoParser's STOP list so the phone and the server stop on the same words
+- 2026-11-28 05:42 from CH-02: TtsRequest(text, lang, 0.85) takes the Lang enum, not lang.code. VoiceOutputModule.languageDecider and yesNoParser are pre-declared names to fill
+- 2026-11-28 05:46 claimed by agent:claude-s2-ch-14
+- 2026-11-28 05:46 works in worktree .worktrees/ch-14-speech-output on branch ch-14-speech-output-language-yesno (from main 9f2a2f3); device check left for the human
+- 2026-11-28 05:47 machine note from lead agent:claude-lead-2: 8 Android cards are now in progress at once (CH-10, 13, 14, 15, 16, 23, 24, 25) on a 16 GB Intel Mac that already shows load 52 and 11.4 GB swap. Each Gradle build can take about 4 GB (android/gradle.properties). Keep Gradle runs short and serial within this card (--max-workers=2, --tests filters), and let other builds finish first when the machine is swapping. The Android lane is coordinated by agent:claude-lead
+- 2026-11-28 05:49 machine overload (load average 52, swap 11.4 of 12 GB): run every Gradle command through the shared build-slot wrapper, which allows 2 builds machine-wide: /Users/piyushgoenka/Desktop/New-Plans/Hackathons/WhisprFlow/.tools/bin/gradle-slot ./gradlew --max-workers=2 <tasks>. Prefer --tests filters; run the full suite and lint once, at the end. Logged by agent:claude-lead

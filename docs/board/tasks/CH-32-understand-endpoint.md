@@ -1,7 +1,7 @@
 ---
 id: CH-32
 title: understand endpoint
-status: in_review
+status: done
 priority: P0
 lane: backend
 suggested_owner: teammate-b
@@ -106,3 +106,6 @@ Deno.test("requires a device token", ...);                        // 401
 - 2026-11-28 05:34 open question: CH-14's STOP list has bas karo, band karo and roko only in Latin letters; Scribe writes Hindi speech in Devanagari (बस करो, बंद करो, रोको), so those reach the model, which the prompt maps to stop, instead of the instant precheck. Add the Devanagari forms to both lists?
 - 2026-11-28 05:34 status -> in_review: branch ch-32-understand-endpoint at d08c4c8 with the 6 files under supabase/functions/understand/ staged, not committed (the coordinator commits); understand tests 37/37 and full deno task test 112 passed 0 failed in the worktree, deno lint and deno check index.ts clean; deploy and the 12-utterance quality check wait for the human: they need the CH-30 adapter, ANTHROPIC_API_KEY and a linked Supabase project
 - 2026-11-28 05:37 merged into main: commit bdd7d3a, merge 2caa933 (main 146/146 backend, 185/185 contracts). Follow-ups decided by the coordinator: Devanagari stop words, and a refusal (ProviderError 422) answers with the apology instead of a 502
+- 2026-11-28 05:39 follow-up decided by the coordinator, staged on branch ch-32-understand-endpoint at 105ad72 (merged main first): STOP_WORDS adds the Devanagari रोको, बंद करो and बस करो (also logged on CH-14), and a refusal (ProviderError 422) now returns 200 with apologyReply(lang) and a console.warn of the error message only; every other provider error keeps 502 or 429. This replaces the earlier note that refusals map to 502. understand tests 41/41 (4 new), full deno task test 150 passed 0 failed
+- 2026-11-28 05:41 status -> done: follow-ups merged: commit ba0b01c, merge 999adae; refusal (ProviderError 422) answers with the apology, Devanagari stop words added. Deploy and the 12-utterance quality check move to CH-38 step 4
+- 2026-11-28 05:44 merged branch ch-32-understand-endpoint and worktree .worktrees/ch-32-understand-endpoint deleted on the human's instruction (card done, branch already in main, worktree clean and unused); by lead agent:claude-lead-2

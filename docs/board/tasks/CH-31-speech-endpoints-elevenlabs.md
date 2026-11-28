@@ -1,7 +1,7 @@
 ---
 id: CH-31
 title: Speech endpoints with ElevenLabs
-status: in_review
+status: done
 priority: P0
 lane: backend
 suggested_owner: teammate-b
@@ -96,3 +96,5 @@ Deno.test("tts cache hit skips the provider", ...);            // the same reque
 - 2026-11-28 05:38 behavior details: an ElevenLabs non-2xx becomes a ProviderError with ElevenLabs' status and the first 300 characters of its body (429 answers rate_limited, anything else 502 provider_error); no response becomes ProviderError status 0 (502); a reply without text or with empty audio is a ProviderError. The STT adapter trims the text, maps an empty language_code to null and clamps language_probability to 0..1. The stt.request schema caps audio_b64 at 2,000,000 characters (exactly 1,500,000 bytes), so oversized clips get the schema's own 400 first; decodeAudio's byte-exact audio_too_large check is unit-tested directly. An unknown STT_PROVIDER or TTS_PROVIDER (sarvam too, until CH-37), a missing key or voice, or a Flash model throws in the factory, which deps.ts turns into a JSON 500 for that request only. Formatted with deno fmt --line-width 120, like CH-03
 - 2026-11-28 05:38 verified: speech_test.ts 29 passed, 0 failed (the card's 7 plus 22 on contract shapes, auth and validation, cache key fields, failures not cached, LRU order, the adapters' wire format, error mapping and the env factories); five mutations (cache read removed, language_code always sent, speed dropped, Flash check off, size check off) each fail at least one test; deno task test in the worktree 98 passed, 0 failed; main 105ad72 plus this branch's files 175 passed, 0 failed; deno check of stt/index.ts and tts/index.ts and deno lint clean. No network call, key or deploy was used. Step 3 (voice choice, secrets, deploy, Hindi and Tamil clips) is left unticked for the human
 - 2026-11-28 05:39 status -> in_review: branch ch-31-speech-endpoints-elevenlabs (worktree .worktrees/ch-31-speech-endpoints, based on main bb7fc1b): 9 files staged, not committed, for the coordinator to commit as feat(backend): stt and tts endpoints with elevenlabs. speech_test.ts 29/29, worktree deno task test 98/98, main 105ad72 plus this branch 175/175, index.ts files type-check, lint clean. Voice choice, secrets, deploy and live Hindi and Tamil clips wait for the human: needs ELEVENLABS_API_KEY, a voice id and a linked Supabase project. Open: eleven_v4_turbo on the REST text-to-speech endpoint and its speed support are unverified in the docs (see Log)
+- 2026-11-28 05:41 status -> done: merged into main: commit ef975a0, merge 23240e7; main backend 234/234. Voice choice, secrets, deploy and the Hindi and Tamil clips move to CH-38 step 4
+- 2026-11-28 05:44 merged branch ch-31-speech-endpoints-elevenlabs and worktree .worktrees/ch-31-speech-endpoints deleted on the human's instruction (card done, branch already in main, worktree clean and unused); by lead agent:claude-lead-2

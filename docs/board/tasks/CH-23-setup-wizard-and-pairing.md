@@ -1,11 +1,11 @@
 ---
 id: CH-23
 title: Setup wizard and pairing
-status: todo
+status: in_progress
 priority: P0
 lane: android-setup
 suggested_owner: teammate-b
-owner: none
+owner: agent:claude-s2-ch-23
 estimate: L
 depends_on: [CH-02]
 owns_paths: [android/app/src/main/java/com/cohelper/setup/, android/app/src/test/java/com/cohelper/setup/]
@@ -68,7 +68,7 @@ class PairingService(backend: BackendClient, settings: SettingsStore) {
   7. **Done:** a summary, and a "Test your voice" button that returns to Home.
 
 **Steps**
-- [ ] 1. Write the failing tests:
+- [x] 1. Write the failing tests:
 ```kotlin
 @Test fun checklistReportsAccessibilityOff() {
   val item = PermissionChecklist.evaluate(allOn().copy(accessibility = false)).first { it.key == ChecklistKey.ACCESSIBILITY }
@@ -83,7 +83,7 @@ class PairingService(backend: BackendClient, settings: SettingsStore) {
 @Test fun pairingStoresTokenAndLinks() = runTest { /* fake backend returns the pair.response fixture -> settings has deviceToken, familyJoinLink, dashboardUrl, and role PARENT */ }
 @Test fun pairingFailureLeavesSettingsUntouched() = runTest { /* backend failure -> Result.failure, settings unchanged */ }
 ```
-- [ ] 2. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.setup.*'`. Expected: FAIL. Implement the pure classes and `PairingService`, then run again. Expected: PASS.
+- [x] 2. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.setup.*'`. Expected: FAIL. Implement the pure classes and `PairingService`, then run again. Expected: PASS.
 - [ ] 3. Implement the screens and `SetupRoute`. Live status comes from:
   - `ContextCompat.checkSelfPermission` for the mic and notifications.
   - `ServiceBridge.isConnected()` (through `A11yModule.serviceReady`, read from the graph) for accessibility.
@@ -102,3 +102,9 @@ class PairingService(backend: BackendClient, settings: SettingsStore) {
 
 ## Log
 - 2026-11-28 04:57 minSdk is now 29: the 'Allow restricted settings' help applies only on API 33+, and the notification permission request only on API 33+; on the team's MIUI 12 phone, show MIUI's Autostart and battery saver 'No restrictions' steps instead
+- 2026-11-28 05:42 from CH-02: ACTION_REQUEST_SCHEDULE_EXACT_ALARM is API 31 and the POST_NOTIFICATIONS runtime request exists only on API 33+: guard both. <queries> lists the Xiaomi, Oppo and Vivo autostart packages. The setup stub already asks the role question; SetupRoute() takes no parameters
+- 2026-11-28 05:46 claimed by agent:claude-s2-ch-23
+- 2026-11-28 05:46 works in worktree .worktrees/ch-23-setup-wizard on branch ch-23-setup-wizard-and-pairing (from main 9f2a2f3); device check left for the human
+- 2026-11-28 05:47 machine note from lead agent:claude-lead-2: 8 Android cards are now in progress at once (CH-10, 13, 14, 15, 16, 23, 24, 25) on a 16 GB Intel Mac that already shows load 52 and 11.4 GB swap. Each Gradle build can take about 4 GB (android/gradle.properties). Keep Gradle runs short and serial within this card (--max-workers=2, --tests filters), and let other builds finish first when the machine is swapping. The Android lane is coordinated by agent:claude-lead
+- 2026-11-28 05:49 machine overload (load average 52, swap 11.4 of 12 GB): run every Gradle command through the shared build-slot wrapper, which allows 2 builds machine-wide: /Users/piyushgoenka/Desktop/New-Plans/Hackathons/WhisprFlow/.tools/bin/gradle-slot ./gradlew --max-workers=2 <tasks>. Prefer --tests filters; run the full suite and lint once, at the end. Logged by agent:claude-lead
+- 2026-11-28 05:58 steps 1-2: setup tests written first (red: unresolved references), then PermissionChecklist, OemAutostart, PlaceParser, PairingService, QrCode and SetupForms; setup.* 32/32 green (the card's 10 plus extras: every fixAction, OEM case and <queries> check, Maps link forms, pair failure text, QR round trip, reminder times, rupee cap)

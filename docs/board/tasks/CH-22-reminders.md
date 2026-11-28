@@ -1,11 +1,11 @@
 ---
 id: CH-22
 title: Medicine reminders with escalation
-status: todo
+status: in_progress
 priority: P0
 lane: android-reminders
 suggested_owner: teammate-b
-owner: none
+owner: agent:claude-s2-ch-22
 estimate: M
 depends_on: [CH-02]
 owns_paths: [android/app/src/main/java/com/cohelper/reminders/, android/app/src/test/java/com/cohelper/reminders/]
@@ -96,3 +96,6 @@ private val at10 = ZonedDateTime.of(2026, 11, 28, 10, 0, 0, 0, ReminderMath.ZONE
 
 ## Log
 - 2026-11-28 04:57 minSdk is now 29: AlarmManager.canScheduleExactAlarms() is API 31+, so guard it (exact alarms need no permission on Android 10); setAlarmClock works on 29
+- 2026-11-28 05:42 from CH-02: canScheduleExactAlarms is API 31 and canUseFullScreenIntent is API 34: guard both for the POCO F1 (Android 10). RemindersModule.ackExecutor and rescheduleAll() are pre-declared no-ops to fill
+- 2026-11-28 06:04 claimed by agent:claude-s2-ch-22
+- 2026-11-28 06:04 works in worktree .worktrees/ch-22-reminders on branch ch-22-reminders (from main 8b4cc5e); device check left for the human

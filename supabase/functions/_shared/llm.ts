@@ -1,8 +1,11 @@
-// The model behind /understand and /agent-step (plan > Backend shapes, Decisions 11). CH-30
-// replaces llmFromEnv with the Claude Sonnet 5.5 adapter (and the Gemini switch); until then
-// every call fails with ProviderError("unwired", 501), which endpoints answer as 502.
-import { env as defaultEnv, type Env } from "./env.ts";
+// The model behind /understand and /agent-step (plan > Backend shapes, Decisions 11): Claude
+// Sonnet 5.5 by default (llm_claude.ts), Gemini with LLM_PROVIDER=gemini (llm_gemini.ts).
+// Endpoint tests run checkStructuredOutputSchema on their schemas, and both adapters run it again
+// before every call.
+import { type Env, env as defaultEnv } from "./env.ts";
 import { ProviderError } from "./http.ts";
+import { claudeLlmFromEnv } from "./llm_claude.ts";
+import { geminiLlmFromEnv } from "./llm_gemini.ts";
 
 export type Effort = "low" | "medium" | "high";
 
@@ -28,16 +31,29 @@ export interface Llm {
   json<T>(r: LlmJsonRequest): Promise<T>;
 }
 
-/** The placeholder until CH-30: every call fails with ProviderError("unwired", 501). */
+/** The placeholder from before CH-30: every call fails with ProviderError("unwired", 501). */
 export class UnwiredLlm implements Llm {
   json<T>(_r: LlmJsonRequest): Promise<T> {
     return Promise.reject(new ProviderError("unwired", 501, "the LLM adapter is not wired yet (CH-30)"));
   }
 }
 
-/** The configured model. CH-30 replaces this: Claude by default, Gemini with LLM_PROVIDER=gemini. */
-export function llmFromEnv(_env: Env = defaultEnv): Llm {
-  return new UnwiredLlm();
+/**
+ * The configured model. LLM_PROVIDER "claude" (the default) is Claude Sonnet 5.5, with
+ * ANTHROPIC_API_KEY (required) and CLAUDE_MODEL; "gemini" is Gemini, with GEMINI_API_KEY and
+ * GEMINI_MODEL (both required). Throws when the provider is unknown or its settings are missing;
+ * deps.ts calls this on first use, inside a handler, so the request still gets a JSON error.
+ */
+export function llmFromEnv(env: Env = defaultEnv): Llm {
+  const provider = env("LLM_PROVIDER")?.toLowerCase() ?? "claude";
+  switch (provider) {
+    case "claude":
+      return claudeLlmFromEnv(env);
+    case "gemini":
+      return geminiLlmFromEnv(env);
+    default:
+      throw new Error(`LLM_PROVIDER must be "claude" or "gemini", not "${provider}"`);
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -45,8 +61,20 @@ export function llmFromEnv(_env: Env = defaultEnv): Llm {
 
 /** Keywords a structured-output schema must not use (minItems is allowed up to 1). */
 const BANNED_KEYWORDS = [
-  "oneOf", "if", "then", "else", "not", "pattern", "minimum", "maximum", "exclusiveMinimum",
-  "exclusiveMaximum", "multipleOf", "minLength", "maxLength", "maxItems",
+  "oneOf",
+  "if",
+  "then",
+  "else",
+  "not",
+  "pattern",
+  "minimum",
+  "maximum",
+  "exclusiveMinimum",
+  "exclusiveMaximum",
+  "multipleOf",
+  "minLength",
+  "maxLength",
+  "maxItems",
 ];
 
 /**
@@ -82,7 +110,9 @@ function checkNode(node: unknown, at: string, problems: string[]): void {
   for (const key of ["properties", "$defs", "definitions"]) {
     const children = node[key];
     if (!isRecord(children)) continue;
-    for (const [name, child] of Object.entries(children)) checkNode(child, `${at}/${key}/${pointerToken(name)}`, problems);
+    for (const [name, child] of Object.entries(children)) {
+      checkNode(child, `${at}/${key}/${pointerToken(name)}`, problems);
+    }
   }
   for (const key of ["items", "prefixItems", "anyOf", "allOf"]) {
     const children = node[key];

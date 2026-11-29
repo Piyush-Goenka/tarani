@@ -466,9 +466,6 @@ export const roadmap: string[] = [
 ];
 
 export const footer = {
-  team: `Made by the ${site.name} team. Names to be added.`,
-  contactLabel: "Contact",
-  contact: "team@example.com",
   prototypeNote: `${site.name} is a hackathon prototype. It runs on the team's own test phones and is not on the Play Store.`,
   sourcesHeading: "Sources",
 };

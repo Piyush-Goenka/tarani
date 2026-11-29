@@ -1,24 +1,22 @@
 # Contracts v1
 
-The frozen interface between the lanes of the Co-helper build: the Android app (Kotlin), the Supabase Edge Functions (Deno) and the family dashboard (Vite). Every lane builds and tests against these files, so each one can move in parallel without waiting for the others.
+The Android app, Supabase Edge Functions and family dashboard build and test against the versioned JSON schemas and fixtures in this directory.
 
-The source of truth for the shapes is the "Contracts v1" section of [`docs/plans/2026-11-28-co-helper-build-plan.md`](../docs/plans/2026-11-28-co-helper-build-plan.md). This folder turns it into machine-checkable files.
+## Updating a contract
 
-## The freeze rule
-
-Nothing in this folder changes without the human's approval. If a card needs a different shape, the card goes to `blocked` with the reason in its Log, the human decides, and the CH-01 owner applies the change here and in both copies (the Kotlin mirror in CH-02 and the Supabase copy in CH-03) at once. Never patch a fixture to make a test pass.
+Update the schema, fixtures, Kotlin models and Supabase contract copies together when the wire format changes.
 
 ## What is here
 
 | Path | What it is |
 |---|---|
-| `allowlist.json` | The apps and URL prefixes the agent may operate. Nothing outside it is ever opened or tapped. CH-50 applies corrections from the device spike (CH-04). |
+| `allowlist.json` | The apps and URL prefixes the agent may operate. |
 | `schemas/<name>.schema.json` | JSON Schema (draft 2020-12), one file per endpoint or shared shape, with one `$defs` entry per kind: `request`, `response` or `action`. |
 | `fixtures/<schema>.<kind>.<case>.json` | Golden examples. Every fixture validates against `schemas/<schema>.schema.json#/$defs/<kind>`. |
 | `fixtures/hash-vectors.json` | Three chained rows whose canonical strings and hashes were computed outside TypeScript (Python and `shasum`). They pin the hash chain for every implementation. |
 | `fixtures/family-feed.response.demo.json` | A 13-event demo day for "Asha" (reminders, a grocery rehearsal, a Cash auto ride), chained with `ts/hash.ts`. The dashboard's demo mode (`?key=demo`) shows it. |
 | `fixtures/screens/synthetic/*.xml` | Hand-written `uiautomator dump` screens (1080x2400) for Uber, Blinkit, Zepto, PhonePe and Maps. Android tests assert on their exact texts. |
-| `fixtures/screens/real/*.xml` | Scrubbed dumps from the team's phone (CH-04). Tests load `real/<name>.xml` first and fall back to `synthetic/<name>.xml`. |
+| `fixtures/screens/real/*.xml` | Optional, gitignored local device captures. Tests load `real/<name>.xml` first and fall back to `synthetic/<name>.xml`. |
 | `ts/types.ts` | The contract types in TypeScript. No imports, so Deno, Vite and the browser can all use it. |
 | `ts/hash.ts` | The hash chain: `GENESIS_HASH`, `stableStringify`, `canonicalRow`, `chainHash`, `verifyChain`. No imports; uses Web Crypto. |
 | `ts/*_test.ts` | The checks below. |

@@ -6,7 +6,7 @@ It asks twice before anything is booked, never touches payment screens, and writ
 
 The landing page has interactive walkthroughs, and the family dashboard has a sample log you can inspect without an account. See [Run it](#run-it).
 
-Built for India Runs on Voice, the Scaler and Wispr Flow hackathon. The written submission is in [`docs/pitch/submission.md`](docs/pitch/submission.md), and the demo script is in [`docs/pitch/demo-script.md`](docs/pitch/demo-script.md).
+Built for India Runs on Voice, the Scaler and Wispr Flow hackathon.
 
 ## Architecture
 
@@ -58,7 +58,7 @@ Built for India Runs on Voice, the Scaler and Wispr Flow hackathon. The written 
 
 ## Run it
 
-The Android app, all ten Edge Functions, the interactive landing page and the dashboard are in this repository. Live voice, pairing and log sync require a configured Supabase deployment. Family push and the scheduled digest also need Firebase and cron configuration. For live rehearsal and device checks, see the [build board](docs/board/BOARD.md).
+The Android app, all ten Edge Functions, the interactive landing page and the dashboard are in this repository. Live voice, pairing and log sync require a configured Supabase deployment. Family push and the scheduled digest also need Firebase and cron configuration. For a live demo, verify voice, checkout safeguards, and notification delivery on the intended phones in rehearsal mode.
 
 **What you need**
 
@@ -140,7 +140,7 @@ Open the local URL Vite prints with `/?key=demo` appended. It shows a sample day
 
 4. Run the contract smoke command printed by `deploy.sh` against the deployed project. Use a short 16 kHz WAV clip with `--wav` to also check speech recognition with recorded audio.
 
-Free Supabase projects pause after a week without activity ([Supabase pricing](https://supabase.com/pricing), cited in the research report), so keep the project active before a live demo.
+Free Supabase projects pause after a week without activity, so keep the project active before a live demo. [Supabase pricing](https://supabase.com/pricing)
 
 ### 3. Android app: the parent's phone and family phones
 
@@ -165,7 +165,7 @@ Free Supabase projects pause after a week without activity ([Supabase pricing](h
 
    Gradle finds the Android SDK through `ANDROID_HOME`, or through `android/local.properties`, which Android Studio writes when it opens the project.
 
-   Install over ADB on set-up phones only, never from a download link: India's Play Protect pilot blocks apps that request Accessibility when they are installed from browsers, messaging apps or file managers ([Google India blog](https://blog.google/intl/en-in/products/launching-enhanced-fraud-protection-pilot-in-india/), cited in the research report). Judges are never asked to sideload: the demo runs on the team's own phones.
+   For testing, install the debug APK over ADB. India's enhanced Play Protect pilot can block browser, messaging app, and file manager installs of apps that request Accessibility. [Google India](https://blog.google/intl/en-in/products/launching-enhanced-fraud-protection-pilot-in-india/)
 
 4. On the parent's phone, open Co-helper and choose "This phone is for my parent". The setup wizard asks for the parent's name and home language, then pairs with the backend and shows a 6-character family code, a QR code for family phones and the dashboard link. After that it walks through the permission checklist (microphone, notifications, accessibility, exact alarms, battery), saved places, reminders and the Safety screen (rehearsal mode on, spending cap ₹1,500).
 
@@ -212,7 +212,7 @@ These come from the build plan's Global Constraints. They are enforced in code, 
 
 ## Languages
 
-Co-helper detects the language of every request and replies in it. In practice that means about ten Indian languages plus English, capped by what the voices cover ([Sarvam Bulbul](https://docs.sarvam.ai/api/getting-started/models/bulbul) and [ElevenLabs models](https://elevenlabs.io/docs/overview/models), cited in the research report):
+Co-helper detects the language of every request and replies in up to eleven languages, depending on the configured speech provider. [Sarvam Bulbul](https://docs.sarvam.ai/api/getting-started/models/bulbul) · [ElevenLabs models](https://elevenlabs.io/docs/overview/models)
 
 | Code | Language | Code | Language |
 |---|---|---|---|
@@ -228,18 +228,8 @@ Co-helper detects the language of every request and replies in it. In practice t
 - Any other language gets a reply in the home language, and the app says so.
 - The agent's own reasoning and the target apps' screens stay in English. Only the talking layer changes language.
 - ElevenLabs Scribe auto-detects the input language. The example configuration selects `eleven_v3` for synthesis through the REST endpoint. Sarvam Bulbul supports adjustable pace. Android speech recognition and text-to-speech provide the offline fallback. [ElevenLabs model support](https://elevenlabs.io/docs/overview/models)
-- Recognition is not equally good in every language: ElevenLabs Scribe v2 has a word error rate of 7.7 in Hindi but 20.4 in Tamil ([Voice of India benchmark, arXiv 2604.19151](https://arxiv.org/html/2604.19151v4), cited in the research report). That is one reason every request is read back before anything happens, with a Misheard button and large Yes and No buttons beside it.
+- Speech recognition accuracy varies by language. Co-helper reads back each request and provides Misheard, Yes and No buttons so the parent can correct it before continuing.
 - The home screen also has a plain text field. A request can be typed there, or dictated with Wispr Flow on Android 13 or later, and it takes the same path as a spoken one.
-
-## How we used Wispr Flow
-
-> **Pending (CH-60):** the values in backticks come from the Wispr Flow evidence log once the team fills it in. The first two lines stand only as far as that log backs them, and the third waits for the Android bubble check in CH-53 step 7 (drop the clip if it does not exist).
-
-- We built Co-helper by voice: we dictated prompts, specs and board card notes to our coding agents through Wispr Flow, `<N words>` over `<N days>` on `<N laptops>`.
-- `<N cards>` out of `<M>` on our build board were driven mainly by voice. The card list, a screenshot of Flow's insights for each build day and a screen recording of a dictated prompt turning into agent work (`<N seconds>`) are in [`docs/pitch/wispr-flow-evidence.md`](docs/pitch/wispr-flow-evidence.md).
-- Flow works inside Co-helper too: the parent's home screen has a plain text field where a request can be typed or dictated with Flow, and that text goes through the same path as a spoken request (clip: `docs/pitch/flow-evidence/android-bubble-demo.mp4`).
-- On Android, Flow is a floating bubble, not a keyboard: it types into standard text fields through its own accessibility service, so Co-helper's text field needs no Flow-specific code. The bubble needs Android 13 or later.
-- Nothing in Co-helper depends on the Flow API. The big mic button runs Co-helper's own speech pipeline, which detects the parent's language on every request and replies in it.
 
 ## Repository map
 
@@ -250,14 +240,8 @@ Co-helper detects the language of every request and replies in it. In practice t
 | [`dashboard/`](dashboard/) | The family web dashboard (Vite, React) |
 | [`website/`](website/) | The public landing page and interactive product walkthroughs |
 | [`android/`](android/) | The app (Kotlin, Compose) |
-| [`docs/`](docs/) | The research report, the build plan, the task board and the pitch |
-
-Start with the [build plan](docs/plans/2026-11-28-co-helper-build-plan.md) and the [research report](docs/research/Elderly%20voice%20agent%20landscape%20and%20tools.md). The [task board](docs/board/BOARD.md) shows who is building what, and [`docs/pitch/`](docs/pitch/) holds the demo script, the judge Q&A sheet and the Wispr Flow evidence.
 
 ## Credits
 
-- Team: `<team name>` (`team@example.com`).
-- Built for India Runs on Voice, the Scaler and Wispr Flow hackathon.
-- Models and services: Claude Sonnet 5.5 from Anthropic (the default model) and Gemini 3.8 Flash (a switch); ElevenLabs Scribe and `eleven_v4_turbo` for speech; Supabase for Postgres and Edge Functions; Firebase Cloud Messaging for family push.
-- Open-source building blocks: Kotlin, Jetpack Compose, kotlinx.serialization, coroutines, OkHttp and ZXing in the app; Deno, Ajv, jose, supabase-js and the Anthropic TypeScript SDK in the backend; Vite, React and Vitest in the dashboard.
-- Research: [`docs/research/Elderly voice agent landscape and tools.md`](docs/research/Elderly%20voice%20agent%20landscape%20and%20tools.md) and the sources it cites.
+- Co-helper uses Claude or Gemini for language processing, ElevenLabs or Sarvam for speech, Supabase for the backend, and Firebase Cloud Messaging for family push.
+- The landing page uses Anek by the Anek Project Authors. [Anek font license](website/public/fonts/OFL-Anek.txt)

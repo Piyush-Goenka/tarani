@@ -1,7 +1,7 @@
 // Guards for the copy in content.ts: the card's six content tests (CH-41, step 3), plus checks
 // that keep the flows in step across languages and keep real contact details off the page.
 import { describe, expect, test } from "vitest";
-import { allContent, flows, footer, phoneLabels, seeItWork, sources, stats } from "./content";
+import { allContent, flows, phoneLabels, seeItWork, sources, stats } from "./content";
 import type { Flow, Lang } from "./types";
 
 const LANGS: Lang[] = ["hi", "en", "bn", "ta", "te", "mr", "gu", "kn", "ml", "pa", "or"];
@@ -95,12 +95,9 @@ describe("copy rules", () => {
     expect(new Set(sources.map((s) => s.url)).size).toBe(sources.length);
   });
 
-  test("the contact is a placeholder, and so is every email address", () => {
-    expect(footer.contact.endsWith("@example.com")).toBe(true);
+  test("public copy contains no email addresses", () => {
     for (const { path, value } of strings(allContent)) {
-      for (const m of value.matchAll(/[^\s@]+@[^\s@]+/g)) {
-        expect(m[0].replace(/[.,;:)]+$/, ""), path).toMatch(/@example\.com$/);
-      }
+      expect(value, path).not.toMatch(/[^\s@]+@[^\s@]+/);
     }
   });
 

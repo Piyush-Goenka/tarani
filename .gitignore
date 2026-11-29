@@ -22,20 +22,23 @@ supabase/.branches/
 .env.*
 !.env.example
 
-# Board locks
-docs/board/tasks/.locks/
+# Local transcripts, research, design drafts, demo materials, and other private artifacts
+/.private/
+/.worktrees/
 
 # Project-local tools, such as the Deno binary downloaded for this machine
 .tools/
 
-# The planning call transcript names real people, so it stays out of git
-docs/trascript.md
+# Ignore old transcript paths and real device captures
+/docs/trascript.md
+/docs/transcript.md
+/contracts/fixtures/screens/real/
 
 # Firebase config and service-account keys never go into git (CH-26, CH-35)
 android/app/google-services.json
 *firebase-adminsdk*.json
 *service-account*.json
 
-# Python bytecode (render_board.py leaves docs/board/__pycache__/ behind)
+# Python bytecode
 __pycache__/
 *.pyc

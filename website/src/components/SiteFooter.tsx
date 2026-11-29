@@ -8,13 +8,6 @@ export function SiteFooter() {
         <div className="site-footer__about">
           <p className="site-footer__name">{site.name}</p>
           <p><BrandedCopy>{footer.prototypeNote}</BrandedCopy></p>
-          <p><BrandedCopy>{footer.team}</BrandedCopy></p>
-          <dl className="site-footer__contact">
-            <dt className="site-footer__contact-label">{footer.contactLabel}</dt>
-            <dd>
-              <a href={`mailto:${footer.contact}`}>{footer.contact}</a>
-            </dd>
-          </dl>
         </div>
         <div className="site-footer__sources">
           <h2 id="sources" className="site-footer__heading">

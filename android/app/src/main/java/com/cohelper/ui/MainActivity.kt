@@ -83,7 +83,8 @@ private fun AppRoot(graph: AppGraph, launchRequests: StateFlow<LaunchRequest>) {
     // flashes the setup screen.
     val startRoute by produceState<String?>(initialValue = null, graph) {
         graph.awaitSettingsLoaded()
-        value = startRouteFor(graph.settings.settings.value.role, launchRequests.value)
+        val settings = graph.settings.settings.value
+        value = startRouteFor(settings.role, launchRequests.value, settings.parentSetupInProgress)
     }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val start = startRoute

@@ -1,11 +1,11 @@
 ---
 id: CH-10
 title: Screen serializer
-status: todo
+status: done
 priority: P0
 lane: android-a11y
 suggested_owner: teammate-a
-owner: none
+owner: agent:claude-ch-10
 estimate: M
 depends_on: [CH-02]
 owns_paths: [android/app/src/main/java/com/cohelper/a11y/screen/, android/app/src/test/java/com/cohelper/a11y/screen/, android/app/src/test/java/com/cohelper/testing/]
@@ -82,7 +82,7 @@ fun isBack(): (AgentAction, ScreenSnapshot) -> Boolean
     Every action is recorded in `performed`. An action with no matching transition returns `ActionOutcome.Failed("no_transition")`, except `wait`, which returns `Ok`.
 
 **Steps**
-- [ ] 1. Write the failing `XmlNodeViewTest` (the `walk()` test helper flattens the tree):
+- [x] 1. Write the failing `XmlNodeViewTest` (the `walk()` test helper flattens the tree):
 ```kotlin
 @Test fun parsesBoundsAndFlags() {
   val confirm = XmlNodeView.parse(Fixtures.xml("synthetic/uber-ride-select")).walk().first { it.text == "Confirm Uber Go" }
@@ -90,7 +90,7 @@ fun isBack(): (AgentAction, ScreenSnapshot) -> Boolean
 }
 @Test fun readsPasswordFlag() = assertTrue(XmlNodeView.parse(Fixtures.xml("synthetic/upi-pin")).walk().any { it.password })
 ```
-- [ ] 2. Write the failing `ScreenSerializerTest`:
+- [x] 2. Write the failing `ScreenSerializerTest`:
 ```kotlin
 @Test fun keepsInteractiveAndTextNodes() {
   val s = Fixtures.snapshot("synthetic/uber-ride-select")
@@ -117,9 +117,9 @@ fun isBack(): (AgentAction, ScreenSnapshot) -> Boolean
   assertEquals(listOf(0, 1, 2), s.nodes.map { it.id })
 }
 ```
-- [ ] 3. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.a11y.screen.*'`. Expected: FAIL (unresolved references).
-- [ ] 4. Implement `NodeView`, `XmlNodeView` (with `javax.xml.parsers.DocumentBuilderFactory`; bounds come from `[l,t][r,b]`), `AccessibilityNodeView`, `ScreenSerializer` and `Fixtures`. The fixture root is `../../contracts/fixtures/screens/` relative to `android/app`. Run the tests again. Expected: PASS.
-- [ ] 5. Write the failing `FixturePhoneTest`:
+- [x] 3. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.a11y.screen.*'`. Expected: FAIL (unresolved references).
+- [x] 4. Implement `NodeView`, `XmlNodeView` (with `javax.xml.parsers.DocumentBuilderFactory`; bounds come from `[l,t][r,b]`), `AccessibilityNodeView`, `ScreenSerializer` and `Fixtures`. The fixture root is `../../contracts/fixtures/screens/` relative to `android/app`. Run the tests again. Expected: PASS.
+- [x] 5. Write the failing `FixturePhoneTest`:
 ```kotlin
 @Test fun tapMovesToTheNextScreen() = runTest {
   val phone = FixturePhone(mapOf("select" to Fixtures.snapshot("synthetic/uber-ride-select"),
@@ -131,8 +131,8 @@ fun isBack(): (AgentAction, ScreenSnapshot) -> Boolean
 }
 @Test fun unknownTransitionFailsButIsRecorded() = runTest { /* tap "Auto" with no transition -> Failed("no_transition"), performed.size == 1 */ }
 ```
-- [ ] 6. Implement `FixturePhone` and run `./gradlew :app:testDebugUnitTest --tests 'com.cohelper.testing.*'`. Expected: PASS.
-- [ ] 7. Ask the human to approve the commit `feat(a11y): screen serializer and fixture phone`.
+- [x] 6. Implement `FixturePhone` and run `./gradlew :app:testDebugUnitTest --tests 'com.cohelper.testing.*'`. Expected: PASS.
+- [x] 7. Ask the human to approve the commit `feat(a11y): screen serializer and fixture phone`.
 
 **Done when**
 - Both test filters pass.
@@ -140,3 +140,7 @@ fun isBack(): (AgentAction, ScreenSnapshot) -> Boolean
 
 ## Log
 - 2026-11-28 05:01 note from CH-01: the synthetic dumps are indented, one node per line, while adb's uiautomator dump writes one line, so XmlNodeView must iterate element children only and skip whitespace text nodes. The kept-node table for uber-ride-select (25 nodes, Confirm Uber Go is id 24) is in the CH-01 report; upi-pin's field holds masked text with password=true, so blanking is exercised
+- 2026-11-28 05:44 claimed by agent:claude-ch-10
+- 2026-11-28 05:44 worktree .worktrees/ch-10-screen-serializer on branch ch-10-screen-serializer (from main efe6107); lead agent:claude-lead merges and then deletes the branch and worktree
+- 2026-11-28 06:08 agent done: XmlNodeViewTest 12, ScreenSerializerTest 17, FixturePhoneTest 15, FixturesTest 4 (48 new); the full suite 94/94 and lint clean on the branch; Fixtures.snapshot(synthetic/uber-ride-select) equals the agent-step uber-confirm snapshot node for node (25 nodes, Confirm Uber Go id 24). The agent staged but did not commit (CLAUDE.md rule); the lead committed 6438c42 under the human's direct authorization
+- 2026-11-28 06:08 status -> done: merged to main as 3066786; lead re-ran the full unit suite on main after the merge: 94 passed, 0 failed; branch and worktree deleted

@@ -1,0 +1,212 @@
+@import url("https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&family=Anek+Devanagari:wdth,wght@75..125,100..800&family=Anek+Bangla:wdth,wght@75..125,100..800&family=Anek+Tamil:wdth,wght@75..125,100..800&family=Anek+Telugu:wdth,wght@75..125,100..800&family=Anek+Kannada:wdth,wght@75..125,100..800&family=Anek+Malayalam:wdth,wght@75..125,100..800&family=Anek+Gujarati:wdth,wght@75..125,100..800&family=Anek+Gurmukhi:wdth,wght@75..125,100..800&family=Anek+Odia:wdth,wght@75..125,100..800&display=swap");
+
+/*
+  Co-helper design tokens, direction "Mor aur Genda" (peacock and marigold).
+
+  Idea: one button, every script. The mic is a marigold disc ringed by the word
+  "speak" in ten Indian scripts. Everything around it stays quiet.
+
+  Colour, each with one job:
+    chuna   limewash wall, the page (a cool blue-white, never cream)
+    mor     peacock blue, Co-helper's own voice, headings, primary actions
+    genda   marigold, the parent's voice, the mic, consent ("haan"), highlights
+    sindoor vermilion, stop and real risk only, nothing else
+    tulsi   holy-basil green, done and verified
+
+  Type: Anek (Ek Type, Mumbai), one family drawn for Latin and nine Indian scripts.
+  Its width axis does the display work: condensed headlines, normal-width text.
+
+  Shape: radius follows the object. Phone 52, sheet 28, speech bubble 24,
+  control 16, panel 10, pill fully round.
+*/
+
+:root {
+  /* Chuna and ink */
+  --chuna: #f2f6f6;
+  --surface: #ffffff;
+  --surface-2: #e7efef;
+  --line: #d3dfdf;
+  --ink: #12282d;
+  --ink-2: #45585c;
+  --ink-3: #6a7b7e;
+
+  /* Mor: peacock */
+  --mor-950: #04252b;
+  --mor-900: #052f37;
+  --mor-800: #07414b;
+  --mor-700: #0b5563;
+  --mor-600: #0f6b7b;
+  --mor-400: #3f97a3;
+  --mor-300: #7fb8bf;
+  --mor-100: #d5eaea;
+
+  /* Genda: marigold. As text on light surfaces use --genda-text. */
+  --genda-700: #b86e00;
+  --genda-600: #e08a00;
+  --genda-500: #f4a21b;
+  --genda-300: #ffc95c;
+  --genda-100: #ffefc7;
+  --genda-text: #8a5000;
+
+  /* Sindoor: vermilion. Stop, blocked, high risk. */
+  --sindoor-700: #a3261a;
+  --sindoor-600: #c3301e;
+  --sindoor-100: #fbe3de;
+
+  /* Tulsi: green. Done, verified. */
+  --tulsi-700: #1f5e38;
+  --tulsi-600: #2c7a4b;
+  --tulsi-100: #dcefe3;
+
+  /* Other apps drawn under the overlay stay neutral grey, so Co-helper stands out. */
+  --app-bg: #f3f3f3;
+  --app-surface: #ffffff;
+  --app-ink: #1b1b1b;
+  --app-muted: #707070;
+  --app-line: #e3e3e3;
+
+  /* Roles that palettes set directly (palettes.css) */
+  --on-genda: #12282d; /* text and icons on the solid accent: the mic, the yes button */
+  --on-genda-soft: #12282d; /* text on the pale accent tint: the parent's speech bubbles */
+  --mic-bg: radial-gradient(circle at 38% 30%, var(--genda-300) 0%, var(--genda-500) 52%, var(--genda-600) 100%);
+  --yes-bg: linear-gradient(180deg, var(--genda-300), var(--genda-500)); /* the big yes button */
+  --bezel-1: #1d3a40; /* the phone frame */
+  --bezel-2: #0a1f24;
+  --bezel-3: #10292e;
+  --bezel-cam: #061316;
+
+  /* Type */
+  --font: "Anek Latin", "Anek Devanagari", "Anek Bangla", "Anek Tamil", "Anek Telugu",
+    "Anek Kannada", "Anek Malayalam", "Anek Gujarati", "Anek Gurmukhi", "Anek Odia",
+    "Noto Sans", system-ui, sans-serif;
+  --wdth-display: 72;
+  --wdth-heading: 85;
+  --wdth-text: 100;
+
+  /* Web type scale (rem). The phone uses its own elder scale below. */
+  --t-small: 0.9375rem; /* 15 */
+  --t-body: 1.125rem; /* 18 */
+  --t-lead: 1.375rem; /* 22 */
+  --t-h3: 1.75rem; /* 28 */
+  --t-h2: clamp(2.25rem, 1.8rem + 2vw, 3.5rem); /* 36 to 56 */
+  --t-h1: clamp(3.5rem, 2rem + 7vw, 8.5rem); /* 56 to 136 */
+
+  /* Elder UI inside the phone (CSS px stand in for sp and dp) */
+  --e-text: 24px; /* nothing the parent must read is smaller */
+  --e-title: 34px;
+  --e-big: 44px;
+  --e-small: 20px; /* secondary details only */
+  --tap-min: 64px;
+
+  /* Space: 4 px base */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+
+  /* Shape */
+  --r-phone: 52px;
+  --r-screen: 42px;
+  --r-sheet: 28px;
+  --r-bubble: 24px;
+  --r-control: 16px;
+  --r-panel: 10px;
+  --r-pill: 999px;
+
+  /* Depth: only the phone and floating overlay pieces cast shadows */
+  --shadow-phone: 0 2px 0 rgba(255, 255, 255, 0.06) inset,
+    0 40px 80px -30px color-mix(in srgb, var(--mor-950) 45%, transparent),
+    0 18px 36px -18px color-mix(in srgb, var(--mor-950) 35%, transparent);
+  --shadow-float: 0 12px 28px -10px color-mix(in srgb, var(--mor-950) 45%, transparent);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --d1: 160ms;
+  --d2: 280ms;
+  --d3: 520ms;
+
+  --focus: 0 0 0 3px var(--surface), 0 0 0 6px var(--mor-600);
+
+  color-scheme: light;
+}
+
+/* Night: deep peacock, never black. Set data-theme="night" on <html> or any container. */
+[data-theme="night"] {
+  --chuna: #04252b;
+  --surface: #073640;
+  --surface-2: #0a4450;
+  --line: #155462;
+  --ink: #eef6f5;
+  --ink-2: #b9d0d0;
+  --ink-3: #8fb0b2;
+  --mor-700: #7fd0da;
+  --mor-600: #9adbe3;
+  --mor-100: #0d4c58;
+  --genda-text: #ffc95c;
+  --sindoor-100: #4a1a14;
+  --sindoor-700: #ff8a78; /* risk text on dark */
+  --tulsi-100: #123f2a;
+  --tulsi-600: #6fd19a;
+  --focus: 0 0 0 3px var(--chuna), 0 0 0 6px var(--genda-500);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-variation-settings: "wdth" var(--wdth-text);
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--chuna);
+  -webkit-font-smoothing: antialiased;
+}
+
+:lang(hi),
+:lang(bn),
+:lang(ta),
+:lang(te),
+:lang(kn),
+:lang(ml),
+:lang(gu),
+:lang(pa),
+:lang(or),
+:lang(mr) {
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

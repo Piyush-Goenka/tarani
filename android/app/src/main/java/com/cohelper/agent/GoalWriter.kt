@@ -21,7 +21,8 @@ import kotlinx.serialization.json.doubleOrNull
  *   equal to a saved label, ignoring case, or else the first saved label inside `destination_query`.
  * - Grocery: "Order 1 kg capsicum in Blinkit or Zepto with Cash on Delivery."
  * - Route: "Show public transport directions from New Delhi Railway Station to Rajiv Chowk in Google Maps."
- * - Form: "Open the Google Form at <url>, ask the user each question, fill it in and submit it."
+ * - Form: open the Google Form at the supplied URL or use the form already on screen, then ask,
+ *   fill in and read back the answers before submitting.
  * - Any other intent never reaches the agent (the router sends only these four), so its goal tells the
  *   model to end the task.
  *
@@ -87,8 +88,9 @@ object GoalWriter {
     }
 
     private fun form(slots: JsonObject): String {
-        val where = slots.text("url")?.let { " at $it" }.orEmpty()
-        return "Open the Google Form$where, ask the user each question, fill it in and submit it."
+        val start = slots.text("url")?.let { "Open the Google Form at $it." }
+            ?: "Fill in the Google Form that is open on the screen."
+        return "$start Ask the user each question, type their answers, read all answers back, then submit."
     }
 
     /** CH-18's match: the saved label equal to [label], ignoring case, else the first saved label inside [query]. */

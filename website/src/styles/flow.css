@@ -1,3 +1,670 @@
-/* Phone mockup, flow player, See it work, family phone (owned by the flow agent). */
 @layer components {
+  .phone {
+    width: min(100%, var(--phone-w));
+    margin-inline: auto;
+    padding: 0.5rem;
+    border: 1px solid var(--neel-600);
+    border-radius: var(--radius-phone);
+    background: var(--neel-950);
+    box-shadow: 0 1rem 2rem -0.75rem rgb(16 21 58 / 35%);
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .phone__screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 30rem;
+    aspect-ratio: 9 / 16.5;
+    overflow: hidden;
+    border-radius: var(--radius-screen);
+    background: var(--neel-50);
+  }
+
+  .phone__status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 1rem 0.5rem;
+    color: var(--neel-800);
+    font-size: 0.75rem;
+    font-weight: var(--wght-bold);
+  }
+
+  .phone__camera {
+    position: absolute;
+    top: 0.65rem;
+    left: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--neel-950);
+    transform: translateX(-50%);
+  }
+
+  .phone__battery {
+    width: 0.875rem;
+    height: 0.45rem;
+    border: 1px solid var(--neel-800);
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--neel-800) 72%, transparent 72%);
+  }
+
+  .phone__gesture {
+    width: 30%;
+    height: 0.25rem;
+    margin: auto auto 0.55rem;
+    border-radius: 1rem;
+    background: var(--neel-950);
+  }
+
+  .flow-phone {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.5rem;
+    padding: 0 0.75rem 0.65rem;
+  }
+
+  .flow-phone__banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.25rem 0.4rem 0.25rem 0.65rem;
+    border-radius: 0.7rem;
+    background: var(--neel-800);
+    color: var(--white);
+    font-size: 0.875rem;
+    font-weight: var(--wght-bold);
+  }
+
+  .flow-phone__stop {
+    padding-inline: 0.45rem;
+    border-radius: 0.45rem;
+    background: var(--sindoor-700);
+    color: var(--white);
+  }
+
+  .phone-home,
+  .phone-app {
+    display: grid;
+    justify-items: stretch;
+    align-content: center;
+    flex: 1;
+    gap: 0.4rem;
+    padding: 0.75rem;
+    border-radius: 0.85rem;
+    background: var(--app-surface);
+  }
+
+  .phone-home {
+    justify-items: center;
+    gap: 0.65rem;
+    background: radial-gradient(ellipse at center, var(--white) 30%, var(--neel-100) 100%);
+  }
+
+  .phone-home__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--neel-800);
+    font-size: 1.35rem;
+    font-weight: var(--wght-bold);
+  }
+
+  .phone-home__brand .mark {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .phone-home__mic {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: var(--neel-700);
+    color: var(--white);
+  }
+
+  .phone-mic {
+    position: relative;
+    width: 1.35rem;
+    height: 1.4rem;
+    margin-top: 0.3rem;
+    border: 2px solid currentColor;
+    border-top: 0;
+    border-radius: 0 0 1rem 1rem;
+  }
+
+  .phone-mic::before,
+  .phone-mic::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    background: currentColor;
+    transform: translateX(-50%);
+  }
+
+  .phone-mic::before {
+    bottom: 0.25rem;
+    width: 0.55rem;
+    height: 1.35rem;
+    border-radius: 1rem;
+  }
+
+  .phone-mic::after {
+    top: 100%;
+    width: 2px;
+    height: 0.4rem;
+  }
+
+  .phone-home__prompt,
+  .phone-app__title {
+    color: var(--neel-800);
+    font-size: 1.25rem;
+    font-weight: var(--wght-bold);
+  }
+
+  .phone-app__title {
+    line-height: 1.05;
+  }
+
+  .phone-app__detail {
+    color: var(--app-muted);
+  }
+
+  .phone-app__art {
+    display: grid;
+    place-items: center;
+    height: 3.2rem;
+    overflow: hidden;
+    border-radius: 0.6rem;
+    background: var(--neel-50);
+  }
+
+  .phone-app__art .icon {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .phone-app--route .phone-app__art {
+    background:
+      repeating-linear-gradient(32deg, transparent 0 17px, var(--app-line) 18px 21px, transparent 22px 28px),
+      repeating-linear-gradient(145deg, transparent 0 10px, var(--white) 11px 14px, transparent 15px 24px),
+      var(--neel-50);
+  }
+
+  .phone-app--route .phone-app__art::before {
+    content: "";
+    width: 45%;
+    height: 1.5rem;
+    border-top: 0.2rem solid var(--neel-600);
+    border-right: 0.2rem solid var(--neel-600);
+    border-radius: 0.25rem 0.5rem;
+    transform: rotate(-10deg);
+  }
+
+  .phone-app--success .phone-app__art {
+    background: var(--neem-100);
+    color: var(--neem-700);
+  }
+
+  .check-mark {
+    display: inline-block;
+    flex: none;
+    width: 0.6em;
+    height: 1em;
+    border: solid currentColor;
+    border-width: 0 0.16em 0.16em 0;
+    transform: rotate(45deg);
+  }
+
+  .phone-app__row,
+  .phone-app__action {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--app-line);
+    border-radius: 0.4rem;
+  }
+
+  .phone-app__action {
+    justify-content: center;
+    background: var(--neel-800);
+    color: var(--white);
+    font-weight: var(--wght-bold);
+  }
+
+  .is-highlighted {
+    outline: 0.15rem solid var(--haldi-500);
+    outline-offset: 0.1rem;
+  }
+
+  .flow-phone__bubble {
+    align-self: stretch;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.75rem;
+    background: var(--neel-100);
+    color: var(--neel-900);
+    font-size: 1.03rem;
+  }
+
+  .flow-phone__bubble--parent {
+    border-end-end-radius: 0.2rem;
+    background: var(--haldi-100);
+  }
+
+  .flow-phone__bubble--cohelper {
+    border-end-start-radius: 0.2rem;
+  }
+
+  .flow-phone__bubble--app {
+    background: var(--app-surface);
+  }
+
+  .flow-phone__bubble--family {
+    background: var(--sindoor-100);
+    color: var(--sindoor-700);
+  }
+
+  .flow-phone__speaker {
+    color: inherit;
+    font-size: 0.8rem;
+    font-weight: var(--wght-bold);
+  }
+
+  .flow-phone__consent {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .flow-phone__consent span {
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 1px solid var(--haldi-700);
+    border-radius: 50%;
+  }
+
+  .flow-phone__consent .is-filled {
+    background: var(--haldi-500);
+  }
+
+  .flow-player {
+    display: grid;
+    align-items: start;
+    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .flow-player--compact {
+    width: min(100%, var(--phone-w));
+    gap: var(--space-3);
+  }
+
+  .flow-player__content {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .flow-player--compact .flow-player__content {
+    gap: var(--space-2);
+  }
+
+  .flow-player__progress {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+
+  .flow-player__progress progress {
+    flex: 1;
+    min-width: 0;
+    height: 0.6rem;
+    appearance: none;
+    border: 0;
+    border-radius: 1rem;
+    background: var(--neel-100);
+    accent-color: var(--neel-700);
+  }
+
+  .flow-player__progress progress::-webkit-progress-bar {
+    border-radius: 1rem;
+    background: var(--neel-100);
+  }
+
+  .flow-player__progress progress::-webkit-progress-value {
+    border-radius: 1rem;
+    background: var(--neel-700);
+  }
+
+  .flow-player__progress progress::-moz-progress-bar {
+    border-radius: 1rem;
+    background: var(--neel-700);
+  }
+
+  .flow-player__controls {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .flow-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--neel-300);
+    border-radius: var(--radius-control);
+    background: var(--white);
+    color: var(--neel-800);
+    font: inherit;
+    font-weight: var(--wght-medium);
+    cursor: pointer;
+  }
+
+  .flow-control--play {
+    min-width: 7.5rem;
+    border-color: var(--neel-700);
+    background: var(--neel-700);
+    color: var(--white);
+  }
+
+  .flow-control:not(:disabled):hover {
+    border-color: var(--neel-700);
+  }
+
+  .flow-control--play:hover {
+    background: var(--neel-900);
+  }
+
+  .flow-control:disabled {
+    background: var(--neel-100);
+    color: var(--ink-muted);
+    cursor: default;
+  }
+
+  .flow-player--compact .flow-control {
+    min-width: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--neel-800);
+  }
+
+  .flow-chevron {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .flow-chevron--back {
+    transform: rotate(-135deg);
+  }
+
+  .play-symbol {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.7rem;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .play-symbol--pause {
+    clip-path: polygon(0 0, 36% 0, 36% 100%, 64% 100%, 64% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .hero-flow {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .hero-flow figcaption {
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+
+  .flow-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .flow-tabs__tab {
+    min-height: 2.75rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--neel-300);
+    border-radius: var(--radius-control);
+    background: var(--white);
+    color: var(--neel-800);
+    font: inherit;
+    font-weight: var(--wght-medium);
+    cursor: pointer;
+  }
+
+  .flow-tabs__tab[aria-selected="true"] {
+    border-color: var(--neel-700);
+    background: var(--neel-700);
+    color: var(--white);
+  }
+
+  .flow-panel {
+    margin-block-start: var(--space-5);
+  }
+
+  .flow-languages {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-4);
+    min-inline-size: 0;
+    padding: 0;
+    margin-block-end: var(--space-5);
+    border: 0;
+  }
+
+  .flow-languages legend {
+    color: var(--neel-800);
+    font-weight: var(--wght-bold);
+  }
+
+  .flow-languages__option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+
+  .flow-languages input {
+    margin: 0;
+    accent-color: var(--neel-700);
+  }
+
+  .flow-note {
+    margin-block-start: var(--space-5);
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+
+  .transcript__step {
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 0.2rem solid var(--neel-600);
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .transcript__step--parent {
+    border-inline-start-color: var(--haldi-500);
+  }
+
+  .transcript__step--family {
+    border-inline-start-color: var(--sindoor-700);
+  }
+
+  .transcript__speaker {
+    color: var(--neel-700);
+    font-size: var(--step--1);
+    font-weight: var(--wght-bold);
+  }
+
+  .transcript__step > p[lang] {
+    font-size: var(--step-1);
+  }
+
+  .transcript__gloss {
+    margin-block-start: 0.25rem;
+    color: var(--ink-muted);
+  }
+
+  .transcript summary {
+    padding-block: 0.5rem;
+    color: var(--neel-700);
+    font-weight: var(--wght-medium);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+  }
+
+  .transcript__list {
+    display: grid;
+    gap: var(--space-2);
+    padding-inline-start: var(--space-5);
+  }
+
+  .transcript__list ::marker {
+    color: var(--neel-700);
+    font-weight: var(--wght-bold);
+  }
+
+  .transcript[open] .transcript__list {
+    margin-block-start: var(--space-2);
+  }
+
+  .phone-notice {
+    padding: 0.5rem;
+    border: 1px solid var(--rule);
+    border-inline-start: 0.2rem solid var(--sindoor-700);
+    border-radius: 0.65rem;
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .phone-notice__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-block-end: 0.2rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  .phone-notice__meta .mark {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .phone-notice__meta span:last-child {
+    margin-inline-start: auto;
+  }
+
+  .family-preview {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0 0.8rem 0.6rem;
+  }
+
+  .family-preview__title,
+  .family-preview__day {
+    color: var(--neel-800);
+    font-weight: var(--wght-bold);
+  }
+
+  .family-preview__title {
+    font-size: 1.6rem;
+  }
+
+  .family-preview__timeline {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .family-preview__item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.35rem 0.5rem;
+    border-inline-start: 2px solid transparent;
+    border-radius: 0.4rem;
+    background: var(--white);
+  }
+
+  .family-preview__item--high {
+    border-inline-start-color: var(--sindoor-700);
+  }
+
+  .family-preview__item--low {
+    border-inline-start-color: var(--neem-700);
+  }
+
+  .family-preview__item time,
+  .family-preview__note {
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+  }
+
+  .family-preview__verified {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.5rem;
+    border-radius: 0.4rem;
+    background: var(--neem-100);
+    color: var(--neem-700);
+    font-size: 0.88rem;
+    font-weight: var(--wght-medium);
+  }
+
+  @media (min-width: 48rem) {
+    .flow-player:not(.flow-player--compact) {
+      grid-template-columns: var(--phone-w) minmax(0, 1fr);
+      column-gap: clamp(1.5rem, 5vw, 5rem);
+    }
+
+    .flow-player:not(.flow-player--compact) .flow-player__content {
+      padding-block-start: var(--space-5);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-flow .transcript__list {
+      max-height: 24rem;
+      overflow: auto;
+    }
+
+    .hero-flow .transcript__step > p[lang],
+    .hero-flow .transcript__gloss {
+      font-size: var(--step-0);
+    }
+
+    .flow-panel > .transcript__list {
+      max-width: var(--measure);
+    }
+  }
 }

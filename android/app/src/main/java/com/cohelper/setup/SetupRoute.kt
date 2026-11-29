@@ -38,19 +38,24 @@ fun SetupRoute() {
     val next: () -> Unit = { step.next()?.let { step = it } }
     val leaveSetup: () -> Unit = { nav.popBackStack() }
 
-    fun finishAt(route: String) = nav.navigate(route) { popUpTo(Routes.SETUP) { inclusive = true } }
+    fun finishAt(route: String) = nav.navigate(route) {
+        val previousWasHome = nav.previousBackStackEntry?.destination?.route == Routes.HOME
+        val popTo = if (route == Routes.FAMILY && previousWasHome) Routes.HOME else Routes.SETUP
+        popUpTo(popTo) { inclusive = true }
+        launchSingleTop = true
+    }
 
     when (step) {
         SetupStep.ROLE -> RoleScreen(
             onParent = {
                 scope.launch {
-                    graph.settings.update { it.copy(role = Role.PARENT) }
+                    graph.settings.update { it.copy(role = Role.PARENT, parentSetupInProgress = true) }
                     step = SetupStep.WELCOME
                 }
             },
             onFamily = {
                 scope.launch {
-                    graph.settings.update { it.copy(role = Role.FAMILY) }
+                    graph.settings.update { it.copy(role = Role.FAMILY, parentSetupInProgress = false) }
                     finishAt(Routes.FAMILY)
                 }
             },
@@ -83,7 +88,7 @@ fun SetupRoute() {
             onBack = back,
             onTestVoice = {
                 scope.launch {
-                    graph.settings.update { if (it.role == Role.UNSET) it.copy(role = Role.PARENT) else it }
+                    graph.settings.update { it.copy(role = Role.PARENT, parentSetupInProgress = false) }
                     finishAt(Routes.HOME)
                 }
             },

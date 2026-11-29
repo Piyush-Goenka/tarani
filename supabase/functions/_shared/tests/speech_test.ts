@@ -425,17 +425,18 @@ Deno.test("elevenlabs tts posts the card's request and returns the MP3", async (
   });
 });
 
-Deno.test("elevenlabs tts sends language_code only to the v4 models", async () => {
+Deno.test("elevenlabs tts sends language_code to v3 and v4, and omits unsupported v3 voice settings", async () => {
   const models: [string, boolean][] = [
     ["eleven_v4_turbo", true],
     ["eleven_v4", true],
-    ["eleven_v3", false],
+    ["eleven_v3", true],
     ["eleven_multilingual_v2", false],
   ];
   for (const [model, sent] of models) {
     const f = mockFetch(MP3);
     await new ElevenLabsTts("k", model, "v", f).synthesize("vanakkam", "ta", 1);
     assertEquals(f.lastJson().language_code, sent ? "ta" : undefined, model);
+    if (model === "eleven_v3") assertEquals(f.lastJson().voice_settings, { stability: 0.5 });
   }
 });
 

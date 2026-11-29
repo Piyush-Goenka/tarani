@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mobile frame</title>
+<style>body{margin:0;background:#f2f6f6}iframe{display:block;border:0;width:390px;background:#f2f6f6}</style></head>
+<body><iframe id="f" title="Page at phone width"></iframe><script>
+// Renders a sample page at 390 px wide for the atlas screenshots: _mobile.html?src=page.html&h=4000&...rest
+const p = new URLSearchParams(location.search);
+const src = p.get("src") || "website.html";
+const h = p.get("h") || "4000";
+p.delete("src"); p.delete("h");
+const f = document.getElementById("f");
+f.style.height = h + "px";
+f.src = src + (p.toString() ? "?" + p.toString() : "");
+</script></body></html>

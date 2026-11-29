@@ -1,0 +1,2609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parent app screens</title>
+<meta name="description" content="Co-helper parent app: the setup wizard and the everyday screens around a conversation.">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="palettes.css">
+<script src="palette.js"></script>
+<style>
+/* ======================================================================
+   Board: the page around the phones (for judges and the team)
+   ====================================================================== */
+
+.board {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 64px 32px 112px;
+}
+
+.board__title {
+  margin: 0;
+  max-width: 20ch;
+  font-size: clamp(2.75rem, 1.4rem + 4.4vw, 5.5rem);
+  line-height: 0.94;
+  font-weight: 760;
+  font-variation-settings: "wdth" 72;
+  letter-spacing: -0.012em;
+  color: var(--mor-800);
+}
+
+.board__intro {
+  margin: 22px 0 0;
+  max-width: 58ch;
+  font-size: var(--t-lead);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.board__link {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: var(--t-body);
+  font-weight: 640;
+  color: var(--mor-700);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.group {
+  margin-top: 96px;
+}
+
+.group__title {
+  margin: 0;
+  font-size: var(--t-h2);
+  line-height: 1;
+  font-weight: 740;
+  font-variation-settings: "wdth" 78;
+  color: var(--ink);
+}
+
+.group__text {
+  margin: 12px 0 0;
+  max-width: 62ch;
+  font-size: var(--t-body);
+  color: var(--ink-2);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 60px 28px;
+  margin-top: 40px;
+  justify-items: center;
+}
+
+.item {
+  width: 300px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.item .phone {
+  --phone-scale: 0.78125; /* 300 px wide */
+}
+
+.item__cap {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.item__cap b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.item__cap a {
+  color: var(--mor-700);
+  font-weight: 620;
+  white-space: nowrap;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .board {
+    padding: 40px 16px 80px;
+  }
+  .group {
+    margin-top: 72px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+  .item {
+    width: 100%;
+    max-width: 330px;
+  }
+  .item .phone {
+    --phone-scale: 0.859375; /* 330 px wide */
+  }
+}
+
+/* One screen alone: ?screen=name */
+.single {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 18px;
+  padding: 32px 16px;
+}
+
+.single .phone {
+  --phone-scale: 1;
+}
+
+.single__cap {
+  margin: 0;
+  max-width: 384px;
+  font-size: 1rem;
+  color: var(--ink-2);
+}
+
+.single__cap a {
+  color: var(--mor-700);
+  font-weight: 620;
+}
+
+@media (max-width: 420px) {
+  .single .phone {
+    --phone-scale: 0.86;
+  }
+}
+
+/* Bare: only the phone, at 0,0 of a 384 x 804 viewport, nothing moving */
+html.bare,
+html.bare body {
+  margin: 0;
+  width: 384px;
+  height: 804px;
+  overflow: hidden;
+  background: var(--chuna);
+}
+
+html.bare .phone {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+html.bare *,
+html.bare *::before,
+html.bare *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ======================================================================
+   Inside the phone
+   ====================================================================== */
+
+:where(.scr) p,
+:where(.scr) h1,
+:where(.scr) h2,
+:where(.scr) ol,
+:where(.scr) ul,
+:where(.scr) dl,
+:where(.scr) dd,
+:where(.scr) figure {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.scr) ol,
+:where(.scr) ul {
+  list-style: none;
+}
+
+.scr {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--ink);
+  text-align: left;
+}
+
+.ic {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.t {
+  font-size: 34px;
+  line-height: 1.12;
+  font-weight: 720;
+  font-variation-settings: "wdth" 85;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+.lead {
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+.sub {
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.h {
+  margin-top: 6px;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  font-variation-settings: "wdth" 88;
+}
+
+/* ---------- Buttons: 64 px or taller, always a text label ---------- */
+
+.btn {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: var(--r-control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: inherit;
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 650;
+  font-variation-settings: "wdth" 92;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--d1) var(--ease-out), background-color var(--d2) ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn .ic {
+  width: 26px;
+  height: 26px;
+}
+
+.btn--primary {
+  background: var(--mor-700);
+  color: #fff;
+}
+
+.btn--ghost {
+  background: var(--surface);
+  color: var(--mor-700);
+  box-shadow: inset 0 0 0 2px var(--mor-700);
+}
+
+.btn--yes {
+  min-height: 76px;
+  font-size: 28px;
+  font-weight: 740;
+  color: var(--on-genda);
+  background: var(--yes-bg);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--genda-700) 35%, transparent);
+}
+
+.btn--stop {
+  width: auto;
+  padding: 0 28px;
+  border-radius: var(--r-pill);
+  background: var(--sindoor-600);
+  color: #fff;
+}
+
+.row2 {
+  display: flex;
+  gap: 12px;
+}
+
+.row2 > .btn {
+  flex: 1;
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+}
+
+/* ---------- Setup pages ---------- */
+
+.su {
+  padding-top: 40px;
+}
+
+.su__top {
+  padding: 10px 20px 0;
+}
+
+.su__progress {
+  display: flex;
+  gap: 5px;
+}
+
+.su__progress i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.su__progress i.done {
+  background: var(--mor-700);
+}
+
+.su__top .su__step {
+  margin-top: 10px;
+  font-size: 20px;
+  font-weight: 560;
+  color: var(--ink-2);
+}
+
+.su__top .t {
+  margin-top: 2px;
+}
+
+.su__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 16px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
+}
+
+.su__body::-webkit-scrollbar {
+  display: none;
+}
+
+/* Children keep their full height; the body scrolls instead of squeezing them. */
+.su__body > *,
+.ev > * {
+  flex-shrink: 0;
+}
+
+.ev > .log {
+  flex-shrink: 1;
+}
+
+.su__foot {
+  display: flex;
+  gap: 12px;
+  padding: 12px 20px 30px;
+  border-top: 1px solid var(--line);
+  background: var(--chuna);
+}
+
+.su__foot .btn--ghost {
+  flex: none;
+  width: auto;
+  padding: 0 24px;
+}
+
+.su__foot .btn--primary {
+  flex: 1;
+}
+
+/* role */
+.choice {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  column-gap: 16px;
+  row-gap: 6px;
+  padding: 18px 18px 20px;
+  border-radius: var(--r-control);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--line);
+  cursor: pointer;
+  transition: box-shadow var(--d2) ease, transform var(--d1) var(--ease-out);
+}
+
+.choice:hover {
+  box-shadow: inset 0 0 0 2px var(--mor-300);
+}
+
+.choice:active {
+  transform: scale(0.99);
+}
+
+.choice:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--mor-300), var(--focus);
+}
+
+.choice__icon {
+  grid-row: 1 / span 2;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.choice__icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.choice__icon--parent {
+  color: var(--on-genda);
+  background: var(--mic-bg);
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--genda-700) 70%, transparent);
+}
+
+.choice__icon--family {
+  color: #fff;
+  background: var(--mor-700);
+}
+
+.choice__title {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 720;
+  font-variation-settings: "wdth" 90;
+  color: var(--ink);
+}
+
+.choice__text {
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+/* fields */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field__label {
+  font-size: 20px;
+  font-weight: 640;
+  color: var(--ink);
+}
+
+.field input,
+.field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 16px;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid #b6c9ca;
+  border-radius: var(--r-control);
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--mor-600);
+  box-shadow: 0 0 0 4px var(--mor-100);
+}
+
+.field__hint {
+  font-size: 20px;
+  color: var(--ink-2);
+}
+
+/* welcome: languages, each in its own script */
+.langs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.lang {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  min-height: 78px;
+  padding: 8px 14px;
+  border-radius: var(--r-control);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.lang:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--line), var(--focus);
+}
+
+.lang b {
+  font-size: 26px;
+  line-height: 1.35;
+  font-weight: 640;
+}
+
+.lang span {
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+
+.lang[aria-checked="true"] {
+  background: var(--genda-100);
+  box-shadow: inset 0 0 0 3px var(--genda-500);
+}
+
+.lang[aria-checked="true"]::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--genda-500)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%2312282d' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 15px no-repeat;
+}
+
+/* pair */
+.okrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-panel);
+  background: var(--tulsi-100);
+  color: var(--tulsi-700);
+  font-size: 20px;
+  font-weight: 620;
+  line-height: 1.35;
+}
+
+.okrow .ic {
+  stroke-width: 3;
+}
+
+.code {
+  display: flex;
+  gap: 6px;
+}
+
+.code span {
+  flex: 1;
+  height: 68px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--mor-300);
+  font-size: 38px;
+  font-weight: 760;
+  font-variation-settings: "wdth" 88;
+  color: var(--mor-800);
+}
+
+.qr {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.qr svg {
+  width: 184px;
+  height: 184px;
+  display: block;
+}
+
+.qr--small svg {
+  width: 132px;
+  height: 132px;
+}
+
+.qr figcaption {
+  font-size: 20px;
+  color: var(--ink-2);
+}
+
+/* permissions */
+.permsum {
+  display: grid;
+  gap: 10px;
+}
+
+.permsum__n {
+  font-size: 26px;
+  font-weight: 720;
+  line-height: 1.2;
+}
+
+.meter6 {
+  display: flex;
+  gap: 6px;
+}
+
+.meter6 i {
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--line);
+  transition: background var(--d2) ease;
+}
+
+.meter6 i.on {
+  background: var(--tulsi-600);
+}
+
+.permgroup {
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 680;
+  color: var(--ink-2);
+}
+
+.perms {
+  display: flex;
+  flex-direction: column;
+}
+
+.perm {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  column-gap: 14px;
+  row-gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.perm__state {
+  width: 34px;
+  height: 34px;
+  margin-top: 1px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 3px #9db1b3;
+  transition: background var(--d2) ease;
+}
+
+.perm__state .ic {
+  width: 20px;
+  height: 20px;
+  stroke-width: 3;
+  color: #fff;
+  opacity: 0;
+}
+
+.perm.is-on .perm__state {
+  background: var(--tulsi-600);
+  box-shadow: none;
+}
+
+.perm.is-on .perm__state .ic {
+  opacity: 1;
+}
+
+.perm__title {
+  font-size: 24px;
+  font-weight: 680;
+  line-height: 1.25;
+}
+
+.perm__why,
+.perm__help,
+.perm .btn {
+  grid-column: 2;
+}
+
+.perm__why {
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.perm__help {
+  padding: 12px 14px;
+  border-radius: var(--r-panel);
+  background: var(--surface-2);
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.perm .btn {
+  width: auto;
+  justify-self: start;
+  padding: 0 26px;
+}
+
+.perm.is-on .perm__why,
+.perm.is-on .perm__help,
+.perm.is-on .btn {
+  display: none;
+}
+
+.more {
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.more summary {
+  list-style: none;
+  min-height: 64px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more summary .ic {
+  transition: transform var(--d2) var(--ease-out);
+}
+
+.more[open] summary .ic {
+  transform: rotate(180deg);
+}
+
+.more__body {
+  padding: 0 16px 16px;
+  display: grid;
+  gap: 12px;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.more__body ol {
+  list-style: decimal;
+  padding-left: 24px;
+  display: grid;
+  gap: 6px;
+}
+
+/* places */
+.saved {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.saved__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.saved__row:first-child {
+  border-top: 0;
+}
+
+.saved__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--mor-100);
+  color: var(--mor-800);
+}
+
+.saved__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.saved__text b {
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 680;
+}
+
+.saved__text span {
+  font-size: 20px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.saved__row .btn {
+  flex: none;
+  width: auto;
+  padding: 0 14px;
+  font-size: 20px;
+}
+
+.map {
+  position: relative;
+  height: 168px;
+  border-radius: var(--r-panel);
+  overflow: hidden;
+  background: #e5ece6;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.map__road {
+  position: absolute;
+  background: #fff;
+  box-shadow: 0 0 0 1px #d4ddd7;
+}
+
+.map__road--a {
+  left: -30px;
+  right: -30px;
+  top: 82px;
+  height: 11px;
+  transform: rotate(-9deg);
+}
+
+.map__road--b {
+  top: -30px;
+  bottom: -30px;
+  left: 222px;
+  width: 10px;
+  transform: rotate(16deg);
+}
+
+.map__road--c {
+  left: -30px;
+  right: -30px;
+  top: 140px;
+  height: 8px;
+  transform: rotate(5deg);
+}
+
+.map__park {
+  position: absolute;
+  left: 22px;
+  top: 104px;
+  width: 92px;
+  height: 30px;
+  border-radius: 14px;
+  background: #cde4d1;
+}
+
+.map__round {
+  position: absolute;
+  left: 196px;
+  top: 54px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #d1e5d4;
+  border: 9px solid #fff;
+  box-shadow: 0 0 0 1px #d4ddd7;
+}
+
+.map__pin {
+  position: absolute;
+  left: 213px;
+  top: 50px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--mor-700);
+  box-shadow: -2px 6px 10px -4px color-mix(in srgb, var(--mor-950) 60%, transparent);
+}
+
+.map__pin::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.map.drop .map__pin {
+  animation: pin-drop 520ms var(--ease-spring);
+}
+
+@keyframes pin-drop {
+  from {
+    transform: translate(18px, -30px) rotate(-45deg);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(-45deg);
+    opacity: 1;
+  }
+}
+
+/* reminders */
+.dayring {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.daybar {
+  position: relative;
+  height: 14px;
+  margin: 6px 4px 0;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--line) 0%, var(--line) 22%, color-mix(in srgb, var(--genda-300) 55%, #fff) 30%, color-mix(in srgb, var(--genda-300) 55%, #fff) 72%, var(--line) 80%, var(--line) 100%);
+}
+
+.daybar i {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  background: var(--genda-500);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+
+.daybar__ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 20px;
+  color: var(--ink-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 20px;
+  color: var(--ink-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--genda-100);
+  box-shadow: inset 0 0 0 2px var(--genda-500);
+  font-size: 24px;
+  font-weight: 680;
+  color: var(--ink);
+}
+
+/* safety */
+.sw {
+  display: grid;
+  gap: 6px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.sw:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.sw__btn {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.sw__btn:focus-visible {
+  border-radius: var(--r-panel);
+  box-shadow: var(--focus);
+}
+
+.sw__title {
+  flex: 1;
+  font-size: 24px;
+  font-weight: 680;
+  line-height: 1.25;
+}
+
+.sw__state {
+  font-size: 20px;
+  font-weight: 640;
+  color: var(--ink-2);
+}
+
+.sw__track {
+  position: relative;
+  width: 68px;
+  height: 40px;
+  border-radius: 20px;
+  background: #a7babc;
+  transition: background var(--d2) ease;
+}
+
+.sw__track::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--mor-950) 25%, transparent);
+  transition: transform var(--d2) var(--ease-out);
+}
+
+.sw__btn[aria-checked="true"] .sw__track {
+  background: var(--mor-700);
+}
+
+.sw__btn[aria-checked="true"] .sw__track::after {
+  transform: translateX(28px);
+}
+
+.sw__btn[aria-checked="true"] .sw__state {
+  color: var(--mor-700);
+}
+
+.sw__text {
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.capfield {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--line);
+}
+
+.money {
+  position: relative;
+  display: block;
+}
+
+.money__sign {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 24px;
+  font-weight: 640;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+
+.money input {
+  padding-left: 42px;
+  font-weight: 680;
+}
+
+.rules {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  column-gap: 14px;
+  row-gap: 4px;
+  padding: 16px;
+  border-radius: var(--r-panel);
+  background: var(--mor-100);
+  color: var(--mor-900);
+}
+
+.rules__ic {
+  grid-row: 1 / span 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--mor-700);
+  color: #fff;
+}
+
+.rules__ic .ic {
+  width: 22px;
+  height: 22px;
+}
+
+.rules__title {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.rules__text {
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.rules ul {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.swgroup {
+  display: grid;
+}
+
+.rules li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.rules li .ic {
+  margin-top: 1px;
+  stroke-width: 3;
+  color: var(--tulsi-700);
+}
+
+/* done */
+.spoken {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: 24px 24px 24px 8px;
+  background: var(--mor-700);
+  color: #fff;
+}
+
+.spoken svg {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+
+.spoken span {
+  font-size: 46px;
+  line-height: 1.2;
+  font-weight: 740;
+  font-variation-settings: "wdth" 90;
+}
+
+.handover {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-panel);
+  background: var(--genda-100);
+  box-shadow: inset 4px 0 0 var(--genda-500);
+  font-size: 22px;
+  line-height: 1.45;
+}
+
+.handover .ic {
+  width: 28px;
+  height: 28px;
+  color: var(--genda-text);
+}
+
+.summary {
+  display: grid;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.summary > div {
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.summary > div:first-child {
+  border-top: 0;
+}
+
+.summary dt {
+  font-size: 20px;
+  font-weight: 620;
+  color: var(--ink-2);
+}
+
+.summary dd {
+  font-size: 24px;
+  line-height: 1.35;
+}
+
+/* ---------- Everyday screens: the parent's language ---------- */
+
+.ev {
+  padding: 48px 20px 30px;
+  gap: 14px;
+}
+
+.you,
+.co {
+  max-width: 92%;
+  padding: 12px 18px;
+  border-radius: var(--r-bubble);
+  font-size: 24px;
+  line-height: 1.5;
+}
+
+.you {
+  align-self: flex-end;
+  background: var(--genda-100);
+  box-shadow: inset 0 0 0 2px var(--genda-500);
+  border-top-right-radius: 8px;
+  color: var(--ink);
+}
+
+.co {
+  align-self: flex-start;
+  background: var(--mor-700);
+  color: #fff;
+  border-top-left-radius: 8px;
+}
+
+/* type */
+.typebox textarea {
+  min-height: 150px;
+  resize: none;
+  line-height: 1.55;
+  border-color: var(--mor-600);
+  box-shadow: 0 0 0 4px var(--mor-100);
+}
+
+.flowhint {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.flowhint .ic {
+  margin-top: 3px;
+  color: var(--mor-700);
+}
+
+.kbd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px 4px 28px;
+  display: grid;
+  gap: 8px;
+  background: #d5d9da;
+}
+
+.kbd__row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+.kbd__row span {
+  flex: 0 0 30px;
+  height: 44px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  box-shadow: 0 1px 0 #a7abac;
+  font-size: 20px;
+  line-height: 1;
+  color: #1b1b1b;
+}
+
+.kbd__row .k-wide {
+  flex-basis: 46px;
+  background: #bcc2c3;
+  font-size: 15px;
+}
+
+.kbd__row .k-space {
+  flex: 1 1 auto;
+  font-size: 15px;
+  color: #555;
+}
+
+/* log */
+.pending {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--r-panel);
+  background: var(--surface-2);
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.pending .ic {
+  margin-top: 2px;
+  color: var(--ink-2);
+}
+
+.log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+}
+
+.log::-webkit-scrollbar {
+  display: none;
+}
+
+.log > li {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  column-gap: 14px;
+  row-gap: 2px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.log > li:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.log__ic {
+  grid-row: 1 / span 3;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--mor-100);
+  color: var(--mor-800);
+}
+
+.log__ic--ok {
+  background: var(--tulsi-100);
+  color: var(--tulsi-700);
+}
+
+.log__ic--risk {
+  background: var(--sindoor-100);
+  color: var(--sindoor-700);
+}
+
+.log__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.log__meta time {
+  font-size: 22px;
+  font-weight: 720;
+  font-variation-settings: "wdth" 90;
+}
+
+.tag {
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-size: 20px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+
+.tag--risk {
+  background: var(--sindoor-600);
+  color: #fff;
+}
+
+.tag--practice {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.log__text {
+  font-size: 24px;
+  line-height: 1.5;
+}
+
+.twoyes {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 20px;
+  font-weight: 640;
+  color: var(--genda-text);
+}
+
+.twoyes i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--genda-500);
+}
+
+.twoyes i:last-of-type {
+  margin-right: 4px;
+}
+
+/* blocked */
+.capbox {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.blockpill {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--sindoor-100);
+  color: var(--sindoor-700);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.blockpill .ic {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.5;
+}
+
+.capbar {
+  position: relative;
+  height: 18px;
+  margin: 4px 0;
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+
+.capbar__in {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 76.9%;
+  border-radius: 9px 0 0 9px;
+  background: var(--mor-300);
+}
+
+.capbar__over {
+  position: absolute;
+  left: 76.9%;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 0 9px 9px 0;
+  background: repeating-linear-gradient(-45deg, var(--sindoor-600) 0 6px, color-mix(in srgb, var(--sindoor-600) 70%, #fff) 6px 12px);
+}
+
+.capbar__mark {
+  position: absolute;
+  left: 76.9%;
+  top: -8px;
+  bottom: -8px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.legend {
+  display: grid;
+  gap: 4px;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.legend i {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  flex: none;
+}
+
+.legend .sw-limit {
+  background: var(--ink);
+  width: 4px;
+  margin: 0 6px;
+}
+
+.legend .sw-fare {
+  background: repeating-linear-gradient(-45deg, var(--sindoor-600) 0 4px, color-mix(in srgb, var(--sindoor-600) 70%, #fff) 4px 8px);
+}
+
+.noteline {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.noteline .ic {
+  margin-top: 2px;
+  stroke-width: 2.6;
+  color: var(--tulsi-700);
+}
+
+/* payguard: a generic payment app under the overlay */
+.ev--pay {
+  padding: 0;
+}
+
+.gapp {
+  position: absolute;
+  inset: 0;
+  padding: 64px 22px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: var(--app-bg);
+  color: var(--app-ink);
+  font-family: Roboto, "Segoe UI", system-ui, sans-serif;
+  font-variation-settings: normal;
+  font-size: 16px;
+}
+
+.gapp__h {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.gapp__amt {
+  margin-top: 10px;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.gapp__to {
+  font-size: 15px;
+  color: var(--app-muted);
+}
+
+.gapp__dots {
+  display: flex;
+  gap: 16px;
+  margin: 22px 0;
+}
+
+.gapp__dots i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #9a9a9a;
+}
+
+.gapp__pad {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.gapp__pad span {
+  height: 54px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  font-size: 24px;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--mor-950) 68%, transparent);
+}
+
+.guard {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 30px;
+  padding: 22px 20px 20px;
+  display: grid;
+  gap: 14px;
+  border-radius: var(--r-sheet);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+
+.guard__badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--mor-700);
+  color: #fff;
+}
+
+.guard__badge .ic {
+  width: 30px;
+  height: 30px;
+}
+
+.guard__title {
+  font-size: 28px;
+  line-height: 1.4;
+  font-weight: 720;
+}
+
+.guard .btn--stop {
+  width: 100%;
+}
+
+/* didn't hear, offline */
+.micwrap {
+  display: grid;
+  place-items: center;
+  margin: 2px 0;
+}
+
+.tipline {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.tipline .ic {
+  margin-top: 3px;
+  color: var(--ink-2);
+}
+
+.netchip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.okline {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--r-panel);
+  background: var(--tulsi-100);
+  color: var(--tulsi-700);
+  font-size: 20px;
+  font-weight: 620;
+  line-height: 1.45;
+}
+
+.okline .ic {
+  margin-top: 2px;
+  stroke-width: 2.6;
+}
+
+.comic.is-off .comic__disc {
+  filter: grayscale(1);
+  opacity: 0.5;
+  animation: none;
+  cursor: default;
+}
+
+.comic.is-off .comic__word,
+.comic.is-off .comic__sep {
+  opacity: 0.22;
+}
+
+.phone__screen:has(.ev--offline) .statusbar__icons svg:nth-child(2) {
+  opacity: 0.25;
+}
+
+/* transit */
+.route {
+  display: grid;
+  padding: 4px 16px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.leg {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  column-gap: 12px;
+  padding: 10px 0;
+}
+
+.leg > .ic {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  margin: 2px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--mor-700);
+}
+
+.leg::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 44px;
+  bottom: -8px;
+  width: 4px;
+}
+
+.leg--walk::before {
+  background: radial-gradient(circle, var(--ink-3) 1.6px, transparent 2px) center top / 4px 8px repeat-y;
+}
+
+.leg--metro::before {
+  left: 13px;
+  width: 8px;
+  border-radius: 4px;
+  background: #f2c200;
+}
+
+.leg:last-child::before {
+  display: none;
+}
+
+.leg__text b {
+  display: block;
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 680;
+}
+
+.leg__text span {
+  display: block;
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.ask {
+  margin-top: auto;
+  font-size: 28px;
+  line-height: 1.3;
+  font-weight: 720;
+}
+
+/* help */
+.call {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 150px;
+  padding: 18px 20px;
+  border-radius: var(--r-control);
+  background: var(--mor-700);
+  color: #fff;
+  cursor: pointer;
+}
+
+.call:focus-visible {
+  box-shadow: var(--focus);
+}
+
+.call__name {
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 640;
+}
+
+.call__num {
+  font-size: 66px;
+  line-height: 1;
+  font-weight: 760;
+  font-variation-settings: "wdth" 80;
+  letter-spacing: 0.02em;
+}
+
+.call__en {
+  font-size: 20px;
+  line-height: 1.3;
+  opacity: 0.85;
+}
+
+.call__ic {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--genda-500);
+  color: var(--on-genda);
+}
+
+.call__ic .ic {
+  width: 32px;
+  height: 32px;
+}
+
+.fraud {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* small toast inside a phone, for cheap interactions */
+.ptoast {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 30px;
+  z-index: 20;
+  padding: 14px 18px;
+  border-radius: var(--r-control);
+  background: var(--mor-900);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.4;
+  box-shadow: var(--shadow-float);
+  animation: ptoast 2.6s var(--ease-out) forwards;
+}
+
+@keyframes ptoast {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  10%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+</style>
+</head>
+<body>
+<main class="board" id="board">
+  <header>
+    <h1 class="board__title">Parent app: setup and everyday screens</h1>
+    <p class="board__intro">A family member does the setup once, on the parent's phone, in English. Everything after that speaks the parent's language, shown here in Hindi. The conversation itself (speak, read-back, two yeses, done) lives in the prototype.</p>
+    <a class="board__link" href="app.html">Open the conversation prototype</a>
+  </header>
+
+  <section class="group" aria-labelledby="g-setup">
+    <h2 class="group__title" id="g-setup">Setup, done by the family on the parent's phone</h2>
+    <p class="group__text">Seven steps with Back and Next always in the same place. The text stays large because the parent is often sitting right beside you.</p>
+    <div class="grid" data-group="setup"></div>
+  </section>
+
+  <section class="group" aria-labelledby="g-everyday">
+    <h2 class="group__title" id="g-everyday">Everyday screens</h2>
+    <p class="group__text">What the parent sees around a conversation: typing instead of speaking, today's log, the safety stops, the moments it cannot help, and where to get help.</p>
+    <div class="grid" data-group="everyday"></div>
+  </section>
+</main>
+
+<script src="kit.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const Q = new URLSearchParams(location.search);
+  const ONLY = Q.get("screen");
+  const BARE = Q.get("bare") === "1";
+
+  /* ---------------- icons (24 x 24, stroked) ---------------- */
+  const I = {
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    bell: '<path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21.5h4"/>',
+    home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+    temple: '<path d="M12 2.5l3 5.5H9z"/><path d="M7.5 8h9v3h-9z"/><path d="M6 11h12v9H6z"/><path d="M10 20v-4.5a2 2 0 0 1 4 0V20"/>',
+    clinic: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
+    pill: '<g transform="rotate(-45 12 12)"><rect x="4" y="8.5" width="16" height="7" rx="3.5"/><path d="M12 8.5v7"/></g>',
+    auto: '<path d="M4 16.5V10a4 4 0 0 1 4-4h6l4.5 5v5.5"/><path d="M4 11.5h14.5"/><path d="M11 6v5.5"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+    basket: '<path d="M3.5 10h17l-2 10h-13z"/><path d="M8 10l4-6 4 6"/><path d="M9.5 14v2.5M14.5 14v2.5"/>',
+    cloud: '<path d="M7 18.5a4 4 0 0 1-.6-8A6 6 0 0 1 18 9.5a4.5 4.5 0 0 1-.5 9z"/><path d="M12 11v5M9.5 13.5L12 16l2.5-2.5"/>',
+    wifioff: '<path d="M2 8.8a15 15 0 0 1 4.3-2.6M10 5.1A15 15 0 0 1 22 8.8"/><path d="M5 12.5a10 10 0 0 1 4-2.3M15 10.4a10 10 0 0 1 4 2.1"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M12 19.5h.01"/><path d="M3 3l18 18"/>',
+    walk: '<circle cx="13" cy="4.5" r="2"/><path d="M10.5 21l1.8-6 2.7 2.8V21"/><path d="M12.3 15l-1-5.2 3.7 1.4 2 2.8"/><path d="M11.3 9.8L8 12v3"/>',
+    train: '<rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10.5h12"/><path d="M9 14h.01M15 14h.01"/><path d="M8.5 21l2-4M15.5 21l-2-4"/>',
+    phone: '<path d="M5.5 3.5h3.5l2 5-2.5 1.6a11 11 0 0 0 5.4 5.4l1.6-2.5 5 2v3.5a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3.5 5.5a2 2 0 0 1 2-2z"/>',
+    share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
+    pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.6 14.1A5 5 0 0 1 21 19"/>',
+    send: '<path d="M4 12l16-7.5-5.5 16-2.8-6.6z"/><path d="M11.7 13.9L20 4.5"/>',
+    down: '<path d="M6 9l6 6 6-6"/>',
+    ear: '<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 6.5a3 3 0 0 1-5.5 1.6"/><path d="M10 9.5a2 2 0 0 1 4 0"/>',
+    shield: '<path d="M12 3l7 3v5.5c0 4.6-3 8-7 9.5-4-1.5-7-4.9-7-9.5V6z"/><path d="M9 12l2 2 4-4"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    flag: '<path d="M5.5 21V4"/><path d="M5.5 4.5h11l-2.2 4 2.2 4h-11"/>'
+  };
+
+  function ic(name) {
+    return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + I[name] + "</svg>";
+  }
+
+  /* ---------------- a plausible QR (a sample: it encodes nothing) ---------------- */
+  function mulberry32(a) {
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function qrSvg(seed) {
+    const N = 25;
+    const rnd = mulberry32(seed);
+    const inFinder = (x, y) => (x < 8 && y < 8) || (x >= N - 8 && y < 8) || (x < 8 && y >= N - 8);
+    const inAlign = (x, y) => x >= 16 && x <= 20 && y >= 16 && y <= 20;
+    let d = "";
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        if (inFinder(x, y) || inAlign(x, y)) continue;
+        let dark;
+        if (y === 6 && x >= 8 && x <= N - 9) dark = x % 2 === 0;
+        else if (x === 6 && y >= 8 && y <= N - 9) dark = y % 2 === 0;
+        else dark = rnd() < 0.47;
+        if (dark) d += "M" + x + " " + y + "h1v1h-1z";
+      }
+    }
+    const finder = (x, y) =>
+      '<path d="M' + x + " " + y + "h7v7h-7z M" + (x + 1) + " " + (y + 1) + 'v5h5v-5z" fill-rule="evenodd"/>' +
+      '<rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3"/>';
+    const align =
+      '<path d="M16 16h5v5h-5z M17 17v3h3v-3z" fill-rule="evenodd"/><rect x="18" y="18" width="1" height="1"/>';
+    return (
+      '<svg viewBox="-2 -2 29 29" shape-rendering="crispEdges" aria-hidden="true"><rect x="-2" y="-2" width="29" height="29" fill="#fff"/><g fill="#111113">' +
+      finder(0, 0) + finder(N - 7, 0) + finder(0, N - 7) + align + '<path d="' + d + '"/></g></svg>'
+    );
+  }
+
+  /* ---------------- shared bits ---------------- */
+  function setup(step, title, body, foot) {
+    let segs = "";
+    for (let i = 1; i <= 7; i++) segs += '<i class="' + (i <= step ? "done" : "") + '"></i>';
+    return (
+      '<div class="scr su" lang="en">' +
+      '<div class="su__top"><div class="su__progress" role="img" aria-label="Setup, step ' + step + ' of 7">' + segs + "</div>" +
+      '<p class="su__step">Step ' + step + " of 7</p>" +
+      '<h1 class="t">' + title + "</h1></div>" +
+      '<div class="su__body">' + body + "</div>" +
+      (foot === false ? "" : '<div class="su__foot">' + (foot || footNext("Next")) + "</div>") +
+      "</div>"
+    );
+  }
+
+  function footNext(next, extra) {
+    return (
+      '<button class="btn btn--ghost" type="button">Back</button>' +
+      '<button class="btn btn--primary" type="button"' + (extra || "") + ">" + next + "</button>"
+    );
+  }
+
+  function ev(inner, cls) {
+    return '<div class="scr ev ' + (cls || "") + '" lang="hi">' + inner + "</div>";
+  }
+
+  function micSlot(size, label, off) {
+    return '<div class="micwrap" data-mic="' + size + '" data-label="' + label + '"' + (off ? ' data-off="1"' : "") + "></div>";
+  }
+
+  const LANGS = [
+    ["hi", "हिन्दी", "Hindi"],
+    ["bn", "বাংলা", "Bengali"],
+    ["ta", "தமிழ்", "Tamil"],
+    ["te", "తెలుగు", "Telugu"],
+    ["mr", "मराठी", "Marathi"],
+    ["gu", "ગુજરાતી", "Gujarati"],
+    ["kn", "ಕನ್ನಡ", "Kannada"],
+    ["ml", "മലയാളം", "Malayalam"],
+    ["pa", "ਪੰਜਾਬੀ", "Punjabi"],
+    ["or", "ଓଡ଼ିଆ", "Odia"],
+    ["en", "English", ""]
+  ];
+
+  const PERMS = [
+    { t: "Screen access (Accessibility)", on: false, a11y: true,
+      w: "Lets Co-helper read the screen and tap inside the apps your family allowed." },
+    { t: "Battery: no restrictions", on: false,
+      w: "So the phone does not stop Co-helper in the background." },
+    { t: "Microphone", on: true, w: "So your parent can talk to Co-helper." },
+    { t: "Notifications", on: true, w: "For medicine reminders, and while Co-helper is listening." },
+    { t: "Alarms on time", on: true, w: "So medicine reminders ring at the exact minute." },
+    { t: "Paired with the family", on: true, w: "So your family sees every step Co-helper takes." }
+  ];
+
+  function permRow(p) {
+    let extra = "";
+    if (!p.on && p.a11y) {
+      extra =
+        '<p class="perm__help">In Accessibility settings, find Co-helper. It may be under Downloaded apps or Installed services. Switch it on, then come back.</p>' +
+        '<button class="btn btn--primary" type="button" data-fix>Open Accessibility settings</button>';
+    } else if (!p.on) {
+      extra = '<button class="btn btn--primary" type="button" data-fix>Fix</button>';
+    }
+    return (
+      '<li class="perm' + (p.on ? " is-on" : "") + '">' +
+      '<span class="perm__state">' + ic("check") + "</span>" +
+      '<span class="perm__title">' + p.t + '<span class="visually-hidden">' + (p.on ? ", on" : ", off") + "</span></span>" +
+      (p.on ? "" : '<p class="perm__why">' + p.w + "</p>") + extra +
+      "</li>"
+    );
+  }
+
+  function savedRow(icon, name, detail) {
+    return (
+      '<div class="saved__row"><span class="saved__icon">' + ic(icon) + "</span>" +
+      '<span class="saved__text"><b>' + name + "</b><span>" + detail + "</span></span>" +
+      '<button class="btn btn--ghost" type="button" data-remove aria-label="Remove ' + name + '">Remove</button></div>'
+    );
+  }
+
+  function dayDots(times) {
+    return times
+      .map(function (t) {
+        const p = t.split(":");
+        const pct = ((+p[0] * 60 + +p[1]) / 1440) * 100;
+        return '<i style="left:' + pct.toFixed(2) + '%" title="' + t + '"></i>';
+      })
+      .join("");
+  }
+
+  function chipsFor(times) {
+    if (!times.length) return "Type at least one time, like 08:00.";
+    return "Rings at " + times.map((t) => '<span class="chip">' + t + "</span>").join("");
+  }
+
+  function parseTimes(text) {
+    const out = [];
+    text.split(/[,;\s]+/).forEach(function (part) {
+      const m = /^(\d{1,2})[:.](\d{2})$/.exec(part.trim());
+      if (!m) return;
+      const h = +m[1];
+      const min = +m[2];
+      if (h > 23 || min > 59) return;
+      const t = String(h).padStart(2, "0") + ":" + m[2];
+      if (out.indexOf(t) < 0 && out.length < 4) out.push(t);
+    });
+    return out.sort();
+  }
+
+  function swRow(title, text, on) {
+    return (
+      '<div class="sw"><button class="sw__btn" type="button" role="switch" aria-checked="' + on + '">' +
+      '<span class="sw__title">' + title + "</span>" +
+      '<span class="sw__state" aria-hidden="true">' + (on ? "On" : "Off") + "</span>" +
+      '<span class="sw__track" aria-hidden="true"></span></button>' +
+      '<p class="sw__text">' + text + "</p></div>"
+    );
+  }
+
+  /* ---------------- the screens ---------------- */
+  const SCREENS = [
+    {
+      name: "role", group: "setup", time: "10:02",
+      cap: "<b>Step 1 of 7.</b> One app for parent and family: this picks the role.",
+      html: () =>
+        setup(1, "Who uses this phone?",
+          '<p class="lead">Co-helper runs on your parent\'s phone. Family members install the same app to get alerts.</p>' +
+          '<button class="choice" type="button" data-toast="Next: your parent\'s name and language.">' +
+          '<span class="choice__icon choice__icon--parent">' + CoKit.MIC_SVG + "</span>" +
+          '<span class="choice__title">This phone is for my parent</span>' +
+          '<span class="choice__text">Set it up for your parent: language, pairing, permissions, places and reminders.</span></button>' +
+          '<button class="choice" type="button" data-toast="Next: join with the family code. See the family app.">' +
+          '<span class="choice__icon choice__icon--family">' + ic("bell") + "</span>" +
+          '<span class="choice__title">I am family</span>' +
+          '<span class="choice__text">Join your parent\'s family with the 6-character code and get alerts on this phone.</span></button>',
+          false)
+    },
+    {
+      name: "welcome", group: "setup", time: "10:03",
+      cap: "<b>Step 1 of 7.</b> The parent's name, and the home language in its own script.",
+      html: () =>
+        setup(1, "Welcome",
+          '<label class="field"><span class="field__label">Your parent\'s name</span><input type="text" value="Asha" autocomplete="off"><span class="field__hint">Name, as the family calls them</span></label>' +
+          '<h2 class="h">Home language</h2>' +
+          '<p class="sub">Co-helper replies in whatever language your parent speaks. It uses this one when it cannot tell.</p>' +
+          '<div class="langs" role="radiogroup" aria-label="Home language">' +
+          LANGS.map(function (l) {
+            const label = l[2] ? l[1] + " (" + l[2] + ")" : l[1];
+            return (
+              '<button class="lang" type="button" role="radio" lang="' + l[0] + '" aria-checked="' + (l[0] === "hi") + '" data-label="' + label + '">' +
+              "<b>" + l[1] + "</b>" + (l[2] ? '<span lang="en">' + l[2] + "</span>" : "") + "</button>"
+            );
+          }).join("") +
+          "</div>" +
+          '<p class="sub" data-chosen>Chosen: हिन्दी (Hindi)</p>')
+    },
+    {
+      name: "pair", group: "setup", time: "10:05",
+      cap: "<b>Step 2 of 7.</b> A family code and a QR, so family phones can join.",
+      html: () =>
+        setup(2, "Pair with the family",
+          '<p class="lead">Pairing links this phone to the family\'s log, and gives you a code for family phones.</p>' +
+          '<p class="okrow">' + ic("check") + '<span>Paired: Asha, <span lang="hi">हिन्दी</span> (Hindi)</span></p>' +
+          '<h2 class="h">Family code</h2>' +
+          '<div class="code" role="img" aria-label="Family code K 7 M P 4 X">' +
+          "K7MP4X".split("").map((c) => "<span>" + c + "</span>").join("") + "</div>" +
+          '<p class="sub">On a family phone: install Co-helper, choose "I am family", and enter this code or scan this QR code.</p>' +
+          '<figure class="qr">' + qrSvg(7) + "<figcaption>Sample QR for the design, not a working code</figcaption></figure>" +
+          '<button class="btn btn--primary" type="button" data-toast="Shares the join link: cohelper://join?code=K7MP4X">' + ic("share") + "Share with family</button>" +
+          '<h2 class="h">Family dashboard</h2>' +
+          '<p class="sub">For anyone without the app: scan this to open the live log in a browser.</p>' +
+          '<figure class="qr qr--small">' + qrSvg(23) + "<figcaption>Sample QR</figcaption></figure>" +
+          '<button class="btn btn--ghost" type="button">Pair again</button>')
+    },
+    {
+      name: "permissions", group: "setup", time: "10:07",
+      cap: "<b>Step 3 of 7.</b> What still needs you comes first, with its fix right there.",
+      html: () =>
+        setup(3, "Turn on permissions",
+          '<div class="permsum"><p class="permsum__n" data-summary><span data-count>4</span> of 6 are on</p>' +
+          '<div class="meter6" aria-hidden="true">' + PERMS.map((p) => '<i class="' + (p.on ? "on" : "") + '"></i>').join("") + "</div>" +
+          '<p class="sub">Press each button below, then come back here.</p></div>' +
+          '<p class="permgroup">Needs you</p>' +
+          '<ul class="perms">' + PERMS.filter((p) => !p.on).map(permRow).join("") + "</ul>" +
+          '<p class="permgroup">Already on</p>' +
+          '<ul class="perms">' + PERMS.filter((p) => p.on).map(permRow).join("") + "</ul>" +
+          '<details class="more"><summary>Xiaomi, Redmi and POCO phones' + ic("down") + "</summary>" +
+          '<div class="more__body"><p>These phones stop apps on their own. Also do these, which this screen cannot check:</p>' +
+          "<ol><li>Autostart: switch on Co-helper.</li><li>App info, Battery saver: No restrictions.</li><li>App info, Other permissions: allow Show on Lock screen and pop-up windows.</li></ol>" +
+          '<button class="btn btn--ghost" type="button">Open Autostart settings</button></div></details>')
+    },
+    {
+      name: "places", group: "setup", time: "10:12",
+      cap: "<b>Step 4 of 7.</b> Places the parent can name instead of saying an address.",
+      html: () =>
+        setup(4, "Saved places",
+          '<p class="sub">Then your parent can say "Hanuman Mandir" instead of the address.</p>' +
+          '<div class="saved" data-saved>' +
+          savedRow("home", "Ghar", "Jai Singh Road, New Delhi") +
+          savedRow("temple", "Hanuman Mandir", "Baba Kharak Singh Marg") +
+          "</div>" +
+          '<h2 class="h">Add a place</h2>' +
+          '<label class="field"><span class="field__label">Name your parent will say</span><input type="text" value="Doctor\'s clinic" data-place-name></label>' +
+          '<label class="field"><span class="field__label">Address</span><input type="text" value="Gole Market, New Delhi" data-place-addr></label>' +
+          '<button class="btn btn--ghost" type="button" data-find>' + ic("pin") + "Find location</button>" +
+          '<div class="map" role="img" aria-label="Map with a pin at Gole Market">' +
+          '<span class="map__park"></span><span class="map__road map__road--a"></span><span class="map__road map__road--b"></span>' +
+          '<span class="map__road map__road--c"></span><span class="map__round"></span><span class="map__pin"></span></div>' +
+          '<p class="sub">Check the pin before you save. 28.63390, 77.20250</p>' +
+          '<button class="btn btn--primary" type="button" data-save-place>Save place</button>')
+    },
+    {
+      name: "reminders", group: "setup", time: "10:15",
+      cap: "<b>Step 5 of 7.</b> Medicine reminders, said aloud, and passed to family if missed.",
+      html: () =>
+        setup(5, "Medicine reminders",
+          '<p class="sub">Co-helper says each reminder aloud. If it is not taken, it repeats after 10 minutes and tells the family after 20.</p>' +
+          '<label class="field"><span class="field__label">Medicine, as Co-helper should say it</span><input type="text" value="Sugar ki dawai"></label>' +
+          '<label class="field"><span class="field__label">Times, 24-hour, up to 4</span><input type="text" value="09:00, 21:00" data-times inputmode="numeric"></label>' +
+          '<div class="dayring"><div class="daybar" data-daybar aria-hidden="true">' + dayDots(["09:00", "21:00"]) + "</div>" +
+          '<div class="daybar__ends" aria-hidden="true"><span>00:00</span><span>12:00</span><span>24:00</span></div>' +
+          '<p class="chips" data-chips>' + chipsFor(["09:00", "21:00"]) + "</p></div>" +
+          '<button class="btn btn--primary" type="button" data-toast="Saved: Sugar ki dawai at 09:00, 21:00">Save reminder</button>' +
+          '<h2 class="h">Reminders on this phone</h2>' +
+          '<div class="saved">' + savedRow("pill", "BP ki dawai", "Rings at 08:00") + "</div>")
+    },
+    {
+      name: "safety", group: "setup", time: "10:17",
+      cap: "<b>Step 6 of 7.</b> Switches for the family, and the rules nobody can switch off.",
+      html: () =>
+        setup(6, "Safety",
+          swRow("Rehearsal mode", "Stops one tap before booking or ordering anything. Keep it on for practice and for the demo.", true) +
+          '<div class="capfield"><label class="field"><span class="field__label" style="font-size:24px;font-weight:680">Spending cap</span>' +
+          '<span class="money"><span class="money__sign">₹</span><input type="text" value="1500" inputmode="numeric" data-cap aria-label="Spending cap in rupees"></span></label>' +
+          '<p class="sub" data-cap-text>Co-helper refuses a ride or an order that costs more than ₹1,500.</p></div>' +
+          '<div class="rules"><span class="rules__ic">' + ic("lock") + "</span>" +
+          '<p class="rules__title">These cannot be switched off</p>' +
+          '<p class="rules__text">They are rules in the app\'s code, not choices the AI makes.</p>' +
+          "<ul><li>" + ic("check") + "Asks twice before anything final</li>" +
+          "<li>" + ic("check") + "Never touches payment screens or a UPI PIN</li>" +
+          "<li>" + ic("check") + "The stop button always works</li>" +
+          "<li>" + ic("check") + "Every step goes to the family's log</li></ul></div>" +
+          '<p class="permgroup">For testing</p>' +
+          '<div class="swgroup">' +
+          swRow("Demo timings", "Reminders repeat after 30 seconds and tell the family after 60, instead of 10 and 20 minutes. Only for showing the app.", false) +
+          swRow("Use AI agent for rides", "Books rides with the general AI agent instead of the fixed Uber steps. Keep it off unless you are testing it.", false) +
+          "</div>",
+          footNext("Save and continue"))
+    },
+    {
+      name: "done", group: "setup", time: "10:18",
+      cap: "<b>Step 7 of 7.</b> A summary, and the first time the parent hears Co-helper.",
+      html: () =>
+        setup(7, "Setup is complete",
+          '<div class="spoken">' + CoKit.SPEAKER_SVG + '<span lang="hi">हो गया।</span></div>' +
+          '<p class="sub">Co-helper just said this aloud in Hindi, so your parent hears its voice once.</p>' +
+          '<div class="handover">' + ic("people") + '<p>Now give the phone to your parent. On the home screen they press <b lang="hi">बोलने के लिए दबाइए</b>.</p></div>' +
+          '<dl class="summary">' +
+          '<div><dt>Parent</dt><dd>Asha, <span lang="hi">हिन्दी</span> (Hindi)</dd></div>' +
+          "<div><dt>Family code</dt><dd>K7MP4X</dd></div>" +
+          "<div><dt>Permissions</dt><dd>All 6 on</dd></div>" +
+          "<div><dt>Saved places</dt><dd>Ghar, Hanuman Mandir, Doctor's clinic</dd></div>" +
+          "<div><dt>Reminders</dt><dd>BP ki dawai (08:00), Sugar ki dawai (09:00, 21:00)</dd></div>" +
+          "<div><dt>Safety</dt><dd>Rehearsal mode on, spending cap ₹1,500</dd></div></dl>",
+          footNext("Test your voice", " data-test-voice"))
+    },
+
+    /* ---------------- everyday ---------------- */
+    {
+      name: "type", group: "everyday", time: "12:40",
+      cap: "<b>Type instead.</b> A big text box; Wispr Flow dictation works here too.",
+      html: () =>
+        ev(
+          '<h1 class="t">लिखकर बताइए</h1>' +
+          '<label class="field typebox"><span class="visually-hidden">क्या करना है, लिखिए</span>' +
+          '<textarea rows="3" placeholder="या यहाँ लिखिए (Wispr Flow से भी)">दो किलो आलू और एक पैकेट दूध मँगवा दो</textarea></label>' +
+          '<p class="sub flowhint">' + ic("mic") + "<span>Wispr Flow से बोलकर भी यहाँ लिख सकते हैं।</span></p>" +
+          '<div class="row2"><button class="btn btn--ghost" type="button">वापस</button>' +
+          '<button class="btn btn--yes" type="button" data-toast="भेज दिया गया। कुछ भी करने से पहले दो बार पूछा जाएगा।">' + ic("send") + "भेजिए</button></div>" +
+          '<div class="kbd" aria-hidden="true">' +
+          '<div class="kbd__row"><span>ौ</span><span>ै</span><span>ा</span><span>ी</span><span>ू</span><span>ब</span><span>ह</span><span>ग</span><span>द</span><span>ज</span></div>' +
+          '<div class="kbd__row"><span>ो</span><span>े</span><span>्</span><span>ि</span><span>ु</span><span>प</span><span>र</span><span>क</span><span>त</span><span>च</span></div>' +
+          '<div class="kbd__row"><span class="k-wide">⇧</span><span>ं</span><span>म</span><span>न</span><span>व</span><span>ल</span><span>स</span><span>य</span><span class="k-wide">⌫</span></div>' +
+          '<div class="kbd__row"><span class="k-wide">?123</span><span>,</span><span class="k-space">हिन्दी</span><span>।</span><span class="k-wide">↵</span></div>' +
+          "</div>",
+          "ev--type")
+    },
+    {
+      name: "log", group: "everyday", time: "11:42",
+      cap: "<b>Today's log.</b> The day in the parent's words, newest first.",
+      html: () =>
+        ev(
+          '<h1 class="t">आज क्या-क्या हुआ</h1>' +
+          '<p class="pending">' + ic("cloud") + "<span>2 बातें परिवार को भेजनी बाकी हैं। इंटरनेट चलते ही भेज दी जाएँगी।</span></p>" +
+          '<ol class="log">' +
+          '<li><span class="log__ic log__ic--ok">' + ic("auto") + '</span><p class="log__meta"><time>11:30</time></p>' +
+          '<p class="log__text">हनुमान मंदिर के लिए ऑटो बुक हो गया। ₹120 कैश में देने हैं।</p>' +
+          '<p class="twoyes"><i></i><i></i>आपने दो बार हाँ कहा</p></li>' +
+          '<li><span class="log__ic">' + ic("basket") + '</span><p class="log__meta"><time>10:16</time><span class="tag tag--practice">अभ्यास</span></p>' +
+          '<p class="log__text">शिमला मिर्च, ₹45। असली ऑर्डर नहीं किया गया।</p></li>' +
+          '<li><span class="log__ic log__ic--risk">' + ic("pill") + '</span><p class="log__meta"><time>9:20</time><span class="tag tag--risk">ज़रूरी</span></p>' +
+          '<p class="log__text">शुगर की दवाई अभी तक नहीं ली गई। परिवार को बता दिया है।</p></li>' +
+          '<li><span class="log__ic log__ic--ok">' + ic("pill") + '</span><p class="log__meta"><time>8:03</time></p>' +
+          '<p class="log__text">आपने BP की दवाई ले ली।</p></li>' +
+          "</ol>" +
+          '<button class="btn btn--ghost" type="button">वापस</button>')
+    },
+    {
+      name: "blocked", group: "everyday", time: "14:10",
+      cap: "<b>Over the cap.</b> A ride above the family's limit is stopped, and said why.",
+      html: () =>
+        ev(
+          '<p class="you">एयरपोर्ट जाना है, एक कैब बुला दो</p>' +
+          '<p class="co">एयरपोर्ट की कैब ₹1,850 की है। परिवार ने ₹1,500 तक की सीमा रखी है, इसलिए काम रोक दिया है।</p>' +
+          '<div class="capbox"><span class="blockpill">' + ic("lock") + "रोका गया</span>" +
+          '<div class="capbar" aria-hidden="true"><span class="capbar__in"></span><span class="capbar__over"></span><span class="capbar__mark"></span></div>' +
+          '<p class="legend"><span><i class="sw-limit"></i>परिवार की सीमा ₹1,500</span><span><i class="sw-fare"></i>किराया ₹1,850</span></p></div>' +
+          '<p class="sub noteline">' + ic("check") + "<span>परिवार के लॉग में लिख दिया है।</span></p>" +
+          '<div class="stack"><button class="btn btn--primary" type="button">' + ic("phone") + "परिवार को फ़ोन</button>" +
+          '<button class="btn btn--ghost" type="button">ठीक है</button></div>')
+    },
+    {
+      name: "payguard", group: "everyday", time: "15:05",
+      cap: "<b>Payment screen.</b> Co-helper never presses anything here, and hands over.",
+      html: () =>
+        ev(
+          '<div class="gapp" aria-hidden="true"><p class="gapp__h">Enter UPI PIN</p><p class="gapp__amt">₹2,000</p><p class="gapp__to">Paying Gas Agency</p>' +
+          '<div class="gapp__dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+          '<div class="gapp__pad"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span></span><span>0</span><span></span></div></div>' +
+          '<div class="scrim"></div>' +
+          '<div class="guard" role="alertdialog" aria-labelledby="pg-title"><span class="guard__badge">' + ic("lock") + "</span>" +
+          '<p class="guard__title" id="pg-title">पैसे या UPI का काम मुझसे नहीं होगा।</p>' +
+          "<p>PIN आप खुद डालिए, या परिवार को फ़ोन कीजिए।</p>" +
+          '<div class="stack"><button class="btn btn--primary" type="button">' + ic("phone") + "परिवार को फ़ोन</button>" +
+          '<button class="btn btn--stop" type="button">रुकिए</button></div></div>',
+          "ev--pay")
+    },
+    {
+      name: "didnthear", group: "everyday", time: "16:20",
+      cap: "<b>Did not catch it.</b> Asks again, and offers typing.",
+      html: () =>
+        ev(
+          '<p class="co">माफ़ कीजिए, ठीक से सुनाई नहीं दिया। फिर से बोलिए?</p>' +
+          micSlot(280, "बोलने के लिए दबाइए") +
+          '<p class="sub tipline">' + ic("ear") + "<span>फ़ोन को मुँह के पास रखकर, आराम से बोलिए।</span></p>" +
+          '<div class="stack"><button class="btn btn--ghost" type="button">लिखकर बताइए</button></div>')
+    },
+    {
+      name: "offline", group: "everyday", time: "16:24",
+      cap: "<b>No internet.</b> Says so plainly, and what still works without it.",
+      html: () =>
+        ev(
+          '<span class="netchip">' + ic("wifioff") + "इंटरनेट बंद है</span>" +
+          '<p class="co">अभी इंटरनेट नहीं चल रहा है। थोड़ी देर बाद फिर से कोशिश कीजिए।</p>' +
+          micSlot(232, "अभी बंद है", true) +
+          '<p class="okline">' + ic("check") + "<span>दवाई की याद इंटरनेट के बिना भी आएगी।</span></p>" +
+          '<div class="stack"><button class="btn btn--primary" type="button">फिर से कोशिश कीजिए</button>' +
+          '<button class="btn btn--ghost" type="button">' + ic("phone") + "परिवार को फ़ोन</button></div>",
+          "ev--offline")
+    },
+    {
+      name: "transit", group: "everyday", time: "17:02",
+      cap: "<b>Metro route.</b> The way in plain steps, then one yes to open Maps.",
+      html: () =>
+        ev(
+          '<p class="you">AIIMS कैसे जाऊँ? मेट्रो से बताइए।</p>' +
+          '<p class="co">पटेल चौक से पीली लाइन पकड़िए, 6 स्टेशन बाद AIIMS पर उतरिए। कुल 23 मिनट।</p>' +
+          '<ol class="route">' +
+          '<li class="leg leg--walk">' + ic("walk") + '<span class="leg__text"><b>6 मिनट पैदल</b><span>पटेल चौक मेट्रो तक</span></span></li>' +
+          '<li class="leg leg--metro">' + ic("train") + '<span class="leg__text"><b>पीली लाइन, 6 स्टेशन</b><span>गुरुग्राम की तरफ़ जाने वाली</span></span></li>' +
+          '<li class="leg leg--walk">' + ic("flag") + '<span class="leg__text"><b>AIIMS पर उतरिए</b><span>फिर 3 मिनट पैदल</span></span></li>' +
+          "</ol>" +
+          '<p class="ask">Maps में खोलूँ?</p>' +
+          '<div class="row2"><button class="btn btn--yes" type="button" data-toast="Maps में रास्ता खुल गया है।">हाँ</button>' +
+          '<button class="btn btn--ghost" type="button">नहीं</button></div>')
+    },
+    {
+      name: "help", group: "everyday", time: "18:30",
+      cap: "<b>Help.</b> Elderline 14567, the family, and the cyber helpline.",
+      html: () =>
+        ev(
+          '<h1 class="t">मदद चाहिए?</h1>' +
+          '<button class="call" type="button" data-toast="डायलर में 14567 लग गया है। अब हरा बटन दबाइए।">' +
+          '<span class="call__name">बुज़ुर्ग हेल्पलाइन</span><span class="call__num">14567</span><span class="call__en" lang="en">Elderline</span>' +
+          '<span class="call__ic">' + ic("phone") + "</span></button>" +
+          '<p class="sub">दबाने पर नंबर लग जाएगा। फिर फ़ोन का हरा बटन आप दबाइए।</p>' +
+          '<button class="btn btn--ghost" type="button">' + ic("people") + "परिवार को फ़ोन</button>" +
+          '<div class="fraud"><p class="sub">पैसे कट गए हों या धोखा लगे, तो:</p>' +
+          '<button class="btn btn--ghost" type="button">' + ic("shield") + "साइबर हेल्पलाइन 1930</button></div>" +
+          '<div class="stack"><button class="btn btn--ghost" type="button">वापस</button></div>')
+    }
+  ];
+
+  /* ---------------- mount ---------------- */
+  function mountMics(root) {
+    root.querySelectorAll("[data-mic]").forEach(function (slot) {
+      const api = CoKit.mountMic(slot, {
+        size: +slot.dataset.mic,
+        lang: "hi",
+        label: slot.dataset.label,
+        onPress: function () {
+          if (slot.dataset.off) return;
+          toast(slot, "बोलिए...");
+        }
+      });
+      if (slot.dataset.off) {
+        api.el.classList.add("is-off");
+        const b = api.el.querySelector("button");
+        b.disabled = true;
+        b.setAttribute("aria-disabled", "true");
+      }
+    });
+  }
+
+  function toast(fromEl, text) {
+    if (BARE) return;
+    const screen = fromEl.closest(".phone__screen");
+    if (!screen) return;
+    const old = screen.querySelector(".ptoast");
+    if (old) old.remove();
+    const t = document.createElement("div");
+    t.className = "ptoast";
+    t.setAttribute("role", "status");
+    t.textContent = text;
+    screen.appendChild(t);
+    setTimeout(function () {
+      t.remove();
+    }, 2700);
+  }
+
+  function speak(text, lang) {
+    try {
+      if (!("speechSynthesis" in window)) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.toLowerCase().indexOf(lang.slice(0, 2)) === 0);
+      if (v) u.voice = v;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch (e) {
+      /* no voice here: the screen still works */
+    }
+  }
+
+  function render() {
+    if (ONLY) {
+      const s = SCREENS.find((x) => x.name === ONLY);
+      if (!s) {
+        document.body.innerHTML =
+          '<main class="single"><p class="single__cap">No screen called "' + ONLY.replace(/[<>&"]/g, "") +
+          '". Try one of: ' + SCREENS.map((x) => '<a href="?screen=' + x.name + '">' + x.name + "</a>").join(", ") + ".</p></main>";
+        return;
+      }
+      document.title = "Parent app: " + s.name;
+      if (BARE) {
+        document.documentElement.classList.add("bare");
+        document.body.innerHTML = CoKit.phone(s.html(), { time: s.time });
+      } else {
+        document.body.innerHTML =
+          '<main class="single">' + CoKit.phone(s.html(), { time: s.time }) +
+          '<p class="single__cap">' + s.cap + ' <a href="?">All screens</a></p></main>';
+      }
+      mountMics(document.body);
+      const sc = Q.get("scroll");
+      if (sc) {
+        const box = document.querySelector(".su__body, .log");
+        if (box) box.scrollTop = sc === "end" ? box.scrollHeight : +sc || 0;
+      }
+      return;
+    }
+    ["setup", "everyday"].forEach(function (g) {
+      const grid = document.querySelector('[data-group="' + g + '"]');
+      grid.innerHTML = SCREENS.filter((s) => s.group === g)
+        .map(function (s) {
+          return (
+            '<figure class="item" style="margin:0">' + CoKit.phone(s.html(), { time: s.time }) +
+            '<figcaption class="item__cap">' + s.cap + ' <a href="?screen=' + s.name + '">Open full size</a></figcaption></figure>'
+          );
+        })
+        .join("");
+    });
+    mountMics(document.body);
+    if (Q.has("measure")) {
+      requestAnimationFrame(function () {
+        document.title = "SW=" + document.documentElement.scrollWidth + " W=" + window.innerWidth;
+      });
+    }
+  }
+
+  /* ---------------- cheap interactions ---------------- */
+  document.addEventListener("click", function (e) {
+    const sw = e.target.closest(".sw__btn");
+    if (sw) {
+      const on = sw.getAttribute("aria-checked") !== "true";
+      sw.setAttribute("aria-checked", String(on));
+      sw.querySelector(".sw__state").textContent = on ? "On" : "Off";
+      return;
+    }
+    const lang = e.target.closest(".lang");
+    if (lang) {
+      lang.parentElement.querySelectorAll(".lang").forEach((b) => b.setAttribute("aria-checked", String(b === lang)));
+      const chosen = lang.closest(".scr").querySelector("[data-chosen]");
+      if (chosen) chosen.textContent = "Chosen: " + lang.dataset.label;
+      return;
+    }
+    const fix = e.target.closest("[data-fix]");
+    if (fix) {
+      const scr = fix.closest(".scr");
+      fix.closest(".perm").classList.add("is-on");
+      const n = scr.querySelectorAll(".perm.is-on").length;
+      scr.querySelectorAll(".meter6 i").forEach((seg, i) => seg.classList.toggle("on", i < n));
+      scr.querySelector("[data-summary]").innerHTML = n === 6 ? "All 6 are on" : '<span data-count>' + n + "</span> of 6 are on";
+      return;
+    }
+    const find = e.target.closest("[data-find]");
+    if (find) {
+      const map = find.closest(".scr").querySelector(".map");
+      find.lastChild.textContent = "Looking up...";
+      setTimeout(function () {
+        find.lastChild.textContent = "Find location";
+        map.classList.remove("drop");
+        void map.offsetWidth;
+        map.classList.add("drop");
+      }, 650);
+      return;
+    }
+    const save = e.target.closest("[data-save-place]");
+    if (save) {
+      const scr = save.closest(".scr");
+      const name = scr.querySelector("[data-place-name]").value.trim();
+      const addr = scr.querySelector("[data-place-addr]").value.trim();
+      if (!name) {
+        toast(save, "Type a name for the place first.");
+        return;
+      }
+      scr.querySelector("[data-saved]").insertAdjacentHTML("beforeend", savedRow("clinic", name, addr || "Saved on this phone"));
+      toast(save, "Saved " + name + ".");
+      return;
+    }
+    const rm = e.target.closest("[data-remove]");
+    if (rm) {
+      const row = rm.closest(".saved__row");
+      toast(rm, "Removed " + row.querySelector("b").textContent + ".");
+      row.remove();
+      return;
+    }
+    if (e.target.closest("[data-test-voice]")) {
+      speak("बोलने के लिए दबाइए", "hi-IN");
+      toast(e.target, "Co-helper speaks: बोलने के लिए दबाइए");
+      return;
+    }
+    const t = e.target.closest("[data-toast]");
+    if (t) toast(t, t.dataset.toast);
+  });
+
+  document.addEventListener("input", function (e) {
+    const el = e.target;
+    if (el.matches("[data-times]")) {
+      const scr = el.closest(".scr");
+      const times = parseTimes(el.value);
+      scr.querySelector("[data-daybar]").innerHTML = dayDots(times);
+      scr.querySelector("[data-chips]").innerHTML = chipsFor(times);
+    } else if (el.matches("[data-cap]")) {
+      const v = el.value.replace(/[^\d]/g, "");
+      el.value = v;
+      const out = el.closest(".scr").querySelector("[data-cap-text]");
+      out.textContent = v && +v > 0
+        ? "Co-helper refuses a ride or an order that costs more than ₹" + Number(v).toLocaleString("en-IN") + "."
+        : "Type a whole amount, like 1500.";
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

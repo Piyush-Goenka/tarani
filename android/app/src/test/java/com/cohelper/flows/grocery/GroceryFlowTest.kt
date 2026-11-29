@@ -54,7 +54,6 @@ import com.cohelper.testing.typeInto
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import org.junit.Assume.assumeTrue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -325,19 +324,18 @@ class GroceryFlowTest {
     }
 
     @Test
-    fun payLookalikeRowSwitchesThroughANonFinalControl() = runTest {
-        // A payment row labelled "Pay using UPI" counts as a final button for the grocery pattern ("pay ..."),
-        // so the flow taps the row's own non-final control instead, and no CONFIRM_GENERIC question is asked.
+    fun payUsingRowSwitchesToPayOnDeliveryBeforeConsent() = runTest {
         val rowId = checkNotNull(cartUpi.byText("UPI").parent)
-        val lookalike = cartUpi
+        val payUsing = cartUpi
             .editNodes({ it.id == rowId }) { it.copy(desc = "Pay using UPI") }
-            .withChild(rowId) { id -> node(id, rowId, desc = "Change payment method", cls = "android.widget.ImageView", clickable = true, bounds = listOf(452, 2074, 512, 2134)) }
+        val picker = blinkitPicker().editNodes({ it.text == "Cash on Delivery" }) { it.copy(text = "Pay on delivery") }
+        val payOnDelivery = cartCod.editNodes({ it.text == "Cash on Delivery" }) { it.copy(text = "Pay on delivery") }
         phone = groceryPhone(
-            cart = lookalike,
-            screens = mapOf("picker" to blinkitPicker()),
+            cart = payUsing,
+            screens = mapOf("picker" to picker, "cart-cod" to payOnDelivery),
             transitions = listOf(
-                Transition("cart", tapText("Pay using|Change payment"), "picker"),
-                Transition("picker", tapText("^Cash on Delivery$"), "cart-cod"),
+                Transition("cart", tapText("^Pay using UPI$"), "picker"),
+                Transition("picker", tapText("^Pay on delivery$"), "cart-cod"),
             ),
         )
         consent.answers += true
@@ -348,18 +346,15 @@ class GroceryFlowTest {
 
     @Test
     fun payLookalikeRowWithOnlyAnUnlabelledControlIsNeverTapped() = runTest {
-        // "Pay using UPI" makes the row a final button. Its only other control is a bare chevron: no
-        // resource-id, text or desc, so CH-11 could never find it again by fingerprint. Neither is tapped.
+        // The row is itself a checkout action. Its only other control is a bare chevron: no
+        // resource-id, text or desc, so CH-11 could never find it again by fingerprint.
         val rowId = checkNotNull(cartUpi.byText("UPI").parent)
         val lookalike = cartUpi
-            .editNodes({ it.id == rowId }) { it.copy(desc = "Pay using UPI") }
+            .editNodes({ it.id == rowId }) { it.copy(desc = "Pay now") }
             .withChild(rowId) { id -> node(id, rowId, cls = "android.widget.ImageView", clickable = true, bounds = listOf(452, 2074, 512, 2134)) }
         val chevron = lookalike.nodes.single { it.parent == rowId && it.clickable }
         assertNull(ConsequentialMatcher.finalButton(lookalike, chevron), "the chevron alone would pass the rules, so only findability keeps it untapped")
-        // Holds while CH-16's grocery pattern counts any label starting with "pay"; once CH-50 narrows it,
-        // the row is an ordinary tap and payLookalikeRowSwitchesThroughANonFinalControl covers the switch.
-        assumeTrue(ConsequentialMatcher.finalButton(lookalike, lookalike.byText("UPI")) != null)
-        phone = groceryPhone(cart = lookalike, screens = mapOf("picker" to blinkitPicker()), transitions = listOf(Transition("cart", tapText("Pay using|^UPI$"), "picker")))
+        phone = groceryPhone(cart = lookalike, screens = mapOf("picker" to blinkitPicker()), transitions = listOf(Transition("cart", tapText("Pay now|^UPI$"), "picker")))
         consent.answers += true
 
         assertEquals(failed("cash_unavailable", CASH_UNAVAILABLE), flow(guardedExecutor = realGuarded()).run(groceryTask()))

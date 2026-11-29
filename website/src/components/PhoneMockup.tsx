@@ -1,11 +1,21 @@
 import type { ReactNode } from "react";
 
-// STUB (flow agent replaces). Contract: export PhoneMockup({ children, className }).
-// Draws an Android phone frame, width var(--phone-w). Purely visual: callers decide aria.
-export function PhoneMockup({ children, className = "" }: { children?: ReactNode; className?: string }) {
+export function PhoneMockup({ children, time, decorative = false }: {
+  children: ReactNode;
+  time: string;
+  decorative?: boolean;
+}) {
   return (
-    <div className={`phone ${className}`.trim()} style={{ width: "var(--phone-w)", aspectRatio: "9 / 19.5", borderRadius: "var(--radius-phone)", background: "var(--neel-950)", padding: 10 }}>
-      <div style={{ height: "100%", borderRadius: "var(--radius-screen)", background: "var(--app-bg)", overflow: "hidden" }}>{children}</div>
+    <div className="phone" aria-hidden={decorative || undefined}>
+      <div className="phone__screen">
+        <div className="phone__status" aria-hidden="true">
+          <span>{time}</span>
+          <span className="phone__camera" />
+          <span className="phone__battery" />
+        </div>
+        {children}
+        <div className="phone__gesture" aria-hidden="true" />
+      </div>
     </div>
   );
 }

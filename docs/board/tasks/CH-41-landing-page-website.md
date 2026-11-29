@@ -1,11 +1,11 @@
 ---
 id: CH-41
 title: Landing page website
-status: todo
+status: in_review
 priority: P0
 lane: website
 suggested_owner: teammate-b
-owner: none
+owner: agent:codex
 estimate: L
 depends_on: []
 owns_paths: [website/]
@@ -122,9 +122,9 @@ export const links: { demoVideoUrl: string | null; dashboardDemoUrl: string | nu
 ```
 
 **Steps**
-- [ ] 1. Load the `frontend-design` skill and read the spec sections above. Before writing any code, put a short design direction in the Log: 3 to 5 lines covering mood, type, colour and motion.
-- [ ] 2. Scaffold with `npm create vite@latest website -- --template react-ts`. Add these dev dependencies inside `website/` only: `vitest`, `jsdom`, `@testing-library/react`, `axe-core`, `lighthouse`. Add the scripts `"test": "vitest run"` and `"build": "vite build"`.
-- [ ] 3. Write the failing tests:
+- [x] 1. Load the `frontend-design` skill and read the spec sections above. Before writing any code, put a short design direction in the Log: 3 to 5 lines covering mood, type, colour and motion.
+- [x] 2. Scaffold with `npm create vite@latest website -- --template react-ts`. Add these dev dependencies inside `website/` only: `vitest`, `jsdom`, `@testing-library/react`, `axe-core`, `lighthouse`. Add the scripts `"test": "vitest run"` and `"build": "vite build"`.
+- [x] 3. Write the failing tests:
 ```ts
 test("every stat has an https source and a year", () => stats.forEach((s) => {
   expect(s.source.url).toMatch(/^https:\/\//); expect(s.source.year).toBeGreaterThan(2015); }));
@@ -156,3 +156,11 @@ test("the rendered page has no axe violations", async () => {
 - It is deployed, or the Log says deployment is waiting for the human.
 
 ## Log
+- 2026-11-28 05:09 claimed by agent:claude-ch-41
+- 2026-11-28 05:09 works in the main checkout inside website/ only (no commit exists yet, so no worktree); disjoint from every in-progress card
+- 2026-11-28 05:34 design direction: 'Spoken in many scripts, one voice'. Type: Anek by Ek Type ('anek' means many), one family across Latin, Devanagari, Bangla and Tamil; width axis 75% for the display and big numbers, 100% for body at 18 to 21px. Colour as information, named from an Indian home: neel indigo #253075 (Co-helper's voice, headings), haldi turmeric #E9A81C (the parent's voice and the two 'haan' dots), sindoor #B3261E (stop and risk only), neem #2D6A4F (done, verified), kagaz paper #FFFDF8. Motion: one orchestrated moment, the phones playing a real flow; no entrance animations. Rejected: the default 'warm Indian' look (cream, clay accent, serif) and a feature card kit. Chose this in the design plan instead of design-shotgun. Tokens in website/src/styles/tokens.css
+- 2026-11-28 05:34 human approved commits and merges for this session; work moved to worktree .worktrees/ch-41-landing-page (branch ch-41-landing-page), foundation commit a955b8a (Vite scaffold, deps, tokens, types, content draft, stubs). Split into three parallel agents, each in its own worktree and branch: ch-41-content (content.ts, content tests, ride flow in ta and bn), ch-41-flow (phone mockup, flow player, See it work, family phone), ch-41-sections (all other sections, icons, a11y test). Lead merges, then does screenshots, Lighthouse, fonts and meta
+- 2026-11-28 05:47 lead commit ebf5bf5 on ch-41-landing-page: Anek subset to the page's own text by website/scripts/subset-fonts.py (HarfBuzz shaping with every intermediate glyph kept, axes trimmed to wght 400-800 and wdth 75-100): first-paint fonts 73 KB instead of 830 KB (Latin 48, Devanagari 24; Bangla 16 and Tamil 10 load on demand). Verified against the original fonts by rendering all 45 Indic strings at three weight and width settings: 135 rows, at most 1px width difference (the first attempt dropped conjuncts in पक्का, नहीं, নিশ্চিত and পেমেন্ট; fixed by tracing every lookup). src/fonts.test.ts fails when copy adds a character or an Indic run that was not shaped (checked with a probe). Head tags (title, description, Open Graph, Twitter) come from content.ts through a Vite plugin; set SITE_URL at deploy for absolute URLs. public/og-image.png 1200x630, 21 KB. The scratchpad venv used for uharfbuzz is not in the repo
+- 2026-11-28 05:58 05:58 merged into main as 6fda07d (website only, 47 files): foundation, content (55bf9ce: rides in hi, ta, bn, en; Bengali grocery; accuracy fixes against the report and plan), sections (c0499a2: header, hero, problem, how it works, features with icons, families band, safety, comparison table, built with, roadmap, footer), subset fonts regenerated (b7366a8, 192 Indic rows verified). tsc clean, vitest 30 passed and 1 skipped (content 20, fonts 2, a11y 8), build ok. Subagent commits were blocked by their permission check; the lead committed their work in this session under the human's session approval, after reviewing each diff
+- 2026-11-28 05:58 stopped at 05:57 IST on the human's instruction. NOT DONE: the flow agent (phone mockup, flow player, See it work, family phone) produced no files before the stop, so the hero phone, See it work and the family phone are still the foundation stubs; its worktree .worktrees/ch-41-flow is clean at a955b8a. Also left: name breaks at its hyphen in running text ('Co-' / 'helper', fix with a word joiner or nowrap span), the 360px check (use a 360px iframe, headless Chrome will not size a window that narrow), feature icons render small, visual polish, Lighthouse, deploy. Native review needed for every Tamil and Bengali line. Integration branch ch-41-landing-page stays for the next round
+- 2026-11-29 23:36 status -> in_review: Interactive hero, ride/grocery/reminder walkthroughs and family preview complete. Production build and 33 tests pass (one optional video URL test skipped). Chrome checked 360/768/1440 px. Mobile Lighthouse 91 performance, 100 accessibility, 100 best practices, 100 SEO. Owner hosting choice and native Tamil/Bengali review remain.

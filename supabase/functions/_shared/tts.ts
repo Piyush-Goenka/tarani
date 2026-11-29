@@ -1,9 +1,9 @@
-// Text to speech behind /tts (plan > Backend shapes). ttsFromEnv builds the configured provider:
-// ElevenLabs eleven_v4_turbo by default (CH-31, tts_elevenlabs.ts); CH-37 adds the Sarvam switch.
+// Text to speech behind /tts. ElevenLabs is the default; Sarvam Bulbul is optional.
 import type { Lang, SpeechProvider } from "./contracts/types.ts";
 import { type Env, env as defaultEnv, requireEnv } from "./env.ts";
 import { ProviderError } from "./http.ts";
 import { ElevenLabsTts } from "./tts_elevenlabs.ts";
+import { SarvamTts } from "./tts_sarvam.ts";
 
 export interface TtsResult {
   audio: Uint8Array;
@@ -32,9 +32,10 @@ export const DEFAULT_ELEVENLABS_TTS_MODEL = "eleven_v4_turbo";
 
 /**
  * The configured provider. TTS_PROVIDER "elevenlabs" (the default) needs ELEVENLABS_API_KEY and
- * ELEVENLABS_VOICE_ID and reads ELEVENLABS_TTS_MODEL (default eleven_v4_turbo); CH-37 adds
- * "sarvam". Throws on a missing setting, an unknown provider or a Flash model; deps.ts builds
- * this on first use, so only that request fails (a JSON 500).
+ * ELEVENLABS_VOICE_ID and reads ELEVENLABS_TTS_MODEL (default eleven_v4_turbo).
+ * TTS_PROVIDER "sarvam" needs SARVAM_API_KEY. Throws on a missing setting, an unknown provider
+ * or an ElevenLabs Flash model. deps.ts builds this on first use, so only that request fails
+ * (a JSON 500).
  */
 export function ttsFromEnv(env: Env = defaultEnv): Tts {
   const provider = (env("TTS_PROVIDER") ?? "elevenlabs").toLowerCase();
@@ -45,7 +46,9 @@ export function ttsFromEnv(env: Env = defaultEnv): Tts {
         env("ELEVENLABS_TTS_MODEL") ?? DEFAULT_ELEVENLABS_TTS_MODEL,
         requireEnv("ELEVENLABS_VOICE_ID", env),
       );
+    case "sarvam":
+      return new SarvamTts(requireEnv("SARVAM_API_KEY", env));
     default:
-      throw new Error(`TTS_PROVIDER "${provider}" is not supported; use "elevenlabs"`);
+      throw new Error(`TTS_PROVIDER "${provider}" is not supported; use "elevenlabs" or "sarvam"`);
   }
 }

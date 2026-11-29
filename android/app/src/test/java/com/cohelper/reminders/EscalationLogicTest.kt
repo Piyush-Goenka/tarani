@@ -31,7 +31,7 @@ class EscalationLogicTest {
         assertEquals(EventKind.REMINDER_MISSED, e.kind)
         assertEquals(Risk.HIGH, e.risk)
         assertEquals("Missed medicine: BP ki dawai", e.summary_en)
-        assertEquals(DefaultPhrases.get(PhraseKey.REMINDER_PROMPT, Lang.HI, "BP ki dawai"), e.summary_parent)
+        assertEquals(DefaultPhrases.get(PhraseKey.REMINDER_MISSED, Lang.HI, "BP ki dawai"), e.summary_parent)
         assertEquals(Lang.HI, e.parent_language)
         assertNull(e.task_id)
         assertEquals(

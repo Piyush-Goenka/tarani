@@ -31,3 +31,4 @@ owns_paths: [docs/pitch/video-notes.md]
 - The final video is under 2:00, shows the three flows and the multilingual moment, passes the privacy check, and is uploaded.
 
 ## Log
+- 2026-11-29 23:33 Shot list and take log added in docs/pitch/video-notes.md. Capture, editing and submission need the real-device rehearsal.

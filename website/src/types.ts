@@ -89,7 +89,7 @@ export interface Flow {
   id: string;
   kind: "ride" | "grocery" | "reminder";
   title: string;
-  lang: string;
+  lang: PhoneLang;
   steps: FlowStep[];
 }
 

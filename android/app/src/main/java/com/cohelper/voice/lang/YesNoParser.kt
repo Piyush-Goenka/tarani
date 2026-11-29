@@ -79,7 +79,7 @@ object YesNoParser {
         "रोको", "बंद करो", "बस करो",
         // Added: forms that hold the yes phrase "kar do", then more ways to say stop or wait.
         "band kar do", "bas kar do", "बंद कर दो", "बस कर दो", "rok do", "रोक दो", "ruk", "रुक", "रुकिये", "wait",
-        "स्टॉप",
+        "स्टॉप", "நிறுத்துங்கள்", "থামুন", "ఆపండి", "ನಿಲ್ಲಿಸಿ", "ରୁହନ୍ତୁ",
     )
 
     private val MISHEARD = phrases(
@@ -87,7 +87,8 @@ object YesNoParser {
         // From the card.
         "galat", "galat suna", "wrong", "गलत",
         // Added: the nukta spelling, and "wrong" in the other reply languages.
-        "ग़लत", "misheard", "தப்பு", "தவறு", "ভুল", "తప్పు", "चूक", "ખોટું", "ತಪ್ಪು", "തെറ്റ്", "ਗਲਤ", "ਗ਼ਲਤ", "ଭୁଲ",
+        "ग़लत", "misheard", "தப்பு", "தவறு", "தவறாகக் கேட்டது", "ভুল", "తప్పు", "తప్పుగా విన్నది", "चूक", "चुकीचे ऐकले",
+        "ખોટું", "ತಪ್ಪು", "ತಪ್ಪಾಗಿ ಕೇಳಿದೆ", "തെറ്റ്", "തെറ്റായി കേട്ടു", "ਗਲਤ", "ਗ਼ਲਤ", "ଭୁଲ",
     )
 
     private val NO = phrases(

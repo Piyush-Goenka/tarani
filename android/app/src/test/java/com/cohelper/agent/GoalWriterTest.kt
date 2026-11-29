@@ -43,8 +43,15 @@ class GoalWriterTest {
 
     @Test
     fun form() = assertEquals(
-        "Open the Google Form at $FORM_URL, ask the user each question, fill it in and submit it." + CASH_RULE,
+        "Open the Google Form at $FORM_URL. Ask the user each question, type their answers, read all answers back, then submit." + CASH_RULE,
         goal(Intent.FORM, encodeSlots(FormSlots(FORM_URL))),
+    )
+
+    @Test
+    fun formGoalWithoutUrl() = assertEquals(
+        "Fill in the Google Form that is open on the screen. Ask the user each question, type their answers, read all answers back, then submit." +
+            CASH_RULE,
+        goal(Intent.FORM, encodeSlots(FormSlots(null))),
     )
 
     // ------------------------------------------------------------------ unknown slots are left out
@@ -59,10 +66,6 @@ class GoalWriterTest {
             "Book a ride to AIIMS Delhi in Uber, Ola or Rapido, paying by cash." + CASH_RULE,
             goal(Intent.RIDE, encodeSlots(RideSlots(null, "AIIMS Delhi", "any"))),
             "ride type any is no preference",
-        )
-        assertEquals(
-            "Open the Google Form, ask the user each question, fill it in and submit it." + CASH_RULE,
-            goal(Intent.FORM, encodeSlots(FormSlots(null))),
         )
         assertEquals(
             "Order groceries in Blinkit or Zepto with Cash on Delivery." + CASH_RULE,

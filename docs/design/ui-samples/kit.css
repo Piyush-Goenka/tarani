@@ -1,0 +1,348 @@
+/* Shared pieces for every Co-helper sample: the phone frame and the mic with its ring of scripts. */
+
+/* ---------- Phone frame ---------- */
+
+.phone {
+  --phone-scale: 1;
+  position: relative;
+  width: calc(384px * var(--phone-scale));
+  height: calc(804px * var(--phone-scale));
+  flex: none;
+}
+
+.phone__body {
+  position: absolute;
+  inset: 0;
+  width: 384px;
+  height: 804px;
+  transform: scale(var(--phone-scale));
+  transform-origin: 0 0;
+  padding: 12px;
+  border-radius: var(--r-phone);
+  background: linear-gradient(160deg, var(--bezel-1) 0%, var(--bezel-2) 55%, var(--bezel-3) 100%);
+  box-shadow: var(--shadow-phone);
+}
+
+.phone__body::before {
+  /* the side buttons */
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 150px;
+  width: 3px;
+  height: 64px;
+  border-radius: 0 2px 2px 0;
+  background: var(--bezel-2);
+  box-shadow: 0 90px 0 var(--bezel-2);
+}
+
+.phone__screen {
+  position: relative;
+  width: 360px;
+  height: 780px;
+  overflow: hidden;
+  border-radius: var(--r-screen);
+  background: var(--chuna);
+  color: var(--ink);
+  isolation: isolate;
+}
+
+.phone__camera {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--bezel-cam);
+  box-shadow: 0 0 0 2px var(--bezel-3);
+  z-index: 30;
+}
+
+.statusbar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 36px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 100;
+  color: currentColor;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.statusbar__icons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.statusbar__icons svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.gesturebar {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 120px;
+  height: 5px;
+  margin-left: -60px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.35;
+  z-index: 25;
+  pointer-events: none;
+}
+
+/* ---------- The mic and its ring of scripts ---------- */
+
+.comic {
+  --size: 300px;
+  --disc: calc(var(--size) * 0.6);
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  flex: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.comic__ring,
+.comic__bars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.comic__word {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 560;
+  font-variation-settings: "wdth" 90;
+  line-height: 1;
+  color: var(--ink-2);
+  opacity: 0.7;
+  transition: transform 1100ms var(--ease-out), opacity var(--d2) ease, color var(--d2) ease;
+}
+
+.comic__word.is-active {
+  color: var(--genda-text);
+  font-weight: 720;
+  opacity: 1;
+}
+
+.comic__sep {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--genda-500);
+  opacity: 0.8;
+  transition: transform 1100ms var(--ease-out), opacity var(--d2) ease;
+}
+
+.comic__bar {
+  position: absolute;
+  left: calc(50% - 2px);
+  width: 4px;
+  border-radius: 2px;
+  background: var(--genda-500);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transition: opacity var(--d2) ease;
+}
+
+.comic__disc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--disc);
+  height: var(--disc);
+  margin: calc(var(--disc) / -2) 0 0 calc(var(--disc) / -2);
+  border: 0;
+  border-radius: 50%;
+  padding: 0 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  cursor: pointer;
+  color: var(--on-genda);
+  background: var(--mic-bg);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--genda-500) 50%, transparent), 0 14px 30px -12px color-mix(in srgb, var(--genda-700) 70%, transparent),
+    inset 0 -6px 14px color-mix(in srgb, var(--genda-700) 35%, transparent), inset 0 3px 8px rgba(255, 255, 255, 0.45);
+  transition: background var(--d3) ease, color var(--d3) ease, transform var(--d2) var(--ease-spring);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.comic__disc:active {
+  transform: scale(0.96);
+}
+
+.comic__glyph {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+}
+
+.comic__glyph svg {
+  width: 100%;
+  height: 100%;
+}
+
+.comic__label {
+  font-size: 24px;
+  font-weight: 700;
+  font-variation-settings: "wdth" 88;
+  line-height: 1.15;
+  text-align: center;
+  max-width: 100%;
+}
+
+.comic__dots {
+  display: none;
+  gap: 8px;
+  height: 46px;
+  align-items: center;
+}
+
+.comic__dots i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: comic-dot 1.1s var(--ease-out) infinite;
+}
+
+.comic__dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.comic__dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes comic-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-9px);
+    opacity: 1;
+  }
+}
+
+.comic__ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--disc);
+  height: var(--disc);
+  margin: calc(var(--disc) / -2) 0 0 calc(var(--disc) / -2);
+  border-radius: 50%;
+  border: 2px solid var(--mor-400);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* idle: the disc glows softly, once every few seconds, to say "press me" */
+.comic[data-state="idle"] .comic__disc {
+  animation: comic-breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes comic-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--genda-500) 45%, transparent), 0 14px 30px -12px color-mix(in srgb, var(--genda-700) 70%, transparent),
+      inset 0 -6px 14px color-mix(in srgb, var(--genda-700) 35%, transparent), inset 0 3px 8px rgba(255, 255, 255, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 16px color-mix(in srgb, var(--genda-500) 0%, transparent), 0 14px 30px -12px color-mix(in srgb, var(--genda-700) 70%, transparent),
+      inset 0 -6px 14px color-mix(in srgb, var(--genda-700) 35%, transparent), inset 0 3px 8px rgba(255, 255, 255, 0.45);
+  }
+}
+
+/* listening: the scripts step back and the parent's voice draws the ring */
+.comic[data-state="listening"] .comic__word,
+.comic[data-state="listening"] .comic__sep,
+.comic[data-state="thinking"] .comic__word,
+.comic[data-state="thinking"] .comic__sep,
+.comic[data-state="speaking"] .comic__word,
+.comic[data-state="speaking"] .comic__sep {
+  opacity: 0.12;
+}
+
+.comic[data-state="listening"] .comic__bar {
+  opacity: 1;
+}
+
+/* thinking: Co-helper's colour, three dots in place of the mic */
+.comic[data-state="thinking"] .comic__disc {
+  background: radial-gradient(circle at 38% 30%, color-mix(in srgb, var(--mor-100) 35%, #fff) 0%, var(--mor-100) 70%, color-mix(in srgb, var(--mor-100) 75%, var(--mor-300)) 100%);
+  color: var(--mor-800);
+}
+
+.comic[data-state="thinking"] .comic__glyph {
+  display: none;
+}
+
+.comic[data-state="thinking"] .comic__dots {
+  display: flex;
+}
+
+/* speaking: Co-helper is talking, peacock disc with ripples */
+.comic[data-state="speaking"] .comic__disc {
+  background: radial-gradient(circle at 38% 30%, var(--mor-400) 0%, var(--mor-700) 60%, var(--mor-800) 100%);
+  color: #fff;
+}
+
+.comic[data-state="speaking"] .comic__ripple {
+  animation: comic-ripple 2.4s var(--ease-out) infinite;
+}
+
+.comic[data-state="speaking"] .comic__ripple:nth-of-type(2) {
+  animation-delay: 0.8s;
+}
+
+.comic[data-state="speaking"] .comic__ripple:nth-of-type(3) {
+  animation-delay: 1.6s;
+}
+
+@keyframes comic-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+}
+
+[data-theme="night"] .comic__word {
+  opacity: 0.8;
+}
+
+[data-theme="night"] .comic[data-state="thinking"] .comic__disc {
+  background: radial-gradient(circle at 38% 30%, color-mix(in srgb, var(--mor-100) 70%, var(--mor-400)) 0%, var(--mor-100) 70%, color-mix(in srgb, var(--mor-100) 80%, #000) 100%);
+  color: var(--ink);
+}

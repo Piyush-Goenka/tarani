@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cohelper.core.model.EventKind
 import com.cohelper.core.model.Lang
 import com.cohelper.core.ports.PhraseKey
+import com.cohelper.core.ports.Phrases
 import com.cohelper.ui.LocalAppGraph
 import com.cohelper.ui.LocalNavController
 import com.cohelper.ui.theme.BigButton
@@ -67,12 +68,13 @@ fun LogRoute() {
         rows = rows,
         pending = pending,
         lang = lang,
+        phrases = graph.phrases,
         onBack = { nav.popBackStack() },
     )
 }
 
 @Composable
-private fun LogScreen(title: String, rows: List<LogRow>, pending: Int, lang: Lang, onBack: () -> Unit) {
+private fun LogScreen(title: String, rows: List<LogRow>, pending: Int, lang: Lang, phrases: Phrases, onBack: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().padding(ElderDimens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(ElderDimens.Gap),
@@ -84,7 +86,7 @@ private fun LogScreen(title: String, rows: List<LogRow>, pending: Int, lang: Lan
         )
         if (pending > 0) {
             Text(
-                text = LogText.get(LogText.Key.WAITING_TO_SEND, lang, pending.toString()),
+                text = phrases.get(PhraseKey.LOG_PENDING, lang, pending.toString()),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -94,16 +96,16 @@ private fun LogScreen(title: String, rows: List<LogRow>, pending: Int, lang: Lan
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (rows.isEmpty()) {
-                item { Text(text = LogText.get(LogText.Key.NOTHING_YET, lang), style = MaterialTheme.typography.bodyLarge) }
+                item { Text(text = phrases.get(PhraseKey.LOG_EMPTY, lang), style = MaterialTheme.typography.bodyLarge) }
             }
-            items(rows, key = { it.eventId }) { row -> LogRowCard(row, lang) }
+            items(rows, key = { it.eventId }) { row -> LogRowCard(row, phrases.get(PhraseKey.IMPORTANT_LABEL, lang)) }
         }
-        BigButton(text = LogText.get(LogText.Key.BACK, lang), onClick = onBack)
+        BigButton(text = phrases.get(PhraseKey.BACK_LABEL, lang), onClick = onBack)
     }
 }
 
 @Composable
-private fun LogRowCard(row: LogRow, lang: Lang) {
+private fun LogRowCard(row: LogRow, importantLabel: String) {
     val colors = MaterialTheme.colorScheme
     Surface(
         color = if (row.highRisk) colors.errorContainer else colors.surfaceVariant,
@@ -126,7 +128,7 @@ private fun LogRowCard(row: LogRow, lang: Lang) {
                     }
                     if (row.highRisk) {
                         Text(
-                            text = LogText.get(LogText.Key.IMPORTANT, lang),
+                            text = importantLabel,
                             style = MaterialTheme.typography.labelLarge,
                             color = colors.error,
                         )

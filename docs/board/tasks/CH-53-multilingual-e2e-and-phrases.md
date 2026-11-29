@@ -52,3 +52,5 @@ owns_paths: [android/app/src/main/java/com/cohelper/core/i18n/, android/app/src/
 - 2026-11-28 06:10 from CH-24: the log screen's own labels live in log/LogText.kt (EN and HI); move them into PhraseTable once keys exist, and add the other languages
 - 2026-11-28 06:17 from CH-14 (2026-11-28): include the voice output device check: Debug > voice output: Show offline voices (copy the lines into the Log) and Speak samples (Hindi, Tamil, Bengali in the cloud voice, then the phone's voice, audible and slower than normal)
 - 2026-11-28 06:20 from CH-15: the home screen's send button uses a local label ('भेजिए' / 'Send') because no SEND_LABEL phrase exists; add PhraseKey.SEND_LABEL and move it
+- 2026-11-28 06:43 from CH-21: scam log summaries (summary_parent) come from a small Hindi and English table in flows/scam/ScamCheckFlow.kt (ScamLog); move it into PhraseTable and add the other languages
+- 2026-11-29 23:33 Android now has fixed phrases in all 11 reply languages. Send, parent log and scam summaries use the phrase table. Coverage checks placeholders and spoken confirmation labels. Native review and multilingual phone runs remain open.

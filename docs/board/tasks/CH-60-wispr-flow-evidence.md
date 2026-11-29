@@ -1,7 +1,7 @@
 ---
 id: CH-60
 title: Wispr Flow evidence pack
-status: in_review
+status: blocked
 priority: P0
 lane: pitch
 suggested_owner: teammate-b
@@ -41,3 +41,4 @@ owns_paths: [docs/pitch/wispr-flow-evidence.md, docs/pitch/flow-evidence/]
 - 2026-11-28 05:15 pending: step 4 (human): record a 60 to 90 s screen clip of dictating a real prompt through Flow into the coding agent and the agent acting on it, check it for personal data, save it as docs/pitch/flow-evidence/dictation-demo.mp4 and fill in its row in section 4
 - 2026-11-28 05:15 pending: step 5 (human, during CH-53 step 7): on a phone with Android 13 or later, record the Flow bubble typing into the Co-helper home text box, check it for personal data, save it as docs/pitch/flow-evidence/android-bubble-demo.mp4 and fill in its row in section 4. The Android 10 test phone cannot run Flow
 - 2026-11-28 05:15 status -> in_review: scaffolding exists: docs/pitch/wispr-flow-evidence.md (per-device Flow sign-in checklist with Laptop 1-2 and Phone 1-2 placeholders, cards-driven-by-voice table keyed by card id, daily usage table, recordings checklist with expected file names, a personal-data check column for every image and clip, running notes) and docs/pitch/flow-evidence/README.md (naming convention and personal-data checklist). Step 6 done: a 6-line How we used Wispr Flow draft for CH-63 and the submission, with placeholders, per-line sources and claims to avoid. No em dash, no personal data. Pending human steps 1 to 5: Flow sign-in on every device, dictating during the build, daily insights screenshots, dictation-demo.mp4, and android-bubble-demo.mp4 (needs a phone on Android 13 or later, during CH-53 step 7)
+- 2026-11-28 05:19 status -> blocked: scaffold and How-we-used-Flow draft committed ae1122b; waiting on human steps 1-5: Flow sign-in on each device, daily insights screenshots, dictation clip, Android bubble clip (needs a phone on Android 13+)

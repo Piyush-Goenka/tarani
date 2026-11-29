@@ -1,4 +1,5 @@
 import { comparison, comparisonSection } from "../content";
+import { BrandedCopy } from "./BrandedCopy";
 
 // A real table. Narrow screens restack each row into a block; the explicit roles keep the
 // table semantics when the display changes.
@@ -49,7 +50,7 @@ export function Comparison() {
             ))}
           </tbody>
         </table>
-        <p className="compare__ours">{comparisonSection.ourLine}</p>
+        <p className="compare__ours"><BrandedCopy>{comparisonSection.ourLine}</BrandedCopy></p>
       </div>
     </section>
   );

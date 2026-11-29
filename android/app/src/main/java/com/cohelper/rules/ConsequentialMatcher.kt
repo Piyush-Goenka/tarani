@@ -33,12 +33,16 @@ object ConsequentialMatcher {
      * - Uber: every "Confirm ..." button except "Confirm pickup" on its own (not final until CH-04
      *   says otherwise), so each ride type stops, including CH-18's "Confirm Go Sedan" and
      *   "Confirm Premier"; plus "Request ..." and "Book ...".
-     * - Blinkit and Zepto: "Place order", "Order now", "Pay ...", and GENERIC's "Proceed to pay" and "Slide to ...".
+     * - Blinkit and Zepto: checkout actions such as "Place order", "Pay now" or "Click to Pay".
+     *   "Pay using ..." opens the method picker, and "Pay on delivery" selects cash.
      *
      * CH-50 aligns these with the real screens (docs/research/device-spike.md, CH-04).
      */
     val PACKAGE_FINAL_BUTTONS: Map<String, Regex> =
-        Regex("(?i)^(place order|order now|pay|proceed to pay|slide to)").let { grocery ->
+        Regex(
+            "(?i)^(place order|order now|proceed to pay|click to pay|slide to)" +
+                "|^pay\\b(?!\\s+(?:using(?:\\s+[^\\p{N}₹]+)?|on delivery)$)",
+        ).let { grocery ->
             mapOf(
                 UBER to Regex("(?i)^(confirm(?!\\s*pick-?up\\s*$)|request|book)|^(बुक|कन्फर्म)"),
                 BLINKIT to grocery,

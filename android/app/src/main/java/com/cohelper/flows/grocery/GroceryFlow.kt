@@ -49,10 +49,8 @@ import kotlin.math.ceil
  *   does a Cash on Delivery cart that the rules' own cash check (CashDetector) does not accept.
  * - Place order is tapped only while the cart shows the total and the payment the parent agreed to;
  *   otherwise Failed("cart_changed", TRY_AGAIN).
- * - A payment tap the rules would take for a final button is never sent. CH-16's grocery pattern counts any
- *   label starting with "pay" ("Pay using UPI", "Pay on delivery"), and such a tap would bring a confusing
- *   consent question or a block. The flow taps a control in the row the rules do not count as final, or,
- *   with none, ends with cash_unavailable and a [logStep] note.
+ * - A payment picker tap must pass the same final-button check as checkout. If the payment row resembles
+ *   a checkout action, the flow looks for a separate non-final control or ends with cash_unavailable.
  * - A Place order that went through but shows no recognised confirmation is Done with DONE_GENERIC and an
  *   English summary saying so, never "try again", which could order twice.
  *

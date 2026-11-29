@@ -35,3 +35,5 @@ owns_paths: [android/app/src/main/java/com/cohelper/flows/FlowsModule.kt, docs/r
 - The UPI drill never places an order.
 
 ## Log
+- 2026-11-28 06:58 from CH-19: use the debug action 'Grocery rehearsal: 1 kg capsicum'; on Android 10 check whether results appear while typing or only suggestions (the submit_unsupported path); check the real ADD, '+', cart total, payment row, Cash on Delivery and Place order labels and record selector changes in the CH-19 Log; add real/zepto-search-results.xml and real/zepto-cart-cod.xml to switch on the Zepto tests; expect CASH_UNAVAILABLE in the UPI drill until CH-50 narrows the 'pay' pattern
+- 2026-11-29 23:36 Fixture coverage now distinguishes opening the payment picker, selecting Cash on Delivery and attempting checkout. Current phone selectors and the rehearsal runs are still pending.

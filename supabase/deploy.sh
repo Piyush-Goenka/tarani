@@ -16,7 +16,7 @@
 #
 # Preflight. Every problem is printed with what to do next, and any problem stops the script:
 #   - supabase/.env exists (copy it from supabase/.env.example) and every line is NAME=value.
-#   - ANTHROPIC_API_KEY, ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID, APP_KEY and DASHBOARD_BASE_URL
+#   - APP_KEY, DASHBOARD_BASE_URL and the credentials for the configured model and speech providers
 #     are set.
 #   - Optional, with a warning when empty: FCM_PROJECT_ID and FCM_SERVICE_ACCOUNT_JSON (push
 #     alerts) and CRON_SECRET (daily digest). When set, FCM_SERVICE_ACCOUNT_JSON must be the
@@ -168,6 +168,18 @@ env_raw() {
 env_get() {
   trim "$(env_raw "$1")"
   printf '%s' "$REPLY"
+}
+
+provider_setting() {
+  local value
+  value=$(env_get "$1")
+  printf '%s' "${value:-$2}" | LC_ALL=C tr '[:upper:]' '[:lower:]'
+}
+
+require_value() {
+  if [ -z "$(env_get "$1")" ]; then
+    fix "$1 is empty in $env_file: set it to $2"
+  fi
 }
 
 # Reads supabase/.env with the rules of parseEnvFile in functions/_smoke/checks.ts: NAME=value per
@@ -328,20 +340,39 @@ else
 fi
 
 if [ -f "$env_file" ]; then
-  missing_values=0
-  for entry in \
-    "ANTHROPIC_API_KEY|an Anthropic Console API key with credits (console.anthropic.com > API keys)" \
-    "ELEVENLABS_API_KEY|your ElevenLabs API key (elevenlabs.io > Developers > API keys)" \
-    "ELEVENLABS_VOICE_ID|the ElevenLabs voice for the parent's languages (CH-31 step 3)" \
-    "APP_KEY|a long random string, such as the output of openssl rand -hex 24; the APK carries the same value" \
-    "DASHBOARD_BASE_URL|where the family dashboard is hosted, without a trailing slash (a placeholder such as https://example.com/dashboard until CH-40 is hosted)"; do
-    name=${entry%%|*}
-    if [ -z "$(env_get "$name")" ]; then
-      fix "$name is empty in $env_file: set it to ${entry#*|}"
-      missing_values=$((missing_values + 1))
-    fi
-  done
-  if [ "$missing_values" = 0 ]; then ok "the required values are set"; fi
+  before_required=$problems
+  require_value APP_KEY "a long random string, such as the output of openssl rand -hex 24 (the APK carries the same value)"
+  require_value DASHBOARD_BASE_URL "the URL of the family dashboard, without a trailing slash"
+
+  case $(provider_setting LLM_PROVIDER claude) in
+    claude) require_value ANTHROPIC_API_KEY "an Anthropic Console API key with credits" ;;
+    gemini)
+      require_value GEMINI_API_KEY "a Gemini API key"
+      require_value GEMINI_MODEL "an exact Gemini model ID"
+      ;;
+    *) fix "LLM_PROVIDER in $env_file must be claude or gemini" ;;
+  esac
+
+  stt_provider=$(provider_setting STT_PROVIDER elevenlabs)
+  tts_provider=$(provider_setting TTS_PROVIDER elevenlabs)
+  case $stt_provider in
+    elevenlabs | sarvam) ;;
+    *) fix "STT_PROVIDER in $env_file must be elevenlabs or sarvam" ;;
+  esac
+  case $tts_provider in
+    elevenlabs | sarvam) ;;
+    *) fix "TTS_PROVIDER in $env_file must be elevenlabs or sarvam" ;;
+  esac
+  if [ "$stt_provider" = elevenlabs ] || [ "$tts_provider" = elevenlabs ]; then
+    require_value ELEVENLABS_API_KEY "an ElevenLabs API key"
+  fi
+  if [ "$tts_provider" = elevenlabs ]; then
+    require_value ELEVENLABS_VOICE_ID "the ElevenLabs voice ID for the parent's languages"
+  fi
+  if [ "$stt_provider" = sarvam ] || [ "$tts_provider" = sarvam ]; then
+    require_value SARVAM_API_KEY "a Sarvam API key"
+  fi
+  if [ "$problems" = "$before_required" ]; then ok "the required values are set"; fi
 
   dashboard=$(env_get DASHBOARD_BASE_URL)
   if [ -n "$dashboard" ]; then
@@ -549,8 +580,14 @@ if [ -z "$(env_get CRON_SECRET)" ]; then cron_note=" (set CRON_SECRET in $env_fi
 echo "  - Daily digest (CH-36)$cron_note: add two Vault secrets in the dashboard's SQL editor:"
 echo "      select vault.create_secret('$base_url/daily-digest', 'digest_url');"
 echo "      select vault.create_secret('<the CRON_SECRET value from $env_file>', 'cron_secret');"
-echo "  - ElevenLabs voice (CH-31 step 3): ELEVENLABS_VOICE_ID should be a multilingual voice that"
-echo "    sounds natural in Hindi and Tamil. After changing it, run supabase/deploy.sh --skip-db again."
+if [ "$tts_provider" = elevenlabs ]; then
+  echo "  - ElevenLabs voice (CH-31 step 3): ELEVENLABS_VOICE_ID should be a multilingual voice that"
+  echo "    sounds natural in Hindi and Tamil. After changing it, run supabase/deploy.sh --skip-db again."
+  if [ "$(provider_setting ELEVENLABS_TTS_MODEL eleven_v4_turbo)" = eleven_v4_turbo ]; then
+    echo "    If the REST API rejects eleven_v4_turbo, set ELEVENLABS_TTS_MODEL=eleven_v3 for REST support,"
+    echo "    or use TTS_PROVIDER=sarvam and SARVAM_API_KEY for speech with adjustable pace."
+  fi
+fi
 echo "  - android/secrets.properties (untracked; copy android/secrets.properties.example):"
 echo "      BACKEND_BASE_URL=$base_url"
 echo "      APP_KEY=<the APP_KEY value from $env_file>"

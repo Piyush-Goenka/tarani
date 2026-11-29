@@ -120,6 +120,18 @@ class DefaultRulesEngineTest {
     }
 
     @Test
+    fun groceryPaymentControlsAndCheckoutHaveDifferentRules() {
+        for (pkg in listOf("com.grofers.customerapp", "com.zeptoconsumerapp")) {
+            for (label in listOf("PAY USING", "Pay using UPI", "Payment method", "Pay on delivery")) {
+                assertNull(category(label, pkg), label)
+            }
+            for (label in listOf("Place order", "Order now", "Pay", "Pay ₹45", "Pay now", "Pay using UPI ₹45", "Proceed to pay", "Click to Pay")) {
+                assertEquals(ORDER, category(label, pkg), label)
+            }
+        }
+    }
+
+    @Test
     fun overCapBlocks() = assertEquals(Block(OVER_CAP), eval(tapText("Place order"), "synthetic/blinkit-cart-cod", task(capInr = 40)))
 
     @Test

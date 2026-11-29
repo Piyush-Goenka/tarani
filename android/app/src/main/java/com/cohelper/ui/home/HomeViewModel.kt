@@ -29,6 +29,7 @@ data class HomeUiState(
     val sendLabel: String,
     val logLabel: String,
     val helpLabel: String,
+    val setupLabel: String,
 )
 
 /** The home screen for one moment of the conversation. */
@@ -50,19 +51,11 @@ fun homeUiState(conversation: ConvState, lastSaid: String, lang: Lang, phrases: 
         busy = conversation != ConvState.Idle,
         stopLabel = phrases.get(PhraseKey.STOP_LABEL, lang),
         typeHint = phrases.get(PhraseKey.TYPE_OR_FLOW_HINT, lang),
-        sendLabel = sendLabel(lang),
+        sendLabel = phrases.get(PhraseKey.SEND_LABEL, lang),
         logLabel = phrases.get(PhraseKey.TODAY_LOG_LABEL, lang),
         helpLabel = phrases.get(PhraseKey.ELDERLINE_LABEL, lang),
+        setupLabel = phrases.get(PhraseKey.SETUP_LABEL, lang),
     )
-}
-
-/**
- * The send button's label. PhraseKey has no send phrase yet, so it lives here, in Hindi and English like the
- * phrase table today; other languages show English until CH-53 adds a SEND_LABEL key to the table.
- */
-internal fun sendLabel(lang: Lang): String = when (lang) {
-    Lang.HI -> "भेजिए"
-    else -> "Send"
 }
 
 /**

@@ -1,11 +1,15 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import App from "./App";
-import { families, hero, links, site } from "./content";
+import { SeeItWork } from "./components/SeeItWork";
+import { demoPlayer, families, flows, hero, links, site } from "./content";
 
 // Vitest runs without globals here, so Testing Library cannot clean up on its own.
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 test("the rendered page has no axe violations", async () => {
   render(<App />);
@@ -65,4 +69,44 @@ test.runIf(links.demoVideoUrl !== null)("the demo button links to the video once
 test.runIf(links.dashboardDemoUrl === null)("the dashboard link is absent while links.dashboardDemoUrl is null", () => {
   render(<App />);
   expect(screen.queryByRole("link", { name: families.dashboardCta })).toBeNull();
+});
+
+test("the flow tabs support keyboard navigation and preserve the selected ride language", () => {
+  render(<SeeItWork />);
+  const hindi = screen.getByRole("tab", { name: "Ride (Hindi)" });
+  fireEvent.click(screen.getByRole("radio", { name: "தமிழ்" }));
+  expect(hindi.textContent).toBe("Ride (Tamil)");
+  expect(screen.getByRole("button", { name: demoPlayer.pause })).toBeDefined();
+  expect(screen.getByRole("progressbar").getAttribute("value")).toBe("1");
+
+  fireEvent.keyDown(hindi, { key: "ArrowRight" });
+  const grocery = screen.getByRole("tab", { name: "Groceries (Bengali)", selected: true });
+  expect(document.activeElement).toBe(grocery);
+  expect(screen.queryByRole("group", { name: "Language" })).toBeNull();
+
+  fireEvent.keyDown(grocery, { key: "Home" });
+  expect(screen.getByRole("tab", { name: "Ride (Tamil)", selected: true })).toBe(hindi);
+  expect(screen.getByRole("radio", { name: "தமிழ்", checked: true })).toBeDefined();
+});
+
+test("the player reaches the result and replays from the first step", () => {
+  render(<SeeItWork />);
+  const next = screen.getByRole<HTMLButtonElement>("button", { name: demoPlayer.next });
+  for (let i = 1; i < flows[0].steps.length; i++) fireEvent.click(next);
+  expect(next.disabled).toBe(true);
+  expect(screen.getByRole("progressbar").getAttribute("value")).toBe(String(flows[0].steps.length));
+  fireEvent.click(screen.getByRole("button", { name: demoPlayer.replay }));
+  expect(screen.getByRole("progressbar").getAttribute("value")).toBe("1");
+});
+
+test("reduced motion shows every step of the selected flow without playback", () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  render(<SeeItWork />);
+  fireEvent.click(screen.getByRole("tab", { name: "Missed medicine" }));
+  const panel = within(screen.getByRole("tabpanel"));
+  const reminder = flows.find((flow) => flow.kind === "reminder")!;
+  const steps = panel.getAllByRole("listitem");
+  expect(steps).toHaveLength(reminder.steps.length);
+  expect(steps.at(-1)!.textContent).toContain(reminder.steps.at(-1)!.text);
+  expect(panel.queryByRole("progressbar")).toBeNull();
 });

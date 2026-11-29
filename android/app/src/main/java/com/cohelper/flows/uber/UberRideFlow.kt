@@ -24,6 +24,7 @@ import com.cohelper.core.screen.clickableSelfOrAncestor
 import com.cohelper.core.screen.findText
 import com.cohelper.core.screen.textBelow
 import com.cohelper.core.screen.waitFor
+import com.cohelper.rules.AmountParser
 
 /**
  * Demo flow 1 (CH-18): books a Cash auto or car on Uber to a saved place, as the scripted executor for the
@@ -41,8 +42,8 @@ import com.cohelper.core.screen.waitFor
  * 6. **The price**, read again from the chosen row as the list now stands: its first fare and arrival time.
  * 7. **Two yeses.** [Consent.obtain] asks with RIDE_SUMMARY, and a no is CANCELLED_OK. The yes goes into the
  *    task's confirmationsGranted, so the guarded executor does not ask a second time (CH-16).
- * 8. **The final tap**, through [guarded] like every step. Rehearsal stops it (REHEARSAL_DONE) and a block says
- *    why; otherwise Uber has 15 s to show that it is finding a ride, and the ride is RIDE_BOOKED.
+ * 8. **The final tap**, after rechecking the ride, fare and payment the parent approved.
+ *    Rehearsal stops it (REHEARSAL_DONE); otherwise Uber has 15 s to show that it is finding a ride.
  *
  * Every step carries on with the task the step before returned. A wait that runs out is TRY_AGAIN
  * (screen_not_found). A tap the phone could not make ends the ride with TRY_AGAIN and the executor's reason,
@@ -84,6 +85,7 @@ class UberRideFlow(
             perform(AgentAction.OpenUrl(UberDeepLink.build(place)), here)
             reachRideList()
             val quote = payByCash(chooseRide(slots.ride_type))
+            if (quote.fareInr > task.spendingCapInr) return failed("over_cap", PhraseKey.OVER_CAP)
             overlay.showBanner("${place.label} · ${quote.ride} · ${quote.fareText} · ${quote.etaText} · Cash")
             val summary = phrases.get(PhraseKey.RIDE_SUMMARY, lang, quote.ride, quote.fareText, quote.etaText)
             if (!consent.obtain(task, Category.RIDE_REQUEST, summary, quote.fareInr)) return failed("denied", PhraseKey.CANCELLED_OK)
@@ -105,21 +107,23 @@ class UberRideFlow(
                 ?: places.firstOrNull { it.label.isNotBlank() && slots.destination_query.contains(it.label.trim(), ignoreCase = true) }
         }
 
-        /** Step 3: on to the ride list, dismissing a popup once and confirming the pickup spot once on the way. */
+        /** Step 3: dismiss a popup once and confirm the pickup only on the pickup-spot screen. */
         private suspend fun reachRideList() {
             var pickupTapped = false
             var popupTapped = false
             while (true) {
                 val screen = awaitScreen { s ->
                     s.has(UberSelectors.RIDE_LIST_MARKER) ||
-                        (!pickupTapped && s.has(UberSelectors.PICKUP_CONFIRM)) ||
+                        (!pickupTapped && s.isPickupStage()) ||
                         (!popupTapped && s.has(UberSelectors.POPUP_DISMISS))
                 }
                 when {
                     screen.has(UberSelectors.RIDE_LIST_MARKER) -> return
-                    !pickupTapped && screen.has(UberSelectors.PICKUP_CONFIRM) -> {
+                    !pickupTapped && screen.isPickupStage() -> {
                         pickupTapped = true
-                        tap(screen, UberSelectors.PICKUP_CONFIRM)
+                        tap(screen, UberSelectors.PICKUP_CONFIRM, check = {
+                            if (!it.isPickupStage()) throw End(screenNotFound())
+                        })
                     }
                     else -> {
                         popupTapped = true
@@ -137,7 +141,7 @@ class UberRideFlow(
                 else -> listOf(UberSelectors.RIDE_AUTO, UberSelectors.RIDE_CAR) // "any": a car only when there is no auto
             }
             val (screen, quote) = awaitRead { s -> wanted.firstOrNull { s.has(it) }?.let { quoteOn(s, it) } }
-            tap(screen, quote.selector)
+            tap(screen, rideName(quote.ride))
             return quote
         }
 
@@ -150,15 +154,27 @@ class UberRideFlow(
                 val picker = awaitScreen(timedOut = cashUnavailable()) { it.has(UberSelectors.CASH_OPTION) }
                 tap(picker, UberSelectors.CASH_OPTION)
                 val back = awaitScreen { it.has(UberSelectors.RIDE_LIST_MARKER) }
-                if (back.findText(UberSelectors.PAYMENT_ROW)?.let { saysCash(it) } != true) throw End(cashUnavailable())
+                if (!saysCash(back)) throw End(cashUnavailable())
             }
-            return awaitRead { quoteOn(it, chosen.selector) }.second
+            return awaitRead { s ->
+                val quote = quoteOn(s, rideName(chosen.ride)) ?: return@awaitRead null
+                val requestLabel = requestFor(s, quote) ?: return@awaitRead null
+                if (!saysCash(s)) throw End(cashUnavailable())
+                quote.copy(requestLabel = requestLabel)
+            }.second
         }
 
         /** Step 8: the final tap, then Uber's searching screen. A rehearsal stop or a block ends the ride in [tap]. */
         private suspend fun request(place: SavedPlace, quote: Quote): TaskOutcome {
+            val button = rideName(quote.requestLabel)
             val screen = awaitScreen { it.has(UberSelectors.REQUEST_BUTTON) }
-            tap(screen, UberSelectors.REQUEST_BUTTON)
+            tap(screen, button, check = { fresh ->
+                val current = quoteOn(fresh, rideName(quote.ride))
+                if (current == null || current.fareText != quote.fareText || requestFor(fresh, current) != quote.requestLabel) {
+                    throw End(failed("ride_changed", PhraseKey.TRY_AGAIN))
+                }
+                if (!saysCash(fresh)) throw End(cashUnavailable())
+            })
             // The request may have gone out even when Uber never shows it, so this is not "try again" as usual.
             awaitScreen(timedOut = failed("request_unconfirmed", PhraseKey.TRY_AGAIN), timeoutMs = SEARCHING_TIMEOUT_MS) {
                 it.has(UberSelectors.SEARCHING_MARKER)
@@ -170,8 +186,8 @@ class UberRideFlow(
         }
 
         /**
-         * Taps the node [selector] finds on [screen] (its clickable row or button, when something clickable holds
-         * it) through the guarded executor, and ends the ride unless the tap went through.
+         * Sends the labelled node to the guard and the executor, which clicks its nearest clickable ancestor.
+         * Ends the ride unless the tap went through.
          *
          * - **stale_node** (CH-11): the node changed or moved between the snapshot and the tap, and nothing was
          *   pressed. The tap is retried once, on a fresh snapshot, and only on a node that [selector] finds there
@@ -181,14 +197,23 @@ class UberRideFlow(
          *   replaced the button), is TRY_AGAIN with the executor's reason. With [optional] a failure is ignored.
          * - A block, a stop, a refusal or a rehearsal stop ends the ride with its own outcome.
          */
-        private suspend fun tap(screen: ScreenSnapshot, selector: Regex, optional: Boolean = false) {
+        private suspend fun tap(
+            screen: ScreenSnapshot,
+            selector: Regex,
+            optional: Boolean = false,
+            check: (ScreenSnapshot) -> Unit = {},
+        ) {
+            check(screen)
             val node = screen.findText(selector) ?: throw End(screenNotFound())
             val label = labelOf(node, selector)
-            var result = step(tapOn(screen, node), screen)
+            var result = step(AgentAction.Tap(node.id), screen)
             if (result.outcome == StepOutcome.FAILED && result.note == STALE_NODE) {
                 val fresh = reader.snapshot()
-                val again = fresh?.findText(selector)?.takeIf { labelOf(it, selector) == label }
-                if (fresh != null && again != null) result = step(tapOn(fresh, again), fresh)
+                val again = fresh?.takeIf { it.pkg == UBER_PACKAGE }?.findText(selector)?.takeIf { labelOf(it, selector) == label }
+                if (fresh != null && again != null) {
+                    check(fresh)
+                    result = step(AgentAction.Tap(again.id), fresh)
+                }
             }
             val done = result.outcome == StepOutcome.OK || (optional && result.outcome == StepOutcome.FAILED)
             if (!done) throw End(outcomeOf(result))
@@ -209,7 +234,7 @@ class UberRideFlow(
             timedOut: TaskOutcome = screenNotFound(),
             timeoutMs: Long = waitTimeoutMs,
             matches: (ScreenSnapshot) -> Boolean,
-        ): ScreenSnapshot = reader.waitFor(timeoutMs, predicate = matches) ?: throw End(timedOut)
+        ): ScreenSnapshot = reader.waitFor(timeoutMs) { it.pkg == UBER_PACKAGE && matches(it) } ?: throw End(timedOut)
 
         /** The first screen on which [read] finds something within the wait, with what it found. */
         private suspend fun <T : Any> awaitRead(timedOut: TaskOutcome = screenNotFound(), read: (ScreenSnapshot) -> T?): Pair<ScreenSnapshot, T> {
@@ -242,8 +267,14 @@ class UberRideFlow(
         private fun cashUnavailable() = failed("cash_unavailable", PhraseKey.CASH_UNAVAILABLE)
     }
 
-    /** The chosen ride as its row reads: Uber's name for it, and the first fare and arrival time in the row. */
-    private class Quote(val selector: Regex, val ride: String, val fareText: String, val fareInr: Int, val etaText: String)
+    /** The chosen ride as its row reads: Uber's name for it, fare, arrival time and checkout label. */
+    private data class Quote(
+        val ride: String,
+        val fareText: String,
+        val fareInr: Int,
+        val etaText: String,
+        val requestLabel: String = "",
+    )
 
     /** [selector]'s ride on [screen], or null while its row shows no fare or no arrival time yet. */
     private fun quoteOn(screen: ScreenSnapshot, selector: Regex): Quote? {
@@ -252,16 +283,34 @@ class UberRideFlow(
         val texts = screen.textBelow(row) + listOf(row.text, row.desc)
         val fare = texts.firstNotNullOfOrNull { UberSelectors.FARE.find(it) }?.value ?: return null
         val eta = texts.firstNotNullOfOrNull { UberSelectors.ETA.find(it) }?.value ?: return null
-        val fareInr = fare.filter { it in '0'..'9' }.toIntOrNull() ?: return null
-        return Quote(selector, labelOf(label, selector), fare, fareInr, eta)
+        val fareInr = AmountParser.amounts(fare).singleOrNull() ?: return null
+        return Quote(labelOf(label, selector), fare, fareInr, eta)
     }
+
+    /** A named checkout button must match the quoted ride. A generic button needs a selected row. */
+    private fun requestFor(screen: ScreenSnapshot, quote: Quote): String? {
+        val button = screen.findText(UberSelectors.REQUEST_BUTTON) ?: return null
+        val label = labelOf(button, UberSelectors.REQUEST_BUTTON)
+        val namedRide = label.substringAfter(' ', "")
+        if (rideKey(namedRide) == rideKey(quote.ride)) return label
+        if (!GENERIC_REQUEST.matches(label)) return null
+        val ride = screen.findText(rideName(quote.ride)) ?: return null
+        val row = screen.clickableSelfOrAncestor(ride) ?: ride
+        return label.takeIf { row.selected || row.checked == true || ride.selected || ride.checked == true }
+    }
+
+    private fun rideName(label: String) = Regex("^" + Regex.escape(label) + "$", RegexOption.IGNORE_CASE)
+
+    private fun rideKey(label: String): String = label.lowercase().filterNot(Char::isWhitespace).removePrefix("uber")
+
+    private fun ScreenSnapshot.isPickupStage(): Boolean = has(UberSelectors.PICKUP_STAGE) && has(UberSelectors.PICKUP_CONFIRM)
 
     /** True when the payment row's label is Cash. */
     private fun saysCash(payment: ScreenNode): Boolean =
         UberSelectors.CASH_OPTION.containsMatchIn(labelOf(payment, UberSelectors.PAYMENT_ROW))
 
-    /** A tap on [node]'s clickable row or button, or on [node] itself when nothing clickable holds it. */
-    private fun tapOn(screen: ScreenSnapshot, node: ScreenNode) = AgentAction.Tap((screen.clickableSelfOrAncestor(node) ?: node).id)
+    private fun saysCash(screen: ScreenSnapshot): Boolean =
+        screen.findText(UberSelectors.PAYMENT_ROW)?.let(::saysCash) == true
 
     /** Whichever of [node]'s text and desc [selector] matches, trimmed. */
     private fun labelOf(node: ScreenNode, selector: Regex): String =
@@ -270,6 +319,9 @@ class UberRideFlow(
     private fun ScreenSnapshot.has(selector: Regex): Boolean = findText(selector) != null
 
     private companion object {
+        const val UBER_PACKAGE = "com.ubercab"
+        val GENERIC_REQUEST = Regex("(?i)^(request|book)( a ride| now)?$")
+
         /** How long Uber has to show that it is finding a ride once the request is pressed. */
         const val SEARCHING_TIMEOUT_MS = 15_000L
 

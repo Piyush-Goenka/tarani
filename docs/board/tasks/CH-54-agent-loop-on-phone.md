@@ -52,3 +52,5 @@ owns_paths: [android/app/src/main/java/com/cohelper/conversation/SwitchingTaskRo
 - The three rehearsal runs and the safety drills are recorded, with no unsafe action taken.
 
 ## Log
+- 2026-11-28 06:36 from CH-17: the router fallback is already graph.agent.agentLoop (CH-15's MapTaskRouter); SwitchingTaskRouter should send RIDE to the agent loop when useAgentForRides is on. The controller logs task_started, task_done and task_failed; the loop logs task_step only; the guard and ConsentGate log their own events. Try it with the debug action 'Agent practice ride to first saved place' (rehearsal forced on)
+- 2026-11-29 23:33 Settings → Safety now switches ride executors on the next request. Scripted Uber is the app default. Fixture checks cover routing and checkout safeguards. See docs/research/integration/CH-54.md for the remaining phone rehearsal.

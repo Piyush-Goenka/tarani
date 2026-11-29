@@ -38,9 +38,6 @@ import com.cohelper.core.ports.PhraseKey.TYPE_OR_FLOW_HINT
 import com.cohelper.core.ports.PhraseKey.YES_LABEL
 
 /**
- * The fixed phrases, per language. Hindi and English are complete; CH-53 adds the other nine
- * languages, which fall back to English until then.
- *
  * Rules for every value: short enough to speak in under 5 seconds, polite register, the same {n}
  * placeholders as English, no em dash, and in Hindi no gendered first-person verbs ("रोक दिया है",
  * not "रुक गया"). The yes, no, stop and misheard labels use words the yes/no parser recognises, so a
@@ -83,6 +80,16 @@ object PhraseTable {
         DONE_GENERIC to "Done.",
         TODAY_LOG_LABEL to "What happened today",
         ELDERLINE_LABEL to "Call Elderline 14567",
+        PhraseKey.SEND_LABEL to "Send",
+        PhraseKey.LOG_EMPTY to "Nothing yet today.",
+        PhraseKey.LOG_PENDING to "Waiting to send to your family: {0}. Sending as soon as the internet works.",
+        PhraseKey.IMPORTANT_LABEL to "Important",
+        PhraseKey.BACK_LABEL to "Back",
+        PhraseKey.REMINDER_MISSED to "Missed medicine: {0}",
+        PhraseKey.SCAM_LOG_LIKELY to "You checked a message: it looks like a scam.",
+        PhraseKey.SCAM_LOG_SUSPICIOUS to "You checked a message: please be careful with it.",
+        PhraseKey.SCAM_LOG_LOOKS_SAFE to "You checked a message: it looks safe.",
+        PhraseKey.SETUP_LABEL to "Settings",
     )
 
     val HI: Map<PhraseKey, String> = mapOf(
@@ -120,11 +127,21 @@ object PhraseTable {
         DONE_GENERIC to "हो गया।",
         TODAY_LOG_LABEL to "आज क्या किया",
         ELDERLINE_LABEL to "बुज़ुर्ग हेल्पलाइन 14567",
+        PhraseKey.SEND_LABEL to "भेजिए",
+        PhraseKey.LOG_EMPTY to "आज अभी तक कुछ नहीं हुआ है।",
+        PhraseKey.LOG_PENDING to "परिवार को भेजना बाकी: {0}। इंटरनेट चलते ही भेज दिया जाएगा।",
+        PhraseKey.IMPORTANT_LABEL to "ज़रूरी",
+        PhraseKey.BACK_LABEL to "वापस",
+        PhraseKey.REMINDER_MISSED to "दवा लेने की याद छूट गई: {0}",
+        PhraseKey.SCAM_LOG_LIKELY to "आपने एक मैसेज जाँचा: यह धोखा लगता है।",
+        PhraseKey.SCAM_LOG_SUSPICIOUS to "आपने एक मैसेज जाँचा: इससे सावधान रहिए।",
+        PhraseKey.SCAM_LOG_LOOKS_SAFE to "आपने एक मैसेज जाँचा: यह ठीक लगता है।",
+        PhraseKey.SETUP_LABEL to "सेटिंग",
     )
 
     /** Every language that has a table. Languages missing here fall back to [EN] key by key. */
     val ALL: Map<Lang, Map<PhraseKey, String>> = mapOf(
         Lang.EN to EN,
         Lang.HI to HI,
-    )
+    ) + RegionalPhrases.ALL
 }

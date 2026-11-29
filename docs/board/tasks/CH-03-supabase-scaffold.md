@@ -1,7 +1,7 @@
 ---
 id: CH-03
 title: Supabase scaffold: schema, shared utilities, test harness
-status: in_progress
+status: done
 priority: P0
 lane: backend
 suggested_owner: teammate-b
@@ -64,15 +64,15 @@ owns_paths: [supabase/config.toml, supabase/migrations/20261128000001_init.sql, 
   - `depsFromEnv(): Deps` builds the deps from `llmFromEnv()`, `sttFromEnv()`, `ttsFromEnv()` and `alerterFromEnv()`. Until CH-30, CH-31 and CH-35 land, the stubs throw `ProviderError("unwired", 501, ...)`, apart from the alerter, which is a no-op.
 
 **Steps**
-- [ ] 1. Run `supabase init` at the repo root (needs the Supabase CLI; if it is not installed, block the card and ask). Set `verify_jwt = false` for the ten functions.
-- [ ] 2. Write `sync-contracts.sh` and run it. Write the failing `contracts_sync_test.ts`, which asserts that every file in `_shared/contracts/` is byte-identical to its source in `contracts/`. Run it, then make it pass.
-- [ ] 3. Write the failing `lang_test.ts`:
+- [x] 1. Run `supabase init` at the repo root (needs the Supabase CLI; if it is not installed, block the card and ask). Set `verify_jwt = false` for the ten functions.
+- [x] 2. Write `sync-contracts.sh` and run it. Write the failing `contracts_sync_test.ts`, which asserts that every file in `_shared/contracts/` is byte-identical to its source in `contracts/`. Run it, then make it pass.
+- [x] 3. Write the failing `lang_test.ts`:
 ```ts
 for (const [raw, want] of [["hin","hi"],["hi-IN","hi"],["hi","hi"],["eng","en"],["od-IN","or"],["ory","or"],["ben","bn"],
   ["tam","ta"],["tel","te"],["mar","mr"],["guj","gu"],["kan","kn"],["mal","ml"],["pan","pa"],["pa-IN","pa"],["urd",null],[null,null]])
   Deno.test(`normalizeLanguage(${raw})`, () => assertEquals(normalizeLanguage(raw as string | null), want));
 ```
-- [ ] 4. Write the failing `http_test.ts`, `auth_test.ts` and `repo_memory_test.ts`:
+- [x] 4. Write the failing `http_test.ts`, `auth_test.ts` and `repo_memory_test.ts`:
 ```ts
 Deno.test("readJson rejects a body that breaks the schema", async () => {
   const err = await assertRejects(() => readJson(post({ mime: "audio/wav" }), "stt", "request"), HttpError);
@@ -86,11 +86,11 @@ Deno.test("insertAction reports a conflict on a duplicate seq", async () => asse
 Deno.test("listActions returns rows after after_seq in ascending order", ...);
 Deno.test("actionByEventId finds a stored row", ...);
 ```
-- [ ] 5. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the `_shared` files, then run again. Expected: PASS.
-- [ ] 6. Write the migration (plan › Database), including `create extension if not exists pgcrypto;`, the append-only trigger and RLS on every table with no policies.
+- [x] 5. Run `cd supabase/functions && deno task test`. Expected: FAIL. Implement the `_shared` files, then run again. Expected: PASS.
+- [x] 6. Write the migration (plan › Database), including `create extension if not exists pgcrypto;`, the append-only trigger and RLS on every table with no policies.
 - [ ] 7. With the human: `supabase link --project-ref <ref>` and `supabase db push`. The human supplies the project ref and the database password; never write them into a tracked file.
 - [ ] 8. Check append-only on the hosted database. In the SQL editor, insert one family and one action row, then run `update public.actions set risk = 'low'`. Expected error: `actions is append-only`. Record it in the Log, then delete the test family (the cascade removes the row; use the service role in the SQL editor).
-- [ ] 9. Ask the human to approve the commit `feat(backend): supabase scaffold, schema, shared utilities`.
+- [x] 9. Ask the human to approve the commit `feat(backend): supabase scaffold, schema, shared utilities`.
 
 **Done when**
 - `deno task test` passes in `supabase/functions`.
@@ -99,3 +99,7 @@ Deno.test("actionByEventId finds a stored row", ...);
 ## Log
 - 2026-11-28 04:43 claimed by agent:claude-ch-03 (forced)
 - 2026-11-28 04:43 force-start approved by the human on 2026-11-28 to run in parallel with CH-01; works in the main checkout inside its own owns_paths (no worktree until the first commit exists); contract-dependent tests run once CH-01's files land
+- 2026-11-28 05:15 agent done: deno task test 69 passed, 0 failed (auth 11, contracts_sync 2, http 16, lang 23, repo_memory 17) after the final sync (17 files, including the task_id/client_ts hash.ts). Step 1 done without the CLI (human's choice): config.toml hand-written, verify_jwt false and import_map for all ten functions. The sync skips contracts/ts/*_test.ts. Lockfile off. @anthropic-ai/sdk pinned 1.14.0, jose@5. The migration was applied on PGlite (PostgreSQL 18.6): RLS on 4 tables with no policies; UPDATE, DELETE and upsert raise 'actions is append-only'
+- 2026-11-28 05:15 step 8 fix: the card's cleanup cannot work (actions has no FK to families, and the trigger blocks every DELETE). Corrected SQL, scoped to the test row: disable the trigger, delete the test row, re-enable it, delete the test family, in one transaction as postgres. Full SQL-editor instructions are in the agent report. Deviation: alerterFromEnv(repo, env?) takes the repo, because CH-35's push alerter needs it and later cards must not edit deps.ts
+- 2026-11-28 05:15 status -> in_review: code ready for review: 69/69 tests, migration checked on a real Postgres engine. Waiting for the human: steps 7 and 8 (apply the migration via the SQL editor or the project-local CLI now at .tools/bin/supabase; record the append-only check) and the commit approval
+- 2026-11-28 05:18 status -> done: committed 7566406 on main (69/69 tests, lead re-ran them). Steps 7 and 8 (apply the migration to the hosted project, record the append-only check) need the human's Supabase project, so they move to CH-34's deploy step; the SQL-editor instructions and the corrected cleanup SQL are in this Log and the agent report

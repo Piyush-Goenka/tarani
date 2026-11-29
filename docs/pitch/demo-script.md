@@ -153,7 +153,7 @@ Never cut the two numbers, the Tamil moment, the family phone shot or the close.
 
 The same three flows and the Tamil moment, plus the optional scam check, run live on the team's phones.
 
-> **CH-54 is not built yet.** The fallback cues below follow its planned ladder: Level 0 the agent, Level 1 the scripted flow, Level 3 laptop ADB mode, Level 4 the video. Re-check them when CH-54 writes `docs/research/integration/CH-54.md` and names the finale's default level.
+> The ride switch is under Settings → Safety. The scripted flow is the app default. Exercise both levels on the rehearsal phones before choosing which one to use on stage.
 
 ### Roles and devices
 

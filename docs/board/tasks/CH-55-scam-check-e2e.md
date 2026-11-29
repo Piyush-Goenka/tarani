@@ -35,3 +35,5 @@ owns_paths: [android/app/src/main/java/com/cohelper/flows/scam/ScamModule.kt, do
 - Both shares behave as expected on a real phone, with the alert received.
 
 ## Log
+- 2026-11-28 06:43 from CH-21: one line in flows/scam/ScamModule.kt: point conversationConfirm at graph.conversation.confirmationUi (CH-15), read lazily inside the executor because ConversationModule is built after FlowsModule; until then the voice path skips the 1930 offer (say still names 1930 and the family is alerted). Device checks pending: share sheet entry, Hindi verdict spoken and shown, family push, 1930 dial on yes, looks_safe gives no push, rotation keeps the check going, excerpt has no digits or links
+- 2026-11-28 13:27 the ScamModule one-liner is done (merged with CH-50 part 1, 55ec4db): conversationConfirm is now a getter over graph.conversation.confirmationUi, so the voice path asks the 1930 offer

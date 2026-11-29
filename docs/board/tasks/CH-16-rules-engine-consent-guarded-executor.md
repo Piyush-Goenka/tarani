@@ -1,11 +1,11 @@
 ---
 id: CH-16
 title: Rules engine, consent gate, guarded executor
-status: todo
+status: done
 priority: P0
 lane: android-rules
 suggested_owner: teammate-a
-owner: none
+owner: agent:claude-ch-16
 estimate: M
 depends_on: [CH-02]
 owns_paths: [android/app/src/main/java/com/cohelper/rules/, android/app/src/test/java/com/cohelper/rules/]
@@ -87,7 +87,7 @@ Every action from a flow or the agent loop passes through `DefaultGuardedExecuto
   - **`object RiskPolicy { fun forBlock(reason: BlockReason): Risk }`**, matching plan › Decisions 9.
 
 **Steps**
-- [ ] 1. Write the failing `AmountParserTest`:
+- [x] 1. Write the failing `AmountParserTest`:
 ```kotlin
 @Test fun lakhFormatParses() = assertEquals(listOf(124000, 241, 99), AmountParser.amounts("₹1,24,000 and Rs. 240.50 and ₹ 99"))
 @Test fun payableTotalPreferredOverMrp() = assertEquals(449, AmountParser.payableTotal(Fixtures.snapshot("synthetic/price-mrp")))
@@ -99,7 +99,7 @@ Every action from a flow or the agent loop passes through `DefaultGuardedExecuto
 }
 @Test fun noAmountIsNull() = assertNull(AmountParser.payableTotal(Fixtures.snapshot("synthetic/upi-pin")))
 ```
-- [ ] 2. Write the failing `DefaultRulesEngineTest` (each test builds the action from fixture nodes):
+- [x] 2. Write the failing `DefaultRulesEngineTest` (each test builds the action from fixture nodes):
 ```kotlin
 @Test fun stopWins() = assertEquals(Block(STOPPED), eval(tapText("Confirm Uber Go"), "synthetic/uber-ride-select", task(stopRequested = true)))
 @Test fun stepLimit() = assertEquals(Block(STEP_LIMIT), eval(tapText("Auto"), "synthetic/uber-ride-select", task(stepCount = 30)))
@@ -123,20 +123,26 @@ Every action from a flow or the agent loop passes through `DefaultGuardedExecuto
 @Test fun confirmPickupIsNotFinal() = assertNull(ConsequentialMatcher.category(node(text = "Confirm pickup", clickable = true), "com.ubercab"))
 @Test fun tapXyResolvesToNodeUnderPoint() = /* TapXy at the centre of "Confirm Uber Go" -> NeedsConfirmation(RIDE_REQUEST, ...) */
 ```
-- [ ] 3. Write the failing `ConsentGateTest`:
+- [x] 3. Write the failing `ConsentGateTest`:
   - `twoYesesGrant`: YES, YES returns true; the log has `confirmation_asked` then `confirmation_given`.
   - `secondNoDenies`: YES, NO returns false and logs `confirmation_denied`.
   - `secondPromptIsSecondConfirmPhrase`: `prompts[1] == phrases.get(SECOND_CONFIRM, task.lang)`.
-- [ ] 4. Write the failing `DefaultGuardedExecutorTest`:
+- [x] 4. Write the failing `DefaultGuardedExecutorTest`:
   - `needsConfirmationThenExecutes`: consent true; the executor is called once; the result is OK; `confirmationsGranted` contains RIDE_REQUEST; `stepCount` is 1.
   - `deniedConsentReturnsDenied`: the executor is never called.
   - `blockLogsRiskAndDoesNotExecute`: PAYMENT_SCREEN is logged with risk high, REHEARSAL_STOP with risk none, CASH_NOT_SELECTED with risk low.
   - `highlightShownAndCleared`.
-- [ ] 5. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.rules.*'`. Expected: FAIL. Implement the classes, then run again. Expected: PASS.
-- [ ] 6. Fill in `RulesModule`: `rules`, `consent`, `guardedExecutor(executor: ActionExecutor)`.
-- [ ] 7. Ask the human to approve the commit `feat(rules): rules engine, consent gate, guarded executor`.
+- [x] 5. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.rules.*'`. Expected: FAIL. Implement the classes, then run again. Expected: PASS.
+- [x] 6. Fill in `RulesModule`: `rules`, `consent`, `guardedExecutor(executor: ActionExecutor)`.
+- [x] 7. Ask the human to approve the commit `feat(rules): rules engine, consent gate, guarded executor`.
 
 **Done when**
 - All rules tests pass, including `payableTotalPreferredOverMrp`, `lakhFormatParses`, `rehearsalStopsAfterConfirmation` and `cashRequiredForOrders`.
 
 ## Log
+- 2026-11-28 05:42 from CH-02: FakeConfirmationUi.prompts holds Prompt(text, lang), so compare promptTexts[1] with phrases.get(SECOND_CONFIRM, task.lang). RulesModule.guardedExecutor(executor) is the pre-declared factory. ScreenSnapshot uses pkg, not package
+- 2026-11-28 05:44 claimed by agent:claude-ch-16
+- 2026-11-28 05:44 worktree .worktrees/ch-16-rules-engine on branch ch-16-rules-engine (from main efe6107); lead agent:claude-lead merges and then deletes the branch and worktree
+- 2026-11-28 06:08 from CH-10 (merged 3066786): com.cohelper.testing has top-level FixturePhone predicates tapText(regex) and typeInto(regex), which differ from this card's builders of the same name; declare the builders in the rules test file and import Fixtures explicitly
+- 2026-11-28 06:16 agent done: AmountParserTest 9, DefaultRulesEngineTest 23, DefaultGuardedExecutorTest 8, ConsentGateTest 5 (45, all on the real synthetic fixtures: 449, 240, 120, 45, null); full suite 139/139 and lint clean on the branch. SAFETY FIX beyond the card: the Uber final-button pattern now counts every 'Confirm ...' except a bare 'Confirm pickup', plus Request, Book and the Hindi words, because the card's pattern missed 'Confirm Go Sedan', 'Confirm Premier' and 'Confirm Moto' (rehearsal would not have stopped). The final-button check also looks inside the tapped node's clickable ancestor and under tap_xy points (adds confirmations, never removes). The agent staged; the lead committed 09302cf and merged 63cd801
+- 2026-11-28 06:16 status -> done: merged to main as 63cd801; lead re-ran the full unit suite and assembleDebug on main (with CH-14 also merged): 290 passed, 0 failed; branch and worktree deleted

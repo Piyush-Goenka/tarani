@@ -86,6 +86,7 @@ These go beyond the research report or settle questions it left open.
 6. **Microphone while other apps are on screen.** `VoiceSessionService`, a foreground service of type `microphone`, starts while the app is visible and runs for the session. The overlay mic records through it. CH-13 confirms this works on the team's phones.
 7. **Reminders.** The family creates reminders on the parent's phone during setup. There is no reminder editing from the dashboard yet.
 8. **Alerts.** Family members install the same APK and choose family mode. High-risk events reach them as push notifications through Firebase Cloud Messaging, and so does the daily digest. Telegram, WhatsApp alerts and SMS are out of scope. This replaces the report's Telegram suggestion.
+   - The family app shows the full log itself (human decision, 2026-11-28). Family mode reads `/family-feed` with the view key from `dashboard_url` and checks the hash chain on the phone (CH-26), so family members never need the web dashboard. The web dashboard (CH-40) stays for laptops and the judges, and runs locally unless the team chooses to host it.
 9. **Risk levels.**
 
    | Event | Risk |

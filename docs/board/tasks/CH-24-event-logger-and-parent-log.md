@@ -1,11 +1,11 @@
 ---
 id: CH-24
 title: Event logger and parent log screen
-status: todo
+status: done
 priority: P0
 lane: android-log
 suggested_owner: teammate-b
-owner: none
+owner: agent:claude-ch-24
 estimate: M
 depends_on: [CH-02]
 owns_paths: [android/app/src/main/java/com/cohelper/log/, android/app/src/test/java/com/cohelper/log/]
@@ -47,7 +47,7 @@ class QueuedEventLog(scope: CoroutineScope, backend: BackendClient, store: Event
   - The title is TODAY_LOG_LABEL.
 
 **Steps**
-- [ ] 1. Write the failing `QueuedEventLogTest` (`runTest` with virtual time; `FakeBackendClient` scripts `log` results):
+- [x] 1. Write the failing `QueuedEventLogTest` (`runTest` with virtual time; `FakeBackendClient` scripts `log` results):
 ```kotlin
 @Test fun flushesInOrder() = runTest { log.append(e1); log.append(e2); advanceUntilIdle(); assertEquals(listOf(e1, e2), backend.loggedEvents) }
 @Test fun retriesWithBackoffOnFailure() = runTest {
@@ -61,16 +61,21 @@ class QueuedEventLog(scope: CoroutineScope, backend: BackendClient, store: Event
 @Test fun duplicateResponseCountsAsDelivered() = runTest { /* the backend replies duplicate = true -> removed from the queue, no retry */ }
 @Test fun appendNeverThrowsWhenStoreFails() = runTest { /* the store's save throws -> append returns normally, the event stays in memory */ }
 ```
-- [ ] 2. Write the failing `FileEventQueueStoreTest`: a save-then-load round trip keeps order and fields, and a missing file loads as an empty list. Write the failing `LocalHistoryTest`: the capacity limit drops the oldest events first.
-- [ ] 3. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.log.*'`. Expected: FAIL. Implement the classes, then run again. Expected: PASS.
-- [ ] 4. Implement `LogRoute`, and fill in `LogModule`:
+- [x] 2. Write the failing `FileEventQueueStoreTest`: a save-then-load round trip keeps order and fields, and a missing file loads as an empty list. Write the failing `LocalHistoryTest`: the capacity limit drops the oldest events first.
+- [x] 3. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.log.*'`. Expected: FAIL. Implement the classes, then run again. Expected: PASS.
+- [x] 4. Implement `LogRoute`, and fill in `LogModule`:
   - `eventLog` (a `QueuedEventLog` over `filesDir/event-queue.jsonl`) and `history`.
   - `start()` from `CoHelperApp.onCreate`, through the module's init block.
   - The debug action "Show queue size".
-- [ ] 5. Ask the human to approve the commit `feat(log): queued event log and parent log screen`.
+- [x] 5. Ask the human to approve the commit `feat(log): queued event log and parent log screen`.
 
 **Done when**
 - The log tests pass, including `queueSurvivesRestartAndFlushesInOrder`.
 
 ## Log
 - 2026-11-28 05:05 from CH-01: event_id must be a UUID (UUID.randomUUID()), timestamps must keep seconds (DateTimeFormatter.ISO_OFFSET_DATE_TIME, not OffsetDateTime.toString()), and summary_en must be cut to 200 characters before queueing, or log-action returns a permanent 400
+- 2026-11-28 05:42 from CH-02: LogRoute() takes no parameters; EventFactory already cuts summary_en to 200 code points and uses IstClock (ISO_OFFSET_DATE_TIME, +05:30) and UuidIdSource
+- 2026-11-28 05:44 claimed by agent:claude-ch-24
+- 2026-11-28 05:44 worktree .worktrees/ch-24-event-logger on branch ch-24-event-logger (from main efe6107); lead agent:claude-lead merges and then deletes the branch and worktree
+- 2026-11-28 06:10 agent done: 26 log tests (QueuedEventLog 12 incl. queueSurvivesRestartAndFlushesInOrder, FileEventQueueStore 4, LocalHistory 3, LogRows 4, LogText 3); full suite 72/72 and lint 0 issues on the branch. 400 policy: bad_request is permanent, so the event is parked in filesDir/event-parked.jsonl (newest 100), logged, and removed from the queue; everything else retries with backoff 2, 4, 8, 16, 32, then 60 s. A network callback flushes when the phone is back online. The agent staged; the lead committed 6f11ffa and merged e41b3fd
+- 2026-11-28 06:11 status -> done: merged to main as e41b3fd; lead re-ran the full unit suite and assembleDebug on main after the merge: 120 passed, 0 failed; branch and worktree deleted. The device check (airplane mode, kill, reconnect, in order with no duplicates) moves to CH-50

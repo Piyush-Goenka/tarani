@@ -63,6 +63,8 @@ Run these against the **main checkout's** board, even when you code in a worktre
 ```bash
 B=<main checkout>/docs/board            # set this once per terminal or agent
 python3 $B/render_board.py              # rebuild BOARD.md and list problems
+python3 $B/render_board.py status       # who is doing what, step progress, each card's newest Log line
+python3 $B/render_board.py watch        # keep BOARD.md fresh (every 30 s) and print a line on every change
 python3 $B/render_board.py ready        # cards you can start now (add --lane android-flows to filter)
 python3 $B/render_board.py claim CH-10 agent:alpha
 python3 $B/render_board.py log CH-10 "selector for Cash differs on Samsung, used desc instead"
@@ -73,6 +75,13 @@ python3 $B/render_board.py check        # exit 1 if anything is inconsistent
 ```
 
 `claim` is atomic. It refuses a card that is already taken or still waiting on dependencies, unless you pass `--force`, which you should not do without a human's say-so.
+
+## Seeing progress
+
+- In VS Code, open `docs/board/BOARD.md` and press Cmd+Shift+V for the preview. The preview updates by itself whenever the file changes, and every `claim`, `set` and `log` command rewrites the file. Run `watch` in a terminal to refresh it on a timer as well.
+- `status` prints the same picture in the terminal: in progress, in review, blocked, ready, waiting and done.
+- The Steps column counts a card's ticked checkboxes. Some agents tick them only at the end, so 0/9 can still mean work is under way: the Last update column shows the newest Log line.
+- Open any card in `tasks/` to read its full Log.
 
 ## Protocol for agents
 

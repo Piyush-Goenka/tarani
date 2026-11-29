@@ -6,6 +6,7 @@ import com.cohelper.core.model.AgentAction
 import com.cohelper.core.model.AgentStepRequest
 import com.cohelper.core.model.AgentStepResponse
 import com.cohelper.core.model.EventKind
+import com.cohelper.core.model.Intent
 import com.cohelper.core.model.Lang
 import com.cohelper.core.model.Risk
 import com.cohelper.core.model.SavedPlace
@@ -118,7 +119,9 @@ class AgentLoop(
                 confirmations_granted = task.confirmationsGranted.toList(),
             )
             val reply = nextAction(request) ?: return failed("network", PhraseKey.NETWORK_PROBLEM, lang)
-            val action = reply.action
+            val proposed = reply.action
+            // Keyboard Enter may submit a form without tapping its guarded Submit button.
+            val action = if (task.intent == Intent.FORM && proposed is AgentAction.Type) proposed.copy(submit = false) else proposed
             narrate(action, reply.narration, lang)
 
             val step = when (action) {

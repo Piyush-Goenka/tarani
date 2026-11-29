@@ -312,11 +312,11 @@ Deno.test("parseEnvFile names each bad line without its value", () => {
   for (const p of problems) assert(!p.includes("secret-value") && !p.includes("service_account"), p);
 });
 
-Deno.test("the example env file parses, with every value empty", () => {
+Deno.test("the example env parses and contains only the public speech model setting", () => {
   const { values, problems } = parseEnvFile(Deno.readTextFileSync(ENV_EXAMPLE));
   assertEquals(problems, []);
   assert(values.has("APP_KEY") && values.has("FCM_SERVICE_ACCOUNT_JSON"));
-  assertEquals(secretEntries(values).keep, []);
+  assertEquals(secretEntries(values).keep, [["ELEVENLABS_TTS_MODEL", "eleven_v3"]]);
 });
 
 Deno.test("formatEnvFile writes values the CLI reads back unchanged", () => {

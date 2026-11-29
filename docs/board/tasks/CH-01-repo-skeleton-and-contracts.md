@@ -1,7 +1,7 @@
 ---
 id: CH-01
 title: Repo skeleton and contracts v1
-status: in_progress
+status: done
 priority: P0
 lane: contracts
 suggested_owner: teammate-a
@@ -60,7 +60,7 @@ owns_paths: [README.md, .gitignore, contracts/README.md, contracts/deno.json, co
   - `chainHash(prevHash: string, row: HashInput): Promise<string>`
   - `verifyChain(rows: (HashInput & { prev_hash: string; hash: string })[]): Promise<{ ok: boolean; brokenAtSeq: number | null }>`
 
-  `HashInput` is `{ family_id, seq, event_id, kind, risk, summary_en, summary_parent, parent_language, payload, server_ts }`.
+  `HashInput` is `{ family_id, seq, event_id, task_id, kind, risk, summary_en, summary_parent, parent_language, payload, client_ts, server_ts }` (`task_id` and `client_ts` added by the human on 2026-11-28).
 
 **Steps**
 - [x] 1. Run `git init` at the repo root. Do not commit yet.
@@ -107,7 +107,7 @@ Deno.test("verifyChain reports the first tampered row", async () =>
   - What each file is.
   - The freeze rule: changes go through a blocked card and the human.
   - That CH-02 mirrors the contracts in Kotlin and CH-03 copies them into `supabase/functions/_shared/contracts/` with `sync-contracts.sh`.
-- [ ] 13. Ask the human to approve the commit `chore: repo skeleton and contracts v1`.
+- [x] 13. Ask the human to approve the commit `chore: repo skeleton and contracts v1`.
 
 **Done when**
 - `cd contracts && deno test --allow-read` passes.
@@ -123,3 +123,5 @@ Deno.test("verifyChain reports the first tampered row", async () =>
 - 2026-11-28 05:05 sub-agent (a) done: 14 schemas (the card's 11 plus family-join, family-token, daily-digest per the 04:36 plan revision), 38 fixtures (including one per AgentAction type), types.ts, schemas_test.ts (116/116). The agent-step uber-confirm snapshot equals the serializer output of synthetic/uber-ride-select.xml. Deviation: FamilyJoinRequest.pair_code accepts lower case, spaces and dashes because CH-35 normalizes after readJson
 - 2026-11-28 05:05 status -> in_review: cd contracts && deno test --allow-read: 183 passed, 0 failed (schemas 116, hash 12, screens 55), also from the repo root; 40 fixtures validate; all 12 synthetic screens pass xmllint; no em or en dash and no personal data in README.md, .gitignore or contracts/; contracts/README.md written. Open for the human: whether the hash should also cover task_id and client_ts, and approval of the commit 'chore: repo skeleton and contracts v1'
 - 2026-11-28 05:07 status -> in_progress: reopened: the human approved adding task_id and client_ts to canonicalRow (plan Hash chain section updated), and keeping docs/trascript.md untracked; then the commit 'chore: repo skeleton and contracts v1' is approved, pending the final confirmation
+- 2026-11-28 05:13 status -> in_review: hash change applied: canonicalRow covers task_id and client_ts; vectors regenerated in Python and cross-checked with shasum; demo re-chained with only prev_hash and hash changed; lead re-verified vectors and demo with an independent Python implementation; full suite 185 passed, 0 failed; docs/trascript.md added to .gitignore
+- 2026-11-28 05:16 status -> done: the human approved; committed as b5e8224 'chore: repo skeleton and contracts v1' on main (76 files, path-limited, no co-author trailer)

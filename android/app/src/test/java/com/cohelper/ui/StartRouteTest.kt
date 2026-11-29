@@ -8,6 +8,12 @@ import kotlin.test.assertNull
 class StartRouteTest {
 
     @Test
+    fun reopensAnInterruptedParentSetup() {
+        assertEquals(Routes.SETUP, startRouteFor(Role.PARENT, LaunchRequest.NONE, parentSetupInProgress = true))
+        assertEquals(Routes.HOME, startRouteFor(Role.PARENT, LaunchRequest.NONE, parentSetupInProgress = false))
+    }
+
+    @Test
     fun roleDecidesTheStartRoute() {
         assertEquals(Routes.SETUP, startRouteFor(Role.UNSET, LaunchRequest.NONE))
         assertEquals(Routes.HOME, startRouteFor(Role.PARENT, LaunchRequest.NONE))

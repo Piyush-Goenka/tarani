@@ -31,3 +31,5 @@ owns_paths: [android/app/src/main/java/com/cohelper/agent/GoalWriter.kt, android
 - One full rehearsal run is recorded. The card is P2: skip it if time is short.
 
 ## Log
+- 2026-11-28 06:36 from CH-17: GoalWriter.kt's unknownSlotsAreLeftOut test asserts the current FORM goal sentence when the URL is null; update that line when you change the FORM goal
+- 2026-11-29 23:36 Added the on-screen form goal and a regression that checks keyboard typing does not skip guarded Submit. Live rehearsal with a staged Google Form is pending.

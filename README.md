@@ -4,7 +4,7 @@ Co-helper is a voice-first Android app for older parents in India and for the ad
 The parent taps one big mic button and asks in their own language (about ten Indian languages plus English), and Co-helper answers in that language while it does the errand inside the apps already on the phone: an Uber ride paid in cash, a Cash on Delivery grocery order, a metro route, a medicine reminder.
 It asks twice before anything is booked, never touches payment screens, and writes every step to a tamper-evident log that the parent and the family both see, with push alerts to family phones only for risks.
 
-> **Screenshot (pending):** `<screenshot: the parent's home screen beside the family view>`. The app's screens are still being built. Until then, the dashboard's demo mode ([Run it](#run-it), step 1) shows what the family sees.
+The landing page has interactive walkthroughs, and the family dashboard has a sample log you can inspect without an account. See [Run it](#run-it).
 
 Built for India Runs on Voice, the Scaler and Wispr Flow hackathon. The written submission is in [`docs/pitch/submission.md`](docs/pitch/submission.md), and the demo script is in [`docs/pitch/demo-script.md`](docs/pitch/demo-script.md).
 
@@ -52,28 +52,38 @@ Built for India Runs on Voice, the Scaler and Wispr Flow hackathon. The written 
 | Android app | Kotlin and Jetpack Compose, minSdk 29 (Android 10) |
 | Backend | Supabase Postgres and Edge Functions (Deno, TypeScript) |
 | Models | Claude Sonnet 5.5 by default, Gemini 3.8 Flash as a switch |
-| Speech | ElevenLabs Scribe and `eleven_v4_turbo`. A Sarvam switch is planned but not built |
+| Speech | ElevenLabs Scribe and ElevenLabs TTS, with Sarvam Saaras and Bulbul as alternatives |
 | Family alerts | Firebase Cloud Messaging to the same app in family mode |
 | Dashboard | Vite, React and TypeScript |
 
 ## Run it
 
-> **Build status (update before submitting):** the dashboard demo (step 1) and the tests (step 5) run on a clean checkout today. All ten Edge Functions are in the repo, but none has been deployed to a real Supabase project yet. The Android app builds and installs over ADB, while its features (the setup wizard, the voice loop, the flows and family mode) and the one-shot `supabase/deploy.sh` are still being merged card by card ([board](docs/board/BOARD.md)). Steps 3.4 to 3.6 therefore describe screens that are still being built.
+The Android app, all ten Edge Functions, the interactive landing page and the dashboard are in this repository. Live voice, pairing and log sync require a configured Supabase deployment. Family push and the scheduled digest also need Firebase and cron configuration. For live rehearsal and device checks, see the [build board](docs/board/BOARD.md).
 
 **What you need**
 
 | For | You need |
 |---|---|
-| The dashboard | Node.js 22.12 or later, with npm |
-| The backend | A Supabase project, the Supabase CLI (the team uses 3.1.0), an Anthropic API key, and an ElevenLabs API key and voice ID. Optional: a Firebase project for family push, and a Gemini key for the model switch |
+| The website and dashboard | Node.js 22.12 or later, with npm |
+| The backend | A Supabase project and CLI, an Anthropic or Gemini API key, and credentials for the selected speech provider. Firebase enables family push |
 | The Android app | JDK 21 and the Android SDK with platform 36 (Android Studio provides both), `adb`, and phones on Android 10 or later with USB debugging on |
 | The tests | Deno 2 (the team uses 2.9.8), plus Node.js for the dashboard |
 
 The team keeps project-local copies of Deno and the Supabase CLI in `.tools/bin/`. That folder is gitignored, so a fresh clone needs its own copies, there or on the PATH. The commands below call the CLI `supabase`.
 
-### 1. Quick look: the family dashboard in demo mode
+### 1. Quick look at the landing page and family dashboard
 
 This needs no phone, backend or keys.
+
+```bash
+cd website
+npm ci
+npm run dev
+```
+
+Open the local URL Vite prints to try the ride, grocery and reminder walkthroughs. `npm run build` writes the static landing page to `website/dist/`.
+
+In a separate terminal from the repo root, start the dashboard:
 
 ```bash
 cd dashboard
@@ -81,7 +91,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173/?key=demo. It shows a sample day for a demo family (medicine reminders, one taken and one missed, a grocery order in rehearsal mode and an auto ride paid in cash) under a "Log intact" badge. Add `&tamper=2` to the address to watch the badge catch an edited entry ("Log changed at #2"). The edit happens only in your browser.
+Open the local URL Vite prints with `/?key=demo` appended. It shows a sample day for a demo family (medicine reminders, one taken and one missed, a grocery order in rehearsal mode and an auto ride paid in cash) under a "Log intact" badge. Add `&tamper=2` to the address to watch the badge catch an edited entry ("Log changed at #2"). The edit happens only in your browser.
 
 ### 2. Backend: Supabase
 
@@ -94,16 +104,17 @@ Open http://localhost:5173/?key=demo. It shows a sample day for a demo family (m
    | Variable | What it is for |
    |---|---|
    | `ANTHROPIC_API_KEY` | The default model, Claude Sonnet 5.5 |
-   | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | Speech in and out |
+   | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_TTS_MODEL` | Speech in and out. The example selects `eleven_v3` for the REST endpoint |
+   | `STT_PROVIDER`, `TTS_PROVIDER`, `SARVAM_API_KEY` | Set either provider to `sarvam` to use Sarvam speech recognition or synthesis. Both default to `elevenlabs` |
    | `APP_KEY` | Any long random string, such as the output of `openssl rand -hex 16`. The APK carries the same value. It only guards pairing and joining against casual abuse, so it is not a real secret |
    | `DASHBOARD_BASE_URL` | Where the dashboard runs, without a trailing slash, for example `http://localhost:5173`. Pairing builds each family's private dashboard link from it |
    | `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON` | Optional: family push. The service-account JSON goes on one line, and the key file itself stays out of the repo |
    | `CRON_SECRET` | Optional: the daily digest |
-   | `LLM_PROVIDER` | Optional: `gemini` swaps the model for Gemini, which needs `GEMINI_API_KEY` and an exact `GEMINI_MODEL`. Leave `STT_PROVIDER` and `TTS_PROVIDER` empty: only ElevenLabs is built so far |
+   | `LLM_PROVIDER` | Optional: `gemini` swaps the model for Gemini, which needs `GEMINI_API_KEY` and an exact `GEMINI_MODEL` |
 
    The file explains every variable it holds.
 
-2. Deploy. The one-shot script is being written (card CH-38):
+2. Deploy with the one-shot script:
 
    ```bash
    supabase login
@@ -113,7 +124,7 @@ Open http://localhost:5173/?key=demo. It shows a sample day for a demo family (m
 
    The script looks for the CLI at `$SUPABASE_BIN`, then `.tools/bin/supabase`, then `supabase` on the PATH. If the project is not linked yet, it links with `SUPABASE_PROJECT_REF` when that is set. It ends by printing the functions base URL, `https://<project-ref>.supabase.co/functions/v1`, and the smoke-test command that calls every deployed endpoint with the contract fixtures.
 
-   The same steps by hand, which need nothing beyond the CLI (no one has run them against a real project yet, so check each command's output):
+   The same steps by hand use the CLI:
 
    ```bash
    supabase login
@@ -125,7 +136,9 @@ Open http://localhost:5173/?key=demo. It shows a sample day for a demo family (m
 
    `deploy.sh` also drops empty values before it sets the secrets. Add `--use-api` to `functions deploy` to bundle on Supabase's servers instead of in Docker. Every function keeps `verify_jwt = false` from `supabase/config.toml`, because each one checks its own header or key (device token, app key, member token, view key or cron secret).
 
-3. Two things stay manual either way. For the daily digest, add two Vault secrets in the Supabase dashboard: `digest_url`, set to `https://<project-ref>.supabase.co/functions/v1/daily-digest`, and `cron_secret`, set to the same value as `CRON_SECRET`. And choose the ElevenLabs voice.
+3. For the daily digest, add `digest_url` and `cron_secret` in Supabase Vault. The URL is `https://<project-ref>.supabase.co/functions/v1/daily-digest`, and the secret must match `CRON_SECRET`.
+
+4. Run the contract smoke command printed by `deploy.sh` against the deployed project. Use a short 16 kHz WAV clip with `--wav` to also check speech recognition with recorded audio.
 
 Free Supabase projects pause after a week without activity ([Supabase pricing](https://supabase.com/pricing), cited in the research report), so keep the project active before a live demo.
 
@@ -154,11 +167,11 @@ Free Supabase projects pause after a week without activity ([Supabase pricing](h
 
    Install over ADB on set-up phones only, never from a download link: India's Play Protect pilot blocks apps that request Accessibility when they are installed from browsers, messaging apps or file managers ([Google India blog](https://blog.google/intl/en-in/products/launching-enhanced-fraud-protection-pilot-in-india/), cited in the research report). Judges are never asked to sideload: the demo runs on the team's own phones.
 
-4. On the parent's phone, open Co-helper and choose "This phone is for my parent". The setup wizard (being built) asks for the parent's name and home language, then pairs with the backend and shows a 6-character family code, a QR code for family phones and the dashboard link. After that it walks through the permission checklist (microphone, notifications, accessibility, exact alarms, battery), saved places, reminders and the Safety screen (rehearsal mode on, spending cap ₹1,500).
+4. On the parent's phone, open Co-helper and choose "This phone is for my parent". The setup wizard asks for the parent's name and home language, then pairs with the backend and shows a 6-character family code, a QR code for family phones and the dashboard link. After that it walks through the permission checklist (microphone, notifications, accessibility, exact alarms, battery), saved places, reminders and the Safety screen (rehearsal mode on, spending cap ₹1,500).
 
 5. Turn on the accessibility service in Settings > Accessibility > Co-helper. On Android 13 and later, Android can block this for a sideloaded app, and no one has checked whether an ADB install is exempt ([Esper](https://www.esper.io/blog/android-13-sideloading-restriction-harder-malware-abuse-accessibility-apis), cited in the research report). If it is blocked, open Settings > Apps > Co-helper > three-dot menu > Allow restricted settings, which appears only after a first blocked attempt, and turn the service on again. Android 10 has no restricted settings: on the team's POCO F1 (MIUI 12), turn on Autostart and set the battery saver to "No restrictions" instead.
 
-6. On a family member's phone, install the same APK the same way, choose "I am family", enter the 6-character code and allow notifications (family mode is being built). High-risk events then arrive as push notifications, even with the app closed, and "Full log" shows every step with a check that nothing was changed.
+6. On a family member's phone, install the same APK the same way, choose "I am family", enter the 6-character code and allow notifications. With Firebase credentials configured, high-risk events arrive as push notifications. "Full log" shows the recorded steps and verifies the hash chain.
 
 ### 4. Family dashboard with live data
 
@@ -178,6 +191,7 @@ From the repo root:
 (cd contracts && deno task test)                   # schemas, fixtures, the hash chain and synthetic screens
 (cd supabase/functions && deno task test)          # every Edge Function handler, against in-memory fakes; no Docker
 (cd dashboard && npm ci && npm test)               # Vitest
+(cd website && npm ci && npm test && npm run build) # landing page tests and production build
 (cd android && ./gradlew :app:testDebugUnitTest)   # JVM unit tests, against the same contract fixtures
 ```
 
@@ -213,7 +227,7 @@ Co-helper detects the language of every request and replies in it. In practice t
 - The home language, set during setup, breaks ties between languages that share a script, such as Hindi and Marathi.
 - Any other language gets a reply in the home language, and the app says so.
 - The agent's own reasoning and the target apps' screens stay in English. Only the talking layer changes language.
-- Speech in is ElevenLabs Scribe with the language left unset, so it auto-detects. Speech out is the `eleven_v4_turbo` voice at 0.85 speed, never Flash v2.5, which covers only Hindi and Tamil among Indian languages. Android's own speech recognizer and text-to-speech are the offline fallback. A server-side switch to Sarvam is planned but not built yet.
+- ElevenLabs Scribe auto-detects the input language. The example configuration selects `eleven_v3` for synthesis through the REST endpoint. Sarvam Bulbul supports adjustable pace. Android speech recognition and text-to-speech provide the offline fallback. [ElevenLabs model support](https://elevenlabs.io/docs/overview/models)
 - Recognition is not equally good in every language: ElevenLabs Scribe v2 has a word error rate of 7.7 in Hindi but 20.4 in Tamil ([Voice of India benchmark, arXiv 2604.19151](https://arxiv.org/html/2604.19151v4), cited in the research report). That is one reason every request is read back before anything happens, with a Misheard button and large Yes and No buttons beside it.
 - The home screen also has a plain text field. A request can be typed there, or dictated with Wispr Flow on Android 13 or later, and it takes the same path as a spoken one.
 
@@ -234,6 +248,7 @@ Co-helper detects the language of every request and replies in it. In practice t
 | [`contracts/`](contracts/) | The frozen interface between the parts: JSON Schemas, fixtures, TypeScript types, the hash chain and the app allowlist |
 | [`supabase/`](supabase/) | The Postgres migrations and the ten Edge Functions (Deno) |
 | [`dashboard/`](dashboard/) | The family web dashboard (Vite, React) |
+| [`website/`](website/) | The public landing page and interactive product walkthroughs |
 | [`android/`](android/) | The app (Kotlin, Compose) |
 | [`docs/`](docs/) | The research report, the build plan, the task board and the pitch |
 

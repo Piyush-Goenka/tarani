@@ -2,7 +2,6 @@ package com.cohelper.flows.scam
 
 import com.cohelper.core.log.EventFactory
 import com.cohelper.core.model.EventKind
-import com.cohelper.core.model.Lang
 import com.cohelper.core.model.Risk
 import com.cohelper.core.model.ScamSlots
 import com.cohelper.core.model.decodeSlots
@@ -70,7 +69,7 @@ class ScamCheckFlow(
                 kind = EventKind.SCAM_FLAGGED,
                 risk = verdict.risk,
                 summaryEn = ScamLog.summaryEn(verdict, reasons),
-                summaryParent = ScamLog.summaryParent(verdict, task.lang),
+                summaryParent = phrases.get(verdict.summaryKey, task.lang),
                 lang = task.lang,
                 payload = buildJsonObject {
                     put("verdict", verdict.code)
@@ -97,10 +96,10 @@ class ScamCheckFlow(
 }
 
 /** The verdicts of [ScamSlots], with their family-log risk (plan > Decisions 9). */
-internal enum class Verdict(val code: String, val risk: Risk) {
-    LIKELY_SCAM("likely_scam", Risk.HIGH),
-    SUSPICIOUS("suspicious", Risk.LOW),
-    LOOKS_SAFE("looks_safe", Risk.NONE),
+internal enum class Verdict(val code: String, val risk: Risk, val summaryKey: PhraseKey) {
+    LIKELY_SCAM("likely_scam", Risk.HIGH, PhraseKey.SCAM_LOG_LIKELY),
+    SUSPICIOUS("suspicious", Risk.LOW, PhraseKey.SCAM_LOG_SUSPICIOUS),
+    LOOKS_SAFE("looks_safe", Risk.NONE, PhraseKey.SCAM_LOG_LOOKS_SAFE),
     ;
 
     companion object {
@@ -160,28 +159,6 @@ internal object ScamLog {
         val text = if (reasons.isEmpty()) headline else "$headline. Reasons: ${reasons.joinToString("; ")}"
         return cut(text, SUMMARY_MAX)
     }
-
-    /** For the parent's own log screen, in their language; English where [lang] has no text yet. */
-    fun summaryParent(verdict: Verdict, lang: Lang): String =
-        (PARENT_TEXT[lang] ?: PARENT_TEXT.getValue(Lang.EN)).getValue(verdict)
-
-    /**
-     * The parent-language lines of the log. The phrase table has no keys for them yet, so they live here,
-     * like log/LogText; CH-53 can move them into core/i18n with the other languages. Same rules as the
-     * phrase table: polite register, no em dash, no gendered first-person verbs in Hindi.
-     */
-    private val PARENT_TEXT: Map<Lang, Map<Verdict, String>> = mapOf(
-        Lang.EN to mapOf(
-            Verdict.LIKELY_SCAM to "You checked a message: it looks like a scam.",
-            Verdict.SUSPICIOUS to "You checked a message: please be careful with it.",
-            Verdict.LOOKS_SAFE to "You checked a message: it looks safe.",
-        ),
-        Lang.HI to mapOf(
-            Verdict.LIKELY_SCAM to "आपने एक मैसेज जाँचा: यह धोखा लगता है।",
-            Verdict.SUSPICIOUS to "आपने एक मैसेज जाँचा: इससे सावधान रहिए।",
-            Verdict.LOOKS_SAFE to "आपने एक मैसेज जाँचा: यह ठीक लगता है।",
-        ),
-    )
 
     private fun redact(text: String): String =
         text.replace(LINK, LINK_MARK)

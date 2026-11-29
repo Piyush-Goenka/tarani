@@ -1,11 +1,11 @@
 ---
 id: CH-37
 title: Sarvam speech switch
-status: backlog
+status: in_review
 priority: P2
 lane: backend
 suggested_owner: teammate-b
-owner: none
+owner: agent:codex
 estimate: S
 depends_on: [CH-31]
 owns_paths: [supabase/functions/_shared/stt_sarvam.ts, supabase/functions/_shared/tts_sarvam.ts, supabase/functions/_shared/stt.ts, supabase/functions/_shared/tts.ts, supabase/functions/_shared/tests/sarvam_test.ts]
@@ -47,3 +47,4 @@ owns_paths: [supabase/functions/_shared/stt_sarvam.ts, supabase/functions/_share
 - Switching `STT_PROVIDER` changes the provider with no app change.
 
 ## Log
+- 2026-11-29 23:33 status -> in_review: Sarvam STT and TTS switches implemented and covered by mock provider tests. Current vendor API uses language_code for TTS and supplies optional language_probability for STT. Provider audio comparison waits on credentials.

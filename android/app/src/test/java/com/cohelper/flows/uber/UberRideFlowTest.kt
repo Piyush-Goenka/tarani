@@ -83,6 +83,8 @@ class UberRideFlowTest {
 
     private val afterDeeplink = Fixtures.preferReal("uber-after-deeplink")
     private val rideSelect = Fixtures.preferReal("uber-ride-select")
+    private val rideSelectUpi = Fixtures.preferReal("uber-ride-select-upi")
+    private val autoSelected = rideSelect.changing(UberSelectors.REQUEST_BUTTON) { it.copy(text = CONFIRM_AUTO, desc = "") }
     private val screens: Map<String, ScreenSnapshot> = mapOf(
         HOME to screenOf("com.cohelper.app", node(0, text = "Co-helper")),
         PICKUP to afterDeeplink,
@@ -90,11 +92,15 @@ class UberRideFlowTest {
         PICKUP_MOVED to afterDeeplink.changing(UberSelectors.PICKUP_CONFIRM) { n ->
             n.copy(bounds = listOf(n.bounds[0], n.bounds[1] - 120, n.bounds[2], n.bounds[3] - 120))
         },
+        PICKUP_WITHOUT_PROMPT to afterDeeplink.changing(UberSelectors.PICKUP_STAGE) { it.copy(text = "Review your ride") },
         LIST to rideSelect,
-        LIST_UPI to Fixtures.preferReal("uber-ride-select-upi"),
+        LIST_AUTO to autoSelected,
+        LIST_UPI to rideSelectUpi,
+        LIST_AUTO_UPI to rideSelectUpi.changing(UberSelectors.REQUEST_BUTTON) { it.copy(text = CONFIRM_AUTO, desc = "") },
         LIST_NO_AUTO to rideSelect.changing(UberSelectors.RIDE_AUTO) { it.copy(text = "Rickshaw", desc = "") },
         // The request button now names another ride, and still matches REQUEST_BUTTON.
-        LIST_RELABELLED to rideSelect.changing(UberSelectors.REQUEST_BUTTON) { it.copy(text = RELABELLED, desc = "") },
+        LIST_RELABELLED to autoSelected.changing(UberSelectors.REQUEST_BUTTON) { it.copy(text = RELABELLED, desc = "") },
+        LIST_REPRICED to autoSelected.changing(Regex("^$AUTO_FARE$")) { it.copy(text = "₹180") },
         PICKER to Fixtures.preferReal("uber-payment-picker"),
         // The card's "payment picker without Cash": the UPI ride list stands in for it.
         NO_CASH_PICKER to Fixtures.preferReal("uber-ride-select-upi"),
@@ -108,9 +114,9 @@ class UberRideFlowTest {
 
     private val open = Transition(HOME, openUrlStarting("uber://"), PICKUP)
     private val confirmPickup = Transition(PICKUP, tapText(TAP_PICKUP), LIST)
-    /** Choosing a row changes nothing on a static screen, but the tap must still land on the row. */
-    private val chooseAuto = Transition(LIST, tapText(TAP_AUTO), LIST)
-    private val request = Transition(LIST, tapText(TAP_REQUEST), REQUESTING)
+    private val chooseAuto = Transition(LIST, tapText(TAP_AUTO), LIST_AUTO)
+    private val chooseAutoUpi = Transition(LIST_UPI, tapText(TAP_AUTO), LIST_AUTO_UPI)
+    private val request = Transition(LIST_AUTO, tapText(TAP_REQUEST), REQUESTING)
 
     private lateinit var phone: FixturePhone
     private lateinit var guarded: FakeGuardedExecutor
@@ -156,8 +162,8 @@ class UberRideFlowTest {
         assertEquals(hi(RIDE_SUMMARY, AUTO, AUTO_FARE, AUTO_ETA), consent.lastSummary()) // RIDE_SUMMARY args: ride, fare, eta
 
         assertEquals(UberDeepLink.build(MANDIR), (phone.performed.first() as AgentAction.OpenUrl).url)
-        assertEquals(listOf("open_url", "Confirm pickup", AUTO, "Confirm Uber Go"), pressed())
-        assertEquals(3, phone.performed.size, "the request tap reached the phone")
+        assertEquals(listOf("open_url", "Confirm pickup", AUTO, CONFIRM_AUTO), pressed())
+        assertEquals(3, phone.performed.size, "the request tap stayed behind the guard")
         val asked = consent.calls.single()
         assertEquals(Category.RIDE_REQUEST, asked.category)
         assertEquals(120, asked.amountInr)
@@ -174,13 +180,13 @@ class UberRideFlowTest {
         given(
             HOME,
             Transition(HOME, openUrlStarting("uber://"), LIST_UPI),
-            Transition(LIST_UPI, tapText(TAP_AUTO), LIST_UPI),
-            Transition(LIST_UPI, tapText(TAP_UPI_ROW), PICKER),
-            Transition(PICKER, tapText(TAP_CASH), LIST),
+            chooseAutoUpi,
+            Transition(LIST_AUTO_UPI, tapText(TAP_UPI_ROW), PICKER),
+            Transition(PICKER, tapText(TAP_CASH), LIST_AUTO),
         )
         consent.answers += true
         assertEquals(TaskOutcome.RehearsalComplete(hi(REHEARSAL_DONE)), flow().run(rideTask()))
-        assertEquals(listOf("open_url", AUTO, "UPI", "Cash", "Confirm Uber Go"), pressed())
+        assertEquals(listOf("open_url", AUTO, "UPI", "Cash", CONFIRM_AUTO), pressed())
         assertEquals(4, consent.calls.single().task.stepCount, "consent was asked before Cash was chosen")
         assertEquals(hi(RIDE_SUMMARY, AUTO, AUTO_FARE, AUTO_ETA), consent.lastSummary())
         assertOverlayCleared()
@@ -192,8 +198,8 @@ class UberRideFlowTest {
         given(
             HOME,
             Transition(HOME, openUrlStarting("uber://"), LIST_UPI),
-            Transition(LIST_UPI, tapText(TAP_AUTO), LIST_UPI),
-            Transition(LIST_UPI, tapText(TAP_UPI_ROW), NO_CASH_PICKER),
+            chooseAutoUpi,
+            Transition(LIST_AUTO_UPI, tapText(TAP_UPI_ROW), NO_CASH_PICKER),
         )
         consent.answers += true
         assertEquals(TaskOutcome.Failed("cash_unavailable", hi(CASH_UNAVAILABLE)), flow().run(rideTask()))
@@ -226,7 +232,7 @@ class UberRideFlowTest {
         consent.answers += false
         assertEquals(TaskOutcome.Failed("denied", hi(CANCELLED_OK)), flow().run(rideTask()))
         assertEquals(listOf("open_url", "Confirm pickup", AUTO), pressed())
-        assertEquals(LIST, phone.current)
+        assertEquals(LIST_AUTO, phone.current)
         assertOverlayCleared()
     }
 
@@ -297,6 +303,14 @@ class UberRideFlowTest {
     }
 
     @Test
+    fun mismatchedCheckoutButtonStopsBeforeConsent() = runTest {
+        given(HOME, open, confirmPickup, Transition(LIST, tapText(TAP_AUTO), LIST))
+        assertEquals(TaskOutcome.Failed("screen_not_found", hi(TRY_AGAIN)), flow().run(rideTask()))
+        assertTrue(consent.calls.isEmpty())
+        assertEquals(listOf("open_url", "Confirm pickup", AUTO), pressed())
+    }
+
+    @Test
     fun missingRideTypeTimesOut() = runTest {
         given(HOME, Transition(HOME, openUrlStarting("uber://"), LIST_NO_AUTO))
         assertEquals(TaskOutcome.Failed("screen_not_found", hi(TRY_AGAIN)), flow().run(rideTask(rideType = "auto")))
@@ -309,7 +323,7 @@ class UberRideFlowTest {
         given(HOME, Transition(HOME, openUrlStarting("uber://"), POPUP), Transition(POPUP, tapText("^Not now$"), PICKUP), confirmPickup, chooseAuto)
         consent.answers += true
         assertEquals(TaskOutcome.RehearsalComplete(hi(REHEARSAL_DONE)), flow().run(rideTask()))
-        assertEquals(listOf("open_url", "Not now", "Confirm pickup", AUTO, "Confirm Uber Go"), pressed())
+        assertEquals(listOf("open_url", "Not now", "Confirm pickup", AUTO, CONFIRM_AUTO), pressed())
     }
 
     @Test
@@ -339,13 +353,20 @@ class UberRideFlowTest {
     }
 
     @Test
+    fun confirmPickupIsOnlyPressedOnThePickupSelectionScreen() = runTest {
+        given(HOME, Transition(HOME, openUrlStarting("uber://"), PICKUP_WITHOUT_PROMPT))
+        assertEquals(TaskOutcome.Failed("screen_not_found", hi(TRY_AGAIN)), flow().run(rideTask()))
+        assertEquals(listOf("open_url"), pressed())
+    }
+
+    @Test
     fun stillNotCashAfterPickingItFails() = runTest {
         given(
             HOME,
             Transition(HOME, openUrlStarting("uber://"), LIST_UPI),
-            Transition(LIST_UPI, tapText(TAP_AUTO), LIST_UPI),
-            Transition(LIST_UPI, tapText(TAP_UPI_ROW), PICKER),
-            Transition(PICKER, tapText(TAP_CASH), LIST_UPI),
+            chooseAutoUpi,
+            Transition(LIST_AUTO_UPI, tapText(TAP_UPI_ROW), PICKER),
+            Transition(PICKER, tapText(TAP_CASH), LIST_AUTO_UPI),
         )
         consent.answers += true
         assertEquals(TaskOutcome.Failed("cash_unavailable", hi(CASH_UNAVAILABLE)), flow().run(rideTask()))
@@ -392,7 +413,7 @@ class UberRideFlowTest {
     fun requestWithoutTheSearchingScreenIsNotCalledBooked() = runTest {
         // The request tap went through, but Uber never shows that it is finding a ride. A ride may be on its way,
         // so the flow must not say it is booked, and the family log gets its own reason.
-        given(HOME, open, confirmPickup, chooseAuto, Transition(LIST, tapText(TAP_REQUEST), LIST), rehearsalStop = false)
+        given(HOME, open, confirmPickup, chooseAuto, Transition(LIST_AUTO, tapText(TAP_REQUEST), LIST_AUTO), rehearsalStop = false)
         consent.answers += true
         assertEquals(TaskOutcome.Failed("request_unconfirmed", hi(TRY_AGAIN)), flow().run(rideTask(rehearsal = false)))
         assertEquals(15_000, currentTime, "the searching screen gets 15 s")
@@ -415,7 +436,7 @@ class UberRideFlowTest {
             }
         }
         assertEquals(TaskOutcome.RehearsalComplete(hi(REHEARSAL_DONE)), flow().run(rideTask()))
-        assertEquals(listOf("open_url", "Confirm pickup", "Confirm pickup", AUTO, "Confirm Uber Go"), pressed())
+        assertEquals(listOf("open_url", "Confirm pickup", "Confirm pickup", AUTO, CONFIRM_AUTO), pressed())
         assertSame(screens.getValue(PICKUP_MOVED), guarded.calls[2].snapshot, "the retry used the old screen")
     }
 
@@ -426,7 +447,7 @@ class UberRideFlowTest {
         given(HOME, open, confirmPickup, chooseAuto, Transition(LIST_RELABELLED, tapText("^$RELABELLED$"), REQUESTING), rehearsalStop = false)
         consent.answers += true
         guarded.resultScript = { action, snapshot, task ->
-            if (phone.current == LIST && tapsRequest(action, snapshot)) {
+            if (phone.current == LIST_AUTO && tapsRequest(action, snapshot)) {
                 phone.current = LIST_RELABELLED
                 StepResult(StepOutcome.FAILED, task.copy(stepCount = task.stepCount + 1), note = "stale_node")
             } else {
@@ -434,9 +455,22 @@ class UberRideFlowTest {
             }
         }
         assertEquals(TaskOutcome.Failed("stale_node", hi(TRY_AGAIN)), flow().run(rideTask(rehearsal = false)))
-        assertEquals(listOf("open_url", "Confirm pickup", AUTO, "Confirm Uber Go"), pressed())
+        assertEquals(listOf("open_url", "Confirm pickup", AUTO, CONFIRM_AUTO), pressed())
         assertEquals(LIST_RELABELLED, phone.current, "the relabelled button was pressed")
         assertOverlayCleared()
+    }
+
+    @Test
+    fun changedFareAfterConsentStopsBeforeCheckout() = runTest {
+        given(HOME, open, confirmPickup, chooseAuto, rehearsalStop = false)
+        val repricing = object : Consent {
+            override suspend fun obtain(task: TaskContext, category: Category, summary: String, amountInr: Int?): Boolean {
+                phone.current = LIST_REPRICED
+                return true
+            }
+        }
+        assertEquals(TaskOutcome.Failed("ride_changed", hi(TRY_AGAIN)), flow(consent = repricing).run(rideTask(rehearsal = false)))
+        assertEquals(listOf("open_url", "Confirm pickup", AUTO), pressed())
     }
 
     @Test
@@ -526,7 +560,7 @@ class UberRideFlowTest {
         assertEquals(TaskOutcome.RehearsalComplete(hi(REHEARSAL_DONE)), realFlow().run(rideTask(rehearsal = true)))
         // Two questions in all: the read-back, then "are you sure?". The executor never asks its own.
         assertEquals(listOf(hi(RIDE_SUMMARY, AUTO, AUTO_FARE, AUTO_ETA), hi(SECOND_CONFIRM)), confirmUi.promptTexts)
-        assertEquals(LIST, phone.current, "the request button was pressed")
+        assertEquals(LIST_AUTO, phone.current, "the request button was left untouched")
         assertEquals(3, phone.performed.size)
         assertEquals(listOf("confirmation_asked", "confirmation_given", "action_blocked"), log.kinds())
         assertEquals("REHEARSAL_STOP", log.ofKind(EventKind.ACTION_BLOCKED).single().payload["reason"]?.jsonPrimitive?.content)
@@ -551,9 +585,9 @@ class UberRideFlowTest {
         given(
             HOME,
             Transition(HOME, openUrlStarting("uber://"), LIST_UPI),
-            Transition(LIST_UPI, tapText(TAP_AUTO), LIST_UPI),
-            Transition(LIST_UPI, tapText(TAP_UPI_ROW), PICKER),
-            Transition(PICKER, tapText(TAP_CASH), LIST),
+            chooseAutoUpi,
+            Transition(LIST_AUTO_UPI, tapText(TAP_UPI_ROW), PICKER),
+            Transition(PICKER, tapText(TAP_CASH), LIST_AUTO),
             request,
         )
         confirmUi.answers += listOf(YesNo.YES, YesNo.YES)
@@ -610,10 +644,14 @@ class UberRideFlowTest {
         const val HOME = "co-helper home"
         const val PICKUP = "uber-after-deeplink"
         const val PICKUP_MOVED = "uber-after-deeplink, button moved"
+        const val PICKUP_WITHOUT_PROMPT = "uber-after-deeplink, pickup button outside pickup selection"
         const val LIST = "uber-ride-select"
+        const val LIST_AUTO = "uber-ride-select, auto selected"
         const val LIST_UPI = "uber-ride-select-upi"
+        const val LIST_AUTO_UPI = "uber-ride-select-upi, auto selected"
         const val LIST_NO_AUTO = "uber-ride-select without auto"
         const val LIST_RELABELLED = "uber-ride-select, request button relabelled"
+        const val LIST_REPRICED = "uber-ride-select, auto fare changed"
         const val RELABELLED = "Confirm Premier"
         const val PICKER = "uber-payment-picker"
         const val NO_CASH_PICKER = "payment picker without cash"
@@ -632,6 +670,7 @@ class UberRideFlowTest {
         const val TAP_CAR = "^Uber Go$"
         const val TAP_UPI_ROW = "^UPI$"
         const val TAP_CASH = "^Cash$"
-        const val TAP_REQUEST = "^Confirm Uber Go$"
+        const val CONFIRM_AUTO = "Confirm Auto"
+        const val TAP_REQUEST = "^Confirm (Auto|Uber Go)$"
     }
 }

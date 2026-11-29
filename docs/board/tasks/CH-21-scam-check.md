@@ -1,11 +1,11 @@
 ---
 id: CH-21
 title: Scam check from shared text
-status: todo
+status: done
 priority: P1
 lane: android-flows
 suggested_owner: teammate-b
-owner: none
+owner: agent:claude-ch-21
 estimate: M
 depends_on: [CH-02]
 owns_paths: [android/app/src/main/java/com/cohelper/flows/scam/, android/app/src/test/java/com/cohelper/flows/scam/]
@@ -43,7 +43,7 @@ Paths below are relative to `android/app/src/{main,test}/java/com/cohelper/`.
   - `ShareReceiverActivity` accepts `ACTION_SEND` with `text/plain`. It shows "checking..." in large text, calls `ScamShareHandler.handle` through the graph, and closes when done.
 
 **Steps**
-- [ ] 1. Write the failing `ScamCheckFlowTest`:
+- [x] 1. Write the failing `ScamCheckFlowTest`:
 ```kotlin
 @Test fun likelyScamLogsHighAndOffers1930() = runTest {
   confirm.answers += YesNo.YES
@@ -53,17 +53,22 @@ Paths below are relative to `android/app/src/{main,test}/java/com/cohelper/`.
 @Test fun suspiciousLogsLowWithoutOffer() = runTest { flow.run(scamTask("suspicious")); assertEquals(Risk.LOW, log.events.single().risk); assertTrue(confirm.prompts.isEmpty()) }
 @Test fun looksSafeLogsNone() = runTest { flow.run(scamTask("looks_safe")); assertEquals(Risk.NONE, log.events.single().risk) }
 ```
-- [ ] 2. Write the failing `ScamShareHandlerTest`:
+- [x] 2. Write the failing `ScamShareHandlerTest`:
   - `usesScamMode`: the understand request has `context.mode == "scam_check"` and the shared text as transcript.
   - `speaksSayThenRunsFlow`.
   - `networkFailureSpeaksFallbackAdvice`: NETWORK_PROBLEM, then SCAM_FALLBACK_ADVICE.
   - `longTextIsCut`: a 5,000-character text becomes a 2,000-character transcript.
-- [ ] 3. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.flows.scam.*'`. Expected: FAIL. Implement the classes, then run again. Expected: PASS.
-- [ ] 4. Implement `ShareReceiverActivity` and fill in `ScamModule`: `executor` (for the SCAM_CHECK intent) and `shareHandler`.
-- [ ] 5. Ask the human to approve the commit `feat(flows): scam check from shared text`.
+- [x] 3. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.flows.scam.*'`. Expected: FAIL. Implement the classes, then run again. Expected: PASS.
+- [x] 4. Implement `ShareReceiverActivity` and fill in `ScamModule`: `executor` (for the SCAM_CHECK intent) and `shareHandler`.
+- [x] 5. Ask the human to approve the commit `feat(flows): scam check from shared text`.
 
 **Done when**
 - The scam tests pass.
 - Sharing a text from the phone's Messages app opens Co-helper. Full end to end is CH-55.
 
 ## Log
+- 2026-11-28 05:42 from CH-02: the checking screen can reuse PhraseKey.THINKING; <queries> already has the DIAL tel intent for the 1930 offer
+- 2026-11-28 06:10 claimed by agent:claude-ch-21
+- 2026-11-28 06:10 worktree .worktrees/ch-21-scam-check on branch ch-21-scam-check (from main e41b3fd); the agent stages, and lead agent:claude-lead commits, merges, then deletes the branch and worktree
+- 2026-11-28 06:43 agent done: ScamCheckFlowTest 14, ScamShareHandlerTest 12, ShareScreenTest 10 (36; the card's 8 by name); full suite and lint clean on the branch. Shares are answered in the parent's home language; scam_flagged carries {verdict, reasons, excerpt}, with the excerpt cut to 60 chars and every link and 4+ digit run masked, so no OTP or account number reaches the log; share events log with task_id null. New ShareScreen drives the share UI (spoken and shown, 1930 offer with big buttons or voice, 30 s timeout). The agent staged; the lead committed and merged c218a95
+- 2026-11-28 06:43 status -> done: merged to main as c218a95; lead verified in a worktree pinned at c218a95: full unit suite and assembleDebug, tests 590 passed, 0 failed; branch and worktree deleted. Device checks move to CH-55

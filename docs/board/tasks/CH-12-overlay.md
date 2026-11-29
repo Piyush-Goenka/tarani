@@ -1,11 +1,11 @@
 ---
 id: CH-12
 title: Overlay: mic, banner, highlight, choices, stop
-status: todo
+status: done
 priority: P0
 lane: android-a11y
 suggested_owner: teammate-a
-owner: none
+owner: agent:claude-ch-12
 estimate: M
 depends_on: [CH-11]
 owns_paths: [android/app/src/main/java/com/cohelper/a11y/overlay/, android/app/src/main/java/com/cohelper/a11y/A11yModule.kt, android/app/src/test/java/com/cohelper/a11y/overlay/]
@@ -43,15 +43,15 @@ object OverlayLayout {
 - Events go on a `MutableSharedFlow<OverlayEvent>(extraBufferCapacity = 8)`: mic → `MicPressed`, stop → `StopPressed`, choice → `ChoiceTapped(choice)`.
 
 **Steps**
-- [ ] 1. Write the failing `OverlayLayoutTest`:
+- [x] 1. Write the failing `OverlayLayoutTest`:
 ```kotlin
 @Test fun clampKeepsRectOnScreen() = assertEquals(listOf(6, 50, 1074, 300), OverlayLayout.clampRect(listOf(-10, 50, 1200, 300), 1080, 2400))
 @Test fun degenerateRectIsEmpty() = assertEquals(emptyList<Int>(), OverlayLayout.clampRect(listOf(1200, 50, 1300, 300), 1080, 2400))
 @Test fun choicesHeightForThreeButtons() = assertEquals(480, OverlayLayout.choicesHeightPx(3, density = 2f))
 ```
-- [ ] 2. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.a11y.overlay.*'`. Expected: FAIL. Implement `OverlayLayout`, then run again. Expected: PASS.
-- [ ] 3. Implement `AccessibilityOverlay` and `OverlayViews`. All `WindowManager` calls run on the main thread, and every show and hide call is idempotent.
-- [ ] 4. Add the debug action "Overlay demo". It:
+- [x] 2. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.a11y.overlay.*'`. Expected: FAIL. Implement `OverlayLayout`, then run again. Expected: PASS.
+- [x] 3. Implement `AccessibilityOverlay` and `OverlayViews`. All `WindowManager` calls run on the main thread, and every show and hide call is idempotent.
+- [x] 4. Add the debug action "Overlay demo". It:
   - Shows the mic as LISTENING in Hindi.
   - Sets the banner to "Uber खुल रहा है".
   - Highlights `[100, 800, 980, 1000]`.
@@ -62,10 +62,15 @@ object OverlayLayout {
   2. Uber still scrolls and taps normally outside the overlay.
   3. Tapping "हाँ" reports `ChoiceTapped(YES)` in the debug result.
   4. The stop button reports `StopPressed`.
-- [ ] 6. Ask the human to approve the commit `feat(a11y): overlay mic, banner, highlight and choices`.
+- [x] 6. Ask the human to approve the commit `feat(a11y): overlay mic, banner, highlight and choices`.
 
 **Done when**
 - `OverlayLayoutTest` passes.
 - The device check passes on at least one phone.
 
 ## Log
+- 2026-11-28 06:38 from CH-11 (merged d0befed): collect ServiceBridge.service to add and remove the overlay windows, using the service as their context. In A11yModule.kt replace only the overlay line (still NoopOverlayUi) and append to debugActions; CH-12 and CH-50 both own that file
+- 2026-11-28 06:40 claimed by agent:claude-ch-12
+- 2026-11-28 06:40 worktree .worktrees/ch-12-overlay on branch ch-12-overlay (from main 3273bb9); the agent stages, and lead agent:claude-lead commits, merges, then deletes the branch and worktree
+- 2026-11-28 12:21 agent done: OverlayLayoutTest 12 (the card's 3), OverlayCoordinatorTest 9 (main-thread drawing, latest state wins, idempotent, windows go on disconnect and return on reconnect, no event replay, a failing window does not stop later drawing), OverlayStateTest 8, OverlayDemoTest 4 (33); full suite 568/568, lint 0 errors on the branch. AccessibilityOverlay takes ServiceBridge.service (a Flow) so it sees connects and disconnects; the mic label is a 24sp pill beside the 96 dp circle; SPEAKING reuses THINKING. The agent staged; the lead committed 32d5613 and merged 9bb68d3. Step 5 (device check over Uber with 'a11y: Overlay demo') moves to CH-50
+- 2026-11-28 12:27 status -> done: merged to main as 9bb68d3; lead verified in a worktree pinned at 9bb68d3: full unit suite and assembleDebug, tests 723 passed, 0 failed; branch and worktree deleted. Step 5 (device check over Uber) moves to CH-50

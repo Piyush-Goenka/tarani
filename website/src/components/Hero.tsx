@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { hero, links, site } from "../content";
+import { BrandedCopy } from "./BrandedCopy";
 import { HeroFlow } from "./HeroFlow";
 
 // The tagline breaks after its first comma: "Bolo," then "ho jayega."
@@ -29,7 +30,7 @@ export function Hero() {
           <p className="hero__meaning">{site.taglineMeaning}</p>
         </div>
         <div className="hero__body">
-          <p className="hero__subhead">{site.subhead}</p>
+          <p className="hero__subhead"><BrandedCopy>{site.subhead}</BrandedCopy></p>
           <div className="hero__actions">
             <a className="button button--primary" href={hero.primaryHref}>
               {hero.primaryCta}

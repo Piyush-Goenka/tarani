@@ -17,12 +17,9 @@ export function isFlashModel(model: string): boolean {
   return model.trim().toLowerCase().startsWith("eleven_flash");
 }
 
-/**
- * True when the model's docs list language enforcement (`language_code`): the Eleven v4 family.
- * Other models get no language_code: multilingual_v2 does not support it at all.
- */
+/** Language enforcement is documented for Eleven v3 and v4. */
 export function enforcesLanguage(model: string): boolean {
-  return /^eleven_v4(_|$)/.test(model);
+  return model === "eleven_v3" || /^eleven_v4(_|$)/.test(model);
 }
 
 export class ElevenLabsTts implements Tts {
@@ -52,7 +49,9 @@ export class ElevenLabsTts implements Tts {
     const body: Record<string, unknown> = {
       text,
       model_id: this.model,
-      voice_settings: { stability: 0.5, similarity_boost: 0.75, speed },
+      voice_settings: this.model === "eleven_v3"
+        ? { stability: 0.5 }
+        : { stability: 0.5, similarity_boost: 0.75, speed },
     };
     if (enforcesLanguage(this.model)) body.language_code = lang;
     const res = await elevenLabsFetch(

@@ -1,5 +1,5 @@
 // Every piece of copy on the page, every number and its source, in one file.
-// The product name is a placeholder: change site.name and it changes everywhere.
+// The product name is a placeholder. Change productName to update the page.
 // Rules: no em dash, no real people or contact details, no download link, no banned claims
 // (see content.test.ts). Translations other than Hindi are drafts that need a native speaker.
 
@@ -11,21 +11,25 @@ import type {
   NavLink,
   PhoneLabels,
   PhoneLang,
+  ScreenId,
   Site,
   Source,
   Stat,
+  TargetId,
   TimelineEvent,
 } from "./types";
 
+const productName = "Co-helper";
+
 export const site: Site = {
-  name: "Co-helper",
+  name: productName,
   tagline: "Bolo, ho jayega.",
   taglineMeaning: "Just say it. It gets done.",
   subhead:
-    "Your parent speaks in their own language. Co-helper does the task in the apps already on their phone, asks twice before anything final, and keeps the family in the loop.",
+    `Your parent speaks in their own language. ${productName} does the task in the apps already on their phone, asks twice before anything final, and keeps the family in the loop.`,
   taglineScript: { text: "बोलो, हो जाएगा।", lang: "hi" },
   description:
-    "Co-helper is a voice-first Android helper for older parents in India. They speak in their own language, and it books rides and groceries in their own apps, asking twice before anything final.",
+    `${productName} is a voice-first Android helper for older parents in India. They speak in their own language, and it books rides and groceries in their own apps, asking twice before anything final.`,
 };
 
 export const nav: NavLink[] = [
@@ -35,13 +39,13 @@ export const nav: NavLink[] = [
   { label: "Safety", href: "#safety" },
 ];
 
+export const header = { skip: "Skip to content", navigation: "Sections" };
+
 export const hero = {
   primaryCta: "See how it works",
   primaryHref: "#how-it-works",
   demoCta: "Watch the 2-minute demo",
-  phoneCaption: "Asha asks for an auto in Hindi. Co-helper books it with Cash after two yeses.",
-  pauseLabel: "Pause",
-  playLabel: "Play",
+  phoneCaption: `Asha asks for an auto in Hindi. ${site.name} books it with Cash after two yeses.`,
 };
 
 export const problem = {
@@ -99,7 +103,7 @@ export const howItWorks = {
     },
     {
       title: "Hear it back, then say “haan” twice",
-      body: "Co-helper reads the request back in your language. Before anything final, it asks twice and waits for your yes.",
+      body: `${site.name} reads the request back in your language. Before anything final, it asks twice and waits for your yes.`,
       example: { text: "पक्का? हाँ बोलिए तो मैं आगे बढ़ूँ।", lang: "hi", gloss: "Are you sure? Say yes and I will go ahead." },
     },
     {
@@ -159,9 +163,8 @@ export const features: Feature[] = [
 
 export const seeItWork = {
   heading: "See it work",
-  intro:
-    "Three flows we run on a real phone. The words are what Co-helper says and hears. The screen underneath is a simplified version of the app it is using.",
-  note: "An illustration of the real flows. Prices and times are examples.",
+  intro: "Follow a ride booking, a grocery order, or a missed reminder from the first request to the result.",
+  note: "Illustrated walkthroughs with example prices and times.",
   tabs: [
     { kind: "ride", label: "Ride (Hindi)" },
     { kind: "grocery", label: "Groceries (Bengali)" },
@@ -174,10 +177,68 @@ export const seeItWork = {
     { lang: "bn", label: "বাংলা" },
     { lang: "en", label: "English" },
   ] as { lang: PhoneLang; label: string }[],
-  playLabel: "Play",
-  pauseLabel: "Pause",
-  replayLabel: "Play again",
-  speakers: { parent: "Asha", cohelper: "Co-helper", app: "On screen", family: "Family phone" },
+  speakers: { parent: "Asha", cohelper: site.name, app: "On screen", family: "Family phone" },
+};
+
+export const demoPlayer = {
+  play: "Play",
+  pause: "Pause",
+  replay: "Play again",
+  previous: "Previous step",
+  next: "Next step",
+  transcript: "Read the full conversation",
+  step: "Step {n} of {total}",
+  consent: "Confirmed {n} of 2 times",
+  time: "7:30",
+};
+
+type AppPreview = {
+  title: string;
+  detail?: string;
+  rows: { label: string; value?: string; target?: TargetId }[];
+  action?: { label: string; target: TargetId };
+  theme: "route" | "cart" | "reminder" | "success";
+};
+
+export const appPreviews: Record<Exclude<ScreenId, "home" | "family-alert">, AppPreview> = {
+  "ride-list": {
+    title: "Choose a ride", detail: "Hanuman Mandir", theme: "route",
+    rows: [{ label: "Auto", value: "₹120", target: "ride-auto" }],
+  },
+  "ride-cash": {
+    title: "Payment method", detail: "Auto to Hanuman Mandir", theme: "route",
+    rows: [{ label: "Cash", target: "ride-cash" }],
+  },
+  "ride-confirm": {
+    title: "Confirm your ride", detail: "Hanuman Mandir", theme: "route",
+    rows: [{ label: "Auto (cash)", value: "₹120" }],
+    action: { label: "Book Auto", target: "ride-confirm" },
+  },
+  "ride-booked": {
+    title: "Auto booked", detail: "Arrives in 3 minutes", theme: "success",
+    rows: [{ label: "Hanuman Mandir" }, { label: "Cash", value: "₹120" }],
+  },
+  "grocery-search": {
+    title: "Groceries", detail: "Search results for capsicum", theme: "cart",
+    rows: [{ label: "Capsicum (1 kg)", value: "₹45", target: "grocery-add" }],
+  },
+  "grocery-cart": {
+    title: "Your cart", detail: "Capsicum (1 kg)", theme: "cart",
+    rows: [{ label: "Cash on delivery", value: "₹45", target: "grocery-cod" }],
+    action: { label: "Place order", target: "grocery-place" },
+  },
+  "grocery-placed": {
+    title: "Order placed", detail: "Arrives in 15 minutes", theme: "success",
+    rows: [{ label: "Capsicum (1 kg)" }, { label: "Cash on delivery", value: "₹45" }],
+  },
+  reminder: {
+    title: "Medicine reminder", detail: "8:00, BP ki dawai", theme: "reminder",
+    rows: [], action: { label: "Taken", target: "reminder-taken" },
+  },
+  "reminder-repeat": {
+    title: "Medicine still due", detail: "8:10, BP ki dawai", theme: "reminder",
+    rows: [], action: { label: "Taken", target: "reminder-taken" },
+  },
 };
 
 // The ride flow mirrors the demo data in contracts/fixtures/family-feed.response.demo.json:
@@ -289,7 +350,7 @@ export const flows: Flow[] = [
       { speaker: "app", lang: "hi", text: "10 मिनट हो गए, कोई जवाब नहीं।", gloss: "10 minutes, no answer." },
       { speaker: "cohelper", lang: "hi", screen: "reminder-repeat", target: "reminder-taken", text: "आशा जी, BP की दवाई अभी बाकी है। ले ली हो तो “ले ली” बोलिए।", gloss: "Asha ji, your BP medicine is still due. If you have taken it, say “le li”." },
       { speaker: "app", lang: "hi", text: "20 मिनट हो गए। परिवार को बता दिया है।", gloss: "20 minutes. The family has been told." },
-      { speaker: "family", lang: "en", screen: "family-alert", text: "Co-helper: Asha. Missed medicine: BP ki dawai" },
+      { speaker: "family", lang: "en", screen: "family-alert", text: `${site.name}: Asha. Missed medicine: BP ki dawai` },
     ],
   },
 ];
@@ -312,8 +373,9 @@ export const families = {
     { title: "The same log your parent sees", body: "Every step in order, and it shows if anyone changed an entry." },
   ],
   phoneTime: "8:21",
-  notification: { app: "Co-helper", title: "Co-helper: Asha", body: "Missed medicine: BP ki dawai", time: "now" },
+  notification: { app: site.name, title: `${site.name}: Asha`, body: "Missed medicine: BP ki dawai", time: "now" },
   timelineHeading: "Today",
+  phoneHeading: "Family activity",
   timeline: [
     { time: "8:20", text: "Missed medicine: BP ki dawai", risk: "high", note: "Alert sent to 2 family phones" },
     { time: "8:00", text: "Reminder: BP ki dawai", risk: "none" },
@@ -347,7 +409,7 @@ export const comparisonSection = {
   intro: "Some assistants can now use apps for you. Gemini, Siri and dots are built for a fluent English-speaking owner on a new phone.",
   checked: "Checked on 28 November 2026.",
   ourLine:
-    "Co-helper is built for a parent who speaks Hindi, Tamil, Bengali or another Indian language, on the phone they already have, with their child in the loop. It never touches their money.",
+    `${site.name} is built for a parent who speaks Hindi, Tamil, Bengali or another Indian language, on the phone they already have, with their child in the loop. It never touches their money.`,
   columns: { assistant: "Assistant", builtFor: "What it is built for today", source: "Source" },
 };
 
@@ -382,7 +444,7 @@ export const comparison: Comparison[] = [
 export const builtWith = {
   heading: "Built with",
   items: [
-    { name: "Wispr Flow", role: "We planned and built Co-helper by voice with Flow, and the parent's text box accepts Flow dictation." },
+    { name: "Wispr Flow", role: `We planned and built ${site.name} by voice with Flow, and the parent's text box accepts Flow dictation.` },
     { name: "Claude Sonnet 5.5", role: "Understands each request and plans the steps. The safety rules sit outside the model." },
     { name: "ElevenLabs", role: "Speech to text that detects the language, and the voice that answers in it." },
     { name: "Supabase", role: "Server functions that hold every key, and the family log." },
@@ -404,10 +466,10 @@ export const roadmap: string[] = [
 ];
 
 export const footer = {
-  team: "Made by the Co-helper team. Names to be added.",
+  team: `Made by the ${site.name} team. Names to be added.`,
   contactLabel: "Contact",
   contact: "team@example.com",
-  prototypeNote: "Co-helper is a hackathon prototype. It runs on the team's own test phones and is not on the Play Store.",
+  prototypeNote: `${site.name} is a hackathon prototype. It runs on the team's own test phones and is not on the Play Store.`,
   sourcesHeading: "Sources",
 };
 
@@ -426,6 +488,7 @@ export const sources: Source[] = [
 /** Everything above, for the content tests. */
 export const allContent = {
   site,
+  header,
   nav,
   hero,
   problem,
@@ -434,6 +497,8 @@ export const allContent = {
   featuresSection,
   features,
   seeItWork,
+  demoPlayer,
+  appPreviews,
   flows,
   phoneLabels,
   families,

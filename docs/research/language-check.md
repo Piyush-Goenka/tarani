@@ -17,8 +17,10 @@ Ask speakers to confirm the wording is polite, natural on the phone, and short e
 
 ## Phone checks
 
-- [ ] Complete and test the Android phrase table.
+- [x] Complete the Android phrase table. `PhrasesTest` checks all 11 languages directly for blank entries, mismatched placeholders and confirmation labels that the speech parser cannot read.
 - [ ] Run the ride request in Hindi, Tamil, Bengali and English. Record any misheard words with the language, what was said, and what the app heard.
 - [ ] Answer a Tamil confirmation with `ok` and check that the next confirmation stays in Tamil.
 - [ ] Type `mujhe dawai yaad dilao` and check for a Hindi reply.
 - [ ] Check Wispr Flow dictation and screen reading together. Record any conflicts.
+
+The Android strings for Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia are drafts in [RegionalPhrases.kt](../../android/app/src/main/java/com/cohelper/core/i18n/RegionalPhrases.kt). Every row in those tables needs native-speaker review. Start with Tamil and Bengali and time the spoken prompts on the device.

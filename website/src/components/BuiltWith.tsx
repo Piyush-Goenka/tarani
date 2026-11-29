@@ -1,4 +1,5 @@
 import { builtWith } from "../content";
+import { BrandedCopy } from "./BrandedCopy";
 
 export function BuiltWith() {
   return (
@@ -12,7 +13,7 @@ export function BuiltWith() {
             {builtWith.items.map((item) => (
               <div key={item.name} className="built-with__item">
                 <dt className="built-with__name">{item.name}</dt>
-                <dd className="built-with__role">{item.role}</dd>
+                <dd className="built-with__role"><BrandedCopy>{item.role}</BrandedCopy></dd>
               </div>
             ))}
           </dl>

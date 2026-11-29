@@ -68,10 +68,10 @@ data class LaunchRequest(val route: String? = null, val joinLink: String? = null
  * The first route: an explicit route wins, then a join link opens family mode, then the saved role
  * (UNSET opens setup, whose first question picks the role).
  */
-fun startRouteFor(role: Role, launch: LaunchRequest): String = when {
+fun startRouteFor(role: Role, launch: LaunchRequest, parentSetupInProgress: Boolean = false): String = when {
     launch.route != null -> launch.route
     launch.joinLink != null -> Routes.FAMILY
-    role == Role.PARENT -> Routes.HOME
+    role == Role.PARENT -> if (parentSetupInProgress) Routes.SETUP else Routes.HOME
     role == Role.FAMILY -> Routes.FAMILY
     else -> Routes.SETUP
 }

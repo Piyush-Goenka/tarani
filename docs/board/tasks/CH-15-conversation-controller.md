@@ -1,11 +1,11 @@
 ---
 id: CH-15
 title: Conversation controller and parent home screen
-status: todo
+status: done
 priority: P0
 lane: android-conversation
 suggested_owner: teammate-a
-owner: none
+owner: agent:claude-ch-15
 estimate: L
 depends_on: [CH-02]
 owns_paths: [android/app/src/main/java/com/cohelper/conversation/, android/app/src/main/java/com/cohelper/ui/home/, android/app/src/test/java/com/cohelper/conversation/]
@@ -86,7 +86,7 @@ class MapTaskRouter(executors: Map<Intent, TaskExecutor>, fallback: TaskExecutor
 12. Every exit unlocks the language, calls `overlay.showMic(IDLE, home)` and returns to Idle.
 
 **Steps**
-- [ ] 1. Write the failing `ConversationControllerTest` (`runTest` throughout; fakes from CH-02; `fixture<T>(name)` decodes from `contracts/fixtures`):
+- [x] 1. Write the failing `ConversationControllerTest` (`runTest` throughout; fakes from CH-02; `fixture<T>(name)` decodes from `contracts/fixtures`):
 ```kotlin
 @Test fun happyPathRide() = runTest {
   speechIn.queue(Heard("mandir ke liye auto bula do", Lang.HI, 0.92f))
@@ -111,15 +111,15 @@ class MapTaskRouter(executors: Map<Intent, TaskExecutor>, fallback: TaskExecutor
 @Test fun twoClarificationsThenGiveUp() = runTest { /* three clarifying replies -> TRY_AGAIN after the second, only two re-listens */ }
 @Test fun unsupportedLanguageAnnouncesFallback() = runTest { /* Heard(text, null, 0.8f, rawLanguage = "urd"), home HI -> LANGUAGE_FALLBACK(HI) spoken once before the read-back */ }
 ```
-- [ ] 2. Write the failing `VoiceConfirmationUiTest`:
+- [x] 2. Write the failing `VoiceConfirmationUiTest`:
   - `buttonTapWins`: the overlay emits `ChoiceTapped(YES)` while listening, so the result is YES.
   - `spokenAnswerParsed`: speech returns "haan", so the result is YES.
   - `unclearAsksOnceMore`: "hmm" then "nahi" gives NO, with the prompt spoken twice.
   - `silenceTimesOut`: two null listens give TIMEOUT.
   - `alwaysHidesChoices`: `hideChoices()` is called on every path.
-- [ ] 3. Write the failing `MapTaskRouterTest`: a registered intent returns its executor; RIDE with no flow returns the fallback; SMALLTALK never returns the fallback.
-- [ ] 4. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.conversation.*'`. Expected: FAIL. Implement the classes, then run again. Expected: PASS.
-- [ ] 5. Build `HomeScreen` in Compose:
+- [x] 3. Write the failing `MapTaskRouterTest`: a registered intent returns its executor; RIDE with no flow returns the fallback; SMALLTALK never returns the fallback.
+- [x] 4. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.conversation.*'`. Expected: FAIL. Implement the classes, then run again. Expected: PASS.
+- [x] 5. Build `HomeScreen` in Compose:
   - A mic button at least 200 dp across, labelled TAP_TO_SPEAK, LISTENING or THINKING by state.
   - The last thing said, in 24 sp text.
   - An `OutlinedTextField` with the TYPE_OR_FLOW_HINT placeholder and a send button. The Wispr Flow bubble can type into it.
@@ -127,11 +127,17 @@ class MapTaskRouter(executors: Map<Intent, TaskExecutor>, fallback: TaskExecutor
   - A help button labelled ELDERLINE_LABEL, which opens the dialer with `tel:14567` (ACTION_DIAL, so the parent presses call).
   - A long-press on the title opens "debug".
   - `HomeViewModel` takes an `onScreenVisible: () -> Unit` callback (CH-50 points it at `VoiceSessionService.start`), so this card has no dependency on CH-13.
-- [ ] 6. Fill in `ConversationModule`: it builds the controller from whatever the graph provides today. CH-50 swaps in the real parts.
-- [ ] 7. Ask the human to approve the commit `feat(conversation): controller, confirmation UI, home screen`.
+- [x] 6. Fill in `ConversationModule`: it builds the controller from whatever the graph provides today. CH-50 swaps in the real parts.
+- [x] 7. Ask the human to approve the commit `feat(conversation): controller, confirmation UI, home screen`.
 
 **Done when**
 - All conversation tests pass, including `confirmationKeepsLockedLanguage`, `backendFailureSpeaksNetworkPhrase` and `serviceOffSpeaksFixAndLogs`.
 - The home screen renders, with the debug action "Home preview" or Android Studio's preview.
 
 ## Log
+- 2026-11-28 05:42 from CH-02: ConversationModule.router is pre-declared, AppGraph.installedApps exists, HomeRoute() takes no parameters (read LocalAppGraph and LocalNavController). FakeBackendClient has typed request lists, loggedEvents, down and latencyMs
+- 2026-11-28 05:44 claimed by agent:claude-ch-15
+- 2026-11-28 05:44 worktree .worktrees/ch-15-conversation-controller on branch ch-15-conversation-controller (from main efe6107); lead agent:claude-lead merges and then deletes the branch and worktree
+- 2026-11-28 06:15 from CH-13: SpeechInput.listen with maxMs at or below 10 s ends 1.2 s after a short answer (200 ms of speech is enough); longer listens keep 2.5 s
+- 2026-11-28 06:20 agent done: ConversationControllerTest 26 (incl. confirmationKeepsLockedLanguage, backendFailureSpeaksNetworkPhrase with exactly one backend request, serviceOffSpeaksFixAndLogs), VoiceConfirmationUiTest 5, MapTaskRouterTest 4, HomeViewModelTest 4; all 39 red first; full suite and lint clean on the branch. Deviations: ride, grocery, route and form are always read back; the service-off check runs right after /understand; an 18 s timeout wraps /understand; Stopped speaks STOPPED and logs task_stopped; the home screen has a STOP button while busy. The agent staged; the lead committed fd164dd and merged 2a272d3
+- 2026-11-28 06:20 status -> done: merged to main as 2a272d3; lead re-ran the full unit suite and assembleDebug on main after the merge: 331 passed, 0 failed; branch and worktree deleted. Device checks (home renders, Elderline dials 14567) move to CH-50

@@ -7,6 +7,7 @@ import com.cohelper.core.model.AgentAction
 import com.cohelper.core.model.AgentStepResponse
 import com.cohelper.core.model.Category
 import com.cohelper.core.model.EventKind
+import com.cohelper.core.model.FormSlots
 import com.cohelper.core.model.Intent
 import com.cohelper.core.model.Lang
 import com.cohelper.core.model.LogEvent
@@ -49,6 +50,7 @@ import com.cohelper.testing.Fixtures
 import com.cohelper.testing.Transition
 import com.cohelper.testing.openUrlStarting
 import com.cohelper.testing.tapText
+import com.cohelper.testing.typeInto
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -530,6 +532,40 @@ class AgentLoopTest {
         assertEquals(TaskOutcome.Failed("payment_screen", phrase(PhraseKey.NOT_ALLOWED_PAYMENT)), out)
         assertTrue(otpPhone.performed.isEmpty(), "nothing typed")
         assertEquals(Risk.HIGH, log.ofKind(EventKind.ACTION_BLOCKED).single().risk)
+        assertCleanedUp()
+    }
+
+    @Test
+    fun formRehearsalTypesWithoutKeyboardSubmissionAndStopsBeforeSubmit() = runTest {
+        val button = home.nodes.single().copy(text = "Submit")
+        val field = button.copy(id = 1, text = "", desc = "Name", cls = "android.widget.EditText",
+            clickable = false, editable = true, bounds = listOf(40, 200, 1000, 360))
+        val form = home.copy(pkg = "com.android.chrome", nodes = listOf(button, field))
+        val formPhone = FixturePhone(
+            mapOf("form" to form),
+            start = "form",
+            transitions = listOf(Transition("form", typeInto("^Name$"), "form")),
+        )
+        useRealGuard(formPhone)
+        val fieldEntry = AgentAction.Type(field.id, "Asha", submit = true)
+        val summary = "नाम आशा है। फ़ॉर्म भेजना है?"
+        answers += "Asha"
+        confirmUi.answers += listOf(YesNo.YES, YesNo.YES)
+        script(
+            askUser("आपका नाम क्या है?"),
+            AgentStepResponse(fieldEntry, "", "Fill in the name."),
+            confirm(Category.FORM_SUBMIT, summary, null),
+            tap("Submit", form),
+        )
+
+        val outcome = loop(reader = formPhone, consent = gate).run(
+            rideTask().copy(intent = Intent.FORM, slots = encodeSlots(FormSlots(null))),
+        )
+
+        assertEquals(TaskOutcome.RehearsalComplete(phrase(PhraseKey.REHEARSAL_DONE)), outcome)
+        assertEquals(listOf<AgentAction>(fieldEntry.copy(submit = false)), formPhone.performed)
+        assertEquals(listOf(summary, phrase(PhraseKey.SECOND_CONFIRM)), confirmUi.promptTexts)
+        assertEquals("rehearsal_stop", log.events.last().payloadText("outcome"))
         assertCleanedUp()
     }
 

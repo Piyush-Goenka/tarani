@@ -1,4 +1,5 @@
 import { footer, site, sources } from "../content";
+import { BrandedCopy } from "./BrandedCopy";
 
 export function SiteFooter() {
   return (
@@ -6,8 +7,8 @@ export function SiteFooter() {
       <div className="container site-footer__grid">
         <div className="site-footer__about">
           <p className="site-footer__name">{site.name}</p>
-          <p>{footer.prototypeNote}</p>
-          <p>{footer.team}</p>
+          <p><BrandedCopy>{footer.prototypeNote}</BrandedCopy></p>
+          <p><BrandedCopy>{footer.team}</BrandedCopy></p>
           <dl className="site-footer__contact">
             <dt className="site-footer__contact-label">{footer.contactLabel}</dt>
             <dd>

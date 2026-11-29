@@ -58,6 +58,7 @@ fun HomeScreen(
     onSend: () -> Unit,
     onOpenLog: () -> Unit,
     onCallHelp: () -> Unit,
+    onOpenSetup: () -> Unit,
     modifier: Modifier = Modifier,
     titleModifier: Modifier = Modifier,
 ) {
@@ -106,6 +107,7 @@ fun HomeScreen(
         BigButton(text = ui.sendLabel, onClick = onSend)
         BigOutlinedButton(text = ui.logLabel, onClick = onOpenLog)
         BigOutlinedButton(text = ui.helpLabel, onClick = onCallHelp)
+        BigOutlinedButton(text = ui.setupLabel, onClick = onOpenSetup, enabled = !ui.busy)
     }
 }
 
@@ -154,6 +156,7 @@ private fun HomePreview(state: ConvState, lastSaid: String) {
                 onSend = {},
                 onOpenLog = {},
                 onCallHelp = {},
+                onOpenSetup = {},
             )
         }
     }

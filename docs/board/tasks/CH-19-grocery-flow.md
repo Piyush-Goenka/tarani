@@ -1,11 +1,11 @@
 ---
 id: CH-19
 title: Grocery flow with Cash on Delivery
-status: todo
+status: done
 priority: P0
 lane: android-flows
 suggested_owner: teammate-a
-owner: none
+owner: agent:claude-ch-19
 estimate: L
 depends_on: [CH-02, CH-04, CH-10]
 owns_paths: [android/app/src/main/java/com/cohelper/flows/grocery/, android/app/src/test/java/com/cohelper/flows/grocery/]
@@ -71,8 +71,8 @@ class GrocerySelectors(val app: GroceryApp) {
   8. **Time-outs.** Any wait that times out returns `Failed("screen_not_found", TRY_AGAIN)`.
 
 **Steps**
-- [ ] 1. Write the failing `GrocerySelectorsTest`. Each selector matches its node on the Blinkit screens from `Fixtures.preferReal` (`blinkit-search-results`, `blinkit-cart-cod`), and on Zepto's real dumps when they exist.
-- [ ] 2. Write the failing `GroceryFlowTest`, using `FixturePhone` with transitions between the grocery screens and a `FakeGuardedExecutor`:
+- [x] 1. Write the failing `GrocerySelectorsTest`. Each selector matches its node on the Blinkit screens from `Fixtures.preferReal` (`blinkit-search-results`, `blinkit-cart-cod`), and on Zepto's real dumps when they exist.
+- [x] 2. Write the failing `GroceryFlowTest`, using `FixturePhone` with transitions between the grocery screens and a `FakeGuardedExecutor`:
 ```kotlin
 @Test fun searchAddAndCartReadback() = runTest {
   consent.answers += true
@@ -87,9 +87,9 @@ class GrocerySelectors(val app: GroceryApp) {
 @Test fun multipleItemsAddedInOrder() = runTest { /* two items -> two Type actions, in slot order */ }
 @Test fun noGroceryAppFails() = runTest { /* nothing installed -> Failed("no_grocery_app", TRY_AGAIN); nothing performed */ }
 ```
-- [ ] 3. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.flows.grocery.*'`. Expected: FAIL. Implement the classes, then run again. Expected: PASS.
-- [ ] 4. Fill in `GroceryModule`: `executor`, plus the debug action "Grocery rehearsal: 1 kg capsicum".
-- [ ] 5. Ask the human to approve the commit `feat(flows): grocery flow with cash on delivery`.
+- [x] 3. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.flows.grocery.*'`. Expected: FAIL. Implement the classes, then run again. Expected: PASS.
+- [x] 4. Fill in `GroceryModule`: `executor`, plus the debug action "Grocery rehearsal: 1 kg capsicum".
+- [x] 5. Ask the human to approve the commit `feat(flows): grocery flow with cash on delivery`.
 
 **Done when**
 - All grocery tests pass.
@@ -97,3 +97,11 @@ class GrocerySelectors(val app: GroceryApp) {
 
 ## Log
 - 2026-11-28 05:01 gaps found while writing the CH-01 screens: (1) QTY_PLUS exists only on blinkit-cart-cod; after ADD, no synthetic search screen shows a stepper, so a FixturePhone test with qty above 1 needs a hand-built snapshot or a real dump; (2) no synthetic screen shows an order-placed state, so ORDER_PLACED_MARKER cannot be matched against the synthetic fixtures. Blinkit nodes have blank resource-ids except the EditTexts
+- 2026-11-28 05:42 from CH-02: installed apps come from AppGraph.installedApps; ScreenSnapshot.pkg and OpenApp.pkg; pass propagateExecutorFailures = true to FakeGuardedExecutor where a no_transition must fail
+- 2026-11-28 06:08 from CH-10 (merged 3066786): use openApp(pkg) for opening the grocery app, typeInto(regex) for the search field, Fixtures.preferReal for real-or-synthetic screens, and propagateExecutorFailures = true where a no_transition must fail
+- 2026-11-28 06:16 from CH-16 (merged 63cd801): after consent.obtain, pass the task with ORDER added to confirmationsGranted into guarded.perform; always continue with result.task; select Cash on Delivery before Place order. Watch out: the grocery final-button pattern's leading 'pay' also matches rows like 'Payment method', 'Pay using UPI' and 'Pay on delivery', so tapping one through the guarded executor asks for consent; check the real dumps
+- 2026-11-28 06:16 claimed by agent:claude-ch-19 (forced)
+- 2026-11-28 06:16 force-started by agent:claude-lead (the human asked the lead to be proactive): CH-04 is blocked on the human's phone setup, and this card falls back to the synthetic screens by design (Fixtures.preferReal), so it is built against synthetic dumps now and its selectors are re-checked against the real dumps when CH-04 lands. Worktree .worktrees/ch-19-grocery-flow on branch ch-19-grocery-flow (from main f364906); the agent stages, the lead commits and merges
+- 2026-11-28 06:38 from CH-11: submit_unsupported means the text is typed but the keyboard has no Search/Go/Done/Enter key (or it is not English), so tap the first suggestion; a node with no resId and no text or desc (such as a Blinkit product card) can never be found again, so tap its name or use tap_xy
+- 2026-11-28 06:58 agent done: GroceryFlowTest 29 and GrocerySelectorsTest 17 (+2 Zepto real-dump checks skipped until CH-04); full suite 602 and lint clean in its files. One test runs CH-16's real guarded executor: consent asked once (cart summary), Place order ends in REHEARSAL_STOP. Handles submit_unsupported (tap the matching row's ADD or the first suggestion), stale_node (retry once on a fresh screen, re-checking total and COD before a retried Place order), and never taps a bare card. Grams and millilitres round to packs; an unconfirmed order returns Done with a 'no confirmation seen' summary so the parent never orders twice. The agent staged; the lead committed and merged 2b41c71
+- 2026-11-28 06:59 status -> done: merged to main as 2b41c71; lead verified in a worktree pinned at 2b41c71: full unit suite and assembleDebug, tests 690 passed, 0 failed (2 Zepto real-dump checks skipped by design); branch and worktree deleted. Selectors are synthetic guesses: the real-dump pass is on CH-04 and CH-51; the 'pay' pattern flag is on CH-50

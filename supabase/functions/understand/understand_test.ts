@@ -283,6 +283,17 @@ Deno.test("the phone's extra stop forms (CH-14) also stop without the model", as
   assertEquals(llm.calls.length, 0);
 });
 
+Deno.test("localized Stop button labels skip the model and acknowledge in the requested language", async () => {
+  const { llm, call } = await harness();
+  const labels = [["ta", "நிறுத்துங்கள்"], ["bn", "থামুন"], ["te", "ఆపండి"], ["kn", "ನಿಲ್ಲಿಸಿ"], ["or", "ରୁହନ୍ତୁ"]] as const;
+  for (const [language, label] of labels) {
+    const reply = await call({ transcript: `${label}!`, reply_language: language });
+    assertEquals(reply.intent, "stop");
+    assertEquals(reply.say, phrase("stopped", language));
+  }
+  assertEquals(llm.calls.length, 0);
+});
+
 Deno.test("a stop form inside a longer request still goes to the model", async () => {
   const { llm, call } = await harness();
   llm.queue(fixture("understand.response.ride-hi"));

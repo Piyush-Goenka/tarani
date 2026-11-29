@@ -29,11 +29,16 @@ class ConversationModule(private val graph: AppGraph) {
 
     /**
      * Intent to executor: every flow that has one (FlowsModule.executors), the reminder answer
-     * (RemindersModule.ackExecutor) and the agent loop as the fallback for ride, grocery, route and form.
+     * (RemindersModule.ackExecutor), and the agent loop for rides when selected or when an app task has no flow.
      */
     val router: TaskRouter by lazy {
         val reminder = graph.reminders.ackExecutor?.let { Intent.REMINDER_ACK to it }
-        MapTaskRouter(executors = graph.flows.executors + listOfNotNull(reminder), fallback = graph.agent.agentLoop)
+        val agent = graph.agent.agentLoop
+        SwitchingTaskRouter(
+            settings = graph.settings,
+            defaultRouter = MapTaskRouter(executors = graph.flows.executors + listOfNotNull(reminder), fallback = agent),
+            agent = agent,
+        )
     }
 
     /** Yes or no by voice and overlay buttons, for the read-back here and for RulesModule's ConsentGate. */

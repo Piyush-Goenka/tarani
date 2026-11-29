@@ -38,7 +38,7 @@ class GrocerySelectors(val app: GroceryApp) {
     val CART_MARKER = byApp(Regex("(?i)to pay|bill details"))
 
     /** The cart's payment method row: its label, or the method it shows. */
-    val PAYMENT_ROW = byApp(Regex("(?i)payment|pay using|cash on delivery|^upi$"))
+    val PAYMENT_ROW = byApp(Regex("(?i)payment|pay using|cash on delivery|^(upi|pay on delivery)$"))
 
     /** Cash on Delivery, as the payment row or a payment picker names it. */
     val COD_OPTION = byApp(Regex("(?i)^(cash on delivery|pay on delivery|cash)$"))

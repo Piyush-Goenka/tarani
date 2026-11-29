@@ -38,3 +38,5 @@ owns_paths: [docs/pitch/demo-checklist.md]
 
 ## Log
 - 2026-11-28 04:57 minSdk is now 29: on the POCO F1 (Android 10, MIUI 12) there are no restricted settings; set Autostart on and battery saver to 'No restrictions' for Co-helper instead
+- 2026-11-28 05:34 from CH-61: /pair makes a new family per parent phone and a family phone joins one family, so a spare parent phone (phone 3) would not feed phone 1's family view or dashboard. Plan for it in rehearsal: pair the spare as its own family with its own family phone, or carry the primary pairing over (lead agent:claude-lead-2)
+- 2026-11-28 05:42 heads-up from lead agent:claude-lead-2: docs/pitch/demo-checklist.md (this card's owns_paths) is already merged on main (8045ca7 via baa3770), although this card was never claimed. Build on it; don't redo it

@@ -11,6 +11,9 @@ package com.cohelper.flows.uber
  * anchored with ^ and $. FARE and ETA find a value inside a text.
  */
 object UberSelectors {
+    /** The stage where the rider is still choosing a pickup spot, before a ride is selected. */
+    val PICKUP_STAGE = Regex("(?i)^choose (your |a )?pickup (spot|location)$")
+
     /** The pickup-spot button the deep link lands on. Not a final button (CH-16), so it needs no consent. */
     val PICKUP_CONFIRM = Regex("(?i)^confirm pickup$")
 
@@ -24,13 +27,13 @@ object UberSelectors {
     val RIDE_CAR = Regex("(?i)^(uber ?go|go sedan|premier)$")
 
     /** The payment method shown on the ride list; its label names the method in use. */
-    val PAYMENT_ROW = Regex("(?i)^(cash|upi|paytm|card|payment)")
+    val PAYMENT_ROW = Regex("(?i)^(cash|upi|paytm|card|payment)\\b")
 
     /** Cash: on the payment row once chosen, and as an option in Uber's payment picker. */
     val CASH_OPTION = Regex("(?i)^cash$")
 
     /** The final button, which requests the ride. */
-    val REQUEST_BUTTON = Regex("(?i)^(confirm (uber go|auto|go sedan|premier)|request|book)")
+    val REQUEST_BUTTON = Regex("(?i)^(confirm (uber ?go|(uber )?auto|go sedan|premier)|request|book)\\b")
 
     /** Shown once the request has gone out. */
     val SEARCHING_MARKER = Regex("(?i)finding your ride|looking for|connecting you")
@@ -39,7 +42,7 @@ object UberSelectors {
     val POPUP_DISMISS = Regex("(?i)^(not now|skip|close|dismiss|later)$")
 
     /** A fare inside a ride row: "₹120", "₹ 1,240". */
-    val FARE = Regex("₹\\s?[0-9][0-9,]*")
+    val FARE = Regex("₹\\s?[0-9][0-9,]*(?:\\.[0-9]{1,2})?")
 
     /** An arrival time inside a ride row: "3 min" out of "3 min away". */
     val ETA = Regex("(\\d+)\\s*min")

@@ -39,6 +39,8 @@ data class AppSettings(
     val demoTimings: Boolean = false,
     /** Level 0 agent loop for rides instead of the scripted Uber flow (CH-54). */
     val useAgentForRides: Boolean = false,
+    /** Reopen the parent setup wizard if the phone is restarted before its final step. */
+    val parentSetupInProgress: Boolean = false,
 )
 
 interface SettingsStore {

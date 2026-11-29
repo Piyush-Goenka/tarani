@@ -1,7 +1,7 @@
 ---
 id: CH-61
 title: Demo script and judge Q&A sheet
-status: in_review
+status: done
 priority: P0
 lane: pitch
 suggested_owner: teammate-b
@@ -57,3 +57,4 @@ owns_paths: [docs/pitch/demo-script.md, docs/pitch/judge-qa.md]
 - 2026-11-28 05:33 pending: paste the exact Round 2 problem statement
 - 2026-11-28 05:33 pending: read the video script aloud against a timer
 - 2026-11-28 05:33 status -> in_review: demo-script.md (provisional Round 2 mapping, 6-beat video script, live finale with roles and CH-54 planned fallback cues, Flow shown on the Mac only) and judge-qa.md (17 two-sentence answers, each citing one report fact, Play Store follow-ups, Never say box) exist; video estimated at 1:53 (203 spoken words at 130 wpm plus 19.5 s of pauses and silent shots); pending human steps: paste the exact Round 2 problem statement (step 1) and read the video script aloud against a timer (step 6)
+- 2026-11-28 05:34 status -> done: committed 1c83571 after lead review (sources checked against the report, 1:53 estimate, no em dashes or personal data). Still for a human: step 1 paste the exact Round 2 problem statement and reword the mapping; step 6 read the video script aloud against a timer

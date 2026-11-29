@@ -1,0 +1,442 @@
+/*
+  Co-helper colour options, light set. palette.js sets data-palette and data-tone="light" on <html>.
+  No blue and no purple. Token roles:
+    mor-*      Co-helper's colour: main buttons, links, Co-helper's speech (as a soft tint here)
+    genda-*    the parent's colour: the mic, the yes button, the parent's speech
+    sindoor-*  stop and real risk only
+    tulsi-*    done and verified
+    co-tint, co-tint-strong, co-ink   Co-helper's soft surfaces (speech, banners) and the text on them
+  Each palette has three parts: the day colours, the light bands ([data-theme="night"] outside the
+  phone, such as the log chain band), and a real night for the parent's phone.
+*/
+
+/* ================= Pudina: mint and peach ================= */
+:root[data-palette="pudina"] {
+  --chuna: #f6fbf8;
+  --surface: #ffffff;
+  --surface-2: #e9f7f0;
+  --line: #d6ece2;
+  --ink: #1b2b25;
+  --ink-2: #4d5f58;
+  --ink-3: #71827b;
+  --mor-950: #0b2a20;
+  --mor-900: #0f3a2c;
+  --mor-800: #145040;
+  --mor-700: #1a7f5a;
+  --mor-600: #22946a;
+  --mor-400: #5cc79b;
+  --mor-300: #9fe0c4;
+  --mor-100: #e3f7ee;
+  --genda-700: #c2502e;
+  --genda-600: #f0714a;
+  --genda-500: #ff8f6b;
+  --genda-300: #ffc2ad;
+  --genda-100: #ffeee8;
+  --genda-text: #b5462a;
+  --on-genda: #3a130a;
+  --on-genda-soft: #1b2b25;
+  --mic-bg: radial-gradient(circle at 32% 26%, #ffe6dc 0%, #ffb79e 38%, #ff8f6b 72%, #f0714a 100%);
+  --yes-bg: linear-gradient(180deg, #ffa587, #ff8f6b);
+  --sindoor-700: #b42318;
+  --sindoor-600: #d92d20;
+  --sindoor-100: #fee4e2;
+  --tulsi-700: #146c43;
+  --tulsi-600: #1a7f5a;
+  --tulsi-100: #e3f7ee;
+  --co-tint: #e6f7ef;
+  --co-tint-strong: #d4f0e3;
+  --co-ink: #0f4a35;
+}
+
+:root[data-palette="pudina"] [data-theme="night"]:not(.phone__screen) {
+  --chuna: #eef9f4;
+  --surface: #ffffff;
+  --surface-2: #ddf3e9;
+  --line: #cbe7da;
+  --ink: #1b2b25;
+  --ink-2: #4d5f58;
+  --ink-3: #71827b;
+  --mor-700: #1a7f5a;
+  --mor-600: #22946a;
+  --mor-100: #e3f7ee;
+  --genda-text: #b5462a;
+  --sindoor-100: #fee4e2;
+  --sindoor-700: #b42318;
+  --tulsi-100: #e3f7ee;
+  --tulsi-600: #1a7f5a;
+  color-scheme: light;
+}
+
+:root[data-palette="pudina"] .phone__screen[data-theme="night"] {
+  --mor-700: #7fe0b8;
+  --mor-600: #a9edd0;
+  --mor-100: #123b2e;
+  --genda-text: #ffb79e;
+  --co-tint: #163a2e;
+  --co-tint-strong: #1c4738;
+  --co-ink: #e3f7ee;
+}
+
+/* ================= Aam: mango and leaf green ================= */
+:root[data-palette="aam"] {
+  --chuna: #fffcf7;
+  --surface: #ffffff;
+  --surface-2: #fff3e3;
+  --line: #f0e3d2;
+  --ink: #2b2118;
+  --ink-2: #5f5346;
+  --ink-3: #85786a;
+  --mor-950: #0f2e16;
+  --mor-900: #17401f;
+  --mor-800: #1f5a2a;
+  --mor-700: #2e7d32;
+  --mor-600: #388e3c;
+  --mor-400: #66bb6a;
+  --mor-300: #a5d6a7;
+  --mor-100: #e8f5e9;
+  --genda-700: #c25e00;
+  --genda-600: #f57c00;
+  --genda-500: #ff9933;
+  --genda-300: #ffc680;
+  --genda-100: #fff0df;
+  --genda-text: #b35500;
+  --on-genda: #2b1600;
+  --on-genda-soft: #2b2118;
+  --mic-bg: radial-gradient(circle at 32% 26%, #ffe3bf 0%, #ffbb66 38%, #ff9933 72%, #f57c00 100%);
+  --yes-bg: linear-gradient(180deg, #ffb55e, #ff9933);
+  --sindoor-700: #b42318;
+  --sindoor-600: #d92d20;
+  --sindoor-100: #fee4e2;
+  --tulsi-700: #1b5e20;
+  --tulsi-600: #2e7d32;
+  --tulsi-100: #e8f5e9;
+  --co-tint: #eaf6ea;
+  --co-tint-strong: #ddefdc;
+  --co-ink: #1b4d22;
+}
+
+:root[data-palette="aam"] [data-theme="night"]:not(.phone__screen) {
+  --chuna: #f1f8ef;
+  --surface: #ffffff;
+  --surface-2: #e3f1e1;
+  --line: #d3e6d0;
+  --ink: #2b2118;
+  --ink-2: #5f5346;
+  --ink-3: #85786a;
+  --mor-700: #2e7d32;
+  --mor-600: #388e3c;
+  --mor-100: #e8f5e9;
+  --genda-text: #b35500;
+  --sindoor-100: #fee4e2;
+  --sindoor-700: #b42318;
+  --tulsi-100: #e8f5e9;
+  --tulsi-600: #2e7d32;
+  color-scheme: light;
+}
+
+:root[data-palette="aam"] .phone__screen[data-theme="night"] {
+  --mor-700: #8fd694;
+  --mor-600: #b5e6b8;
+  --mor-100: #1c3a1f;
+  --genda-text: #ffc680;
+  --co-tint: #1f3a22;
+  --co-tint-strong: #26472a;
+  --co-ink: #e8f5e9;
+}
+
+/* ================= Makhan: butter yellow and soft charcoal ================= */
+:root[data-palette="makhan"] {
+  --chuna: #fbfaf6;
+  --surface: #ffffff;
+  --surface-2: #f4f2ec;
+  --line: #e6e3da;
+  --ink: #24221e;
+  --ink-2: #57534b;
+  --ink-3: #7a766c;
+  --mor-950: #1a1916;
+  --mor-900: #24221e;
+  --mor-800: #33302a;
+  --mor-700: #3f3b34;
+  --mor-600: #57534b;
+  --mor-400: #9e998e;
+  --mor-300: #cfcbc2;
+  --mor-100: #f1efea;
+  --genda-700: #a67c00;
+  --genda-600: #e8b100;
+  --genda-500: #ffd23f;
+  --genda-300: #ffe58f;
+  --genda-100: #fff7d6;
+  --genda-text: #8a6500;
+  --on-genda: #2e2600;
+  --on-genda-soft: #24221e;
+  --mic-bg: radial-gradient(circle at 32% 26%, #fff6cc 0%, #ffe27a 40%, #ffd23f 74%, #f2be1a 100%);
+  --yes-bg: linear-gradient(180deg, #ffe27a, #ffd23f);
+  --sindoor-700: #b42318;
+  --sindoor-600: #d92d20;
+  --sindoor-100: #fee4e2;
+  --tulsi-700: #2f6b33;
+  --tulsi-600: #3f8a44;
+  --tulsi-100: #e6f3e3;
+  --co-tint: #f3f1ec;
+  --co-tint-strong: #e9e6df;
+  --co-ink: #33302a;
+}
+
+:root[data-palette="makhan"] [data-theme="night"]:not(.phone__screen) {
+  --chuna: #fff8dc;
+  --surface: #ffffff;
+  --surface-2: #fff1c2;
+  --line: #f0e2b0;
+  --ink: #24221e;
+  --ink-2: #57534b;
+  --ink-3: #7a766c;
+  --mor-700: #3f3b34;
+  --mor-600: #57534b;
+  --mor-100: #f1efea;
+  --genda-text: #8a6500;
+  --sindoor-100: #fee4e2;
+  --sindoor-700: #b42318;
+  --tulsi-100: #e6f3e3;
+  --tulsi-600: #3f8a44;
+  color-scheme: light;
+}
+
+:root[data-palette="makhan"] .phone__screen[data-theme="night"] {
+  --mor-700: #e7e2da;
+  --mor-600: #ffffff;
+  --mor-100: #2e2b27;
+  --genda-text: #ffe27a;
+  --co-tint: #2b2925;
+  --co-tint-strong: #34312c;
+  --co-ink: #f1efea;
+}
+
+/* ================= Gulabi: rose pink and pine green ================= */
+:root[data-palette="gulabi"] {
+  --chuna: #fff8f9;
+  --surface: #ffffff;
+  --surface-2: #ffeff3;
+  --line: #f4dce2;
+  --ink: #2a1d21;
+  --ink-2: #5d4d52;
+  --ink-3: #846f76;
+  --mor-950: #0b2a23;
+  --mor-900: #0f3a31;
+  --mor-800: #155043;
+  --mor-700: #1f6f5c;
+  --mor-600: #278468;
+  --mor-400: #5db59c;
+  --mor-300: #9dd6c6;
+  --mor-100: #e4f2ee;
+  --genda-700: #b83263;
+  --genda-600: #e0457b;
+  --genda-500: #f47ba0;
+  --genda-300: #fbb6cc;
+  --genda-100: #ffeaf1;
+  --genda-text: #b0305e;
+  --on-genda: #3a0a1d;
+  --on-genda-soft: #2a1d21;
+  --mic-bg: radial-gradient(circle at 32% 26%, #ffe4ee 0%, #fbb0c8 36%, #f47ba0 72%, #e85d8c 100%);
+  --yes-bg: linear-gradient(180deg, #f89bb8, #f47ba0);
+  --sindoor-700: #b42318;
+  --sindoor-600: #d92d20;
+  --sindoor-100: #fee4e2;
+  --tulsi-700: #146c43;
+  --tulsi-600: #1f7a55;
+  --tulsi-100: #e2f4ea;
+  --co-tint: #e4f2ee;
+  --co-tint-strong: #d2eae3;
+  --co-ink: #14493c;
+}
+
+:root[data-palette="gulabi"] [data-theme="night"]:not(.phone__screen) {
+  --chuna: #fdf0f3;
+  --surface: #ffffff;
+  --surface-2: #fbe3e9;
+  --line: #f2d3db;
+  --ink: #2a1d21;
+  --ink-2: #5d4d52;
+  --ink-3: #846f76;
+  --mor-700: #1f6f5c;
+  --mor-600: #278468;
+  --mor-100: #e4f2ee;
+  --genda-text: #b0305e;
+  --sindoor-100: #fee4e2;
+  --sindoor-700: #b42318;
+  --tulsi-100: #e2f4ea;
+  --tulsi-600: #1f7a55;
+  color-scheme: light;
+}
+
+:root[data-palette="gulabi"] .phone__screen[data-theme="night"] {
+  --mor-700: #86d6c2;
+  --mor-600: #ade6d7;
+  --mor-100: #143a31;
+  --genda-text: #fbb6cc;
+  --co-tint: #173a32;
+  --co-tint-strong: #1d463c;
+  --co-ink: #e4f2ee;
+}
+
+/* ================= Shared by the light set ================= */
+
+/* The parent's phone at night: warm charcoal, never black or blue. */
+:root[data-tone="light"] .phone__screen[data-theme="night"] {
+  --chuna: #151514;
+  --surface: #1e1e1c;
+  --surface-2: #262624;
+  --line: #34332f;
+  --ink: #f5f4f0;
+  --ink-2: #c9c7c0;
+  --ink-3: #9a978f;
+  --sindoor-100: #3d1616;
+  --sindoor-700: #ff8a80;
+  --tulsi-100: #12301c;
+  --tulsi-600: #6fd19a;
+}
+
+/* A light silver phone frame. */
+:root[data-tone="light"] {
+  --bezel-1: #fbfaf8;
+  --bezel-2: #dcd9d3;
+  --bezel-3: #eceae6;
+  --bezel-cam: #2a2a2a;
+  --shadow-phone: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 0 0 1px rgba(0, 0, 0, 0.06),
+    0 40px 80px -34px rgba(40, 30, 20, 0.35), 0 18px 36px -20px rgba(40, 30, 20, 0.25);
+}
+
+:root[data-tone="light"] .phone__screen {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07);
+}
+
+/* Co-helper speaks in a soft tint with dark text, not a dark block. */
+:root[data-tone="light"] :is(.co, .spoken, .say--co .say__bubble, .tl q, .why, .ph-bubble--co, .say--co) {
+  background: var(--co-tint);
+  color: var(--co-ink);
+}
+
+:root[data-tone="light"] :is(.say--co .say__gloss, .tl q .say__gloss, .why span) {
+  color: var(--ink-2);
+}
+
+/* Banners and strips: soft too. */
+:root[data-tone="light"] :is(.ov-banner, .banner, .now-band, .ph-banner, .say--banner) {
+  background: var(--co-tint-strong);
+  color: var(--co-ink);
+}
+
+:root[data-tone="light"] .now-band:hover {
+  background: color-mix(in srgb, var(--co-tint-strong) 82%, var(--mor-300));
+}
+
+:root[data-tone="light"] :is(.ov-banner__meta, .ph-banner__step, .now-band span.sub) {
+  color: var(--ink-2);
+}
+
+:root[data-tone="light"] :is(.now-band__tag, .now-band .yes) {
+  color: var(--genda-text);
+}
+
+:root[data-tone="light"] .ov-seg i {
+  background: color-mix(in srgb, var(--co-ink) 18%, transparent);
+}
+
+:root[data-tone="light"] .ov-seg i.on {
+  background: var(--genda-500);
+}
+
+:root[data-tone="light"] .banner .fa-btn {
+  background: var(--mor-700);
+  color: #fff;
+}
+
+/* The medicine reminder: a soft, light screen. */
+:root[data-tone="light"] .scr--remind {
+  background: radial-gradient(130% 70% at 50% 26%, #ffffff 0%, var(--co-tint) 58%, var(--co-tint-strong) 100%);
+  color: var(--co-ink);
+}
+
+:root[data-tone="light"] .phone__screen[data-theme="night"] .scr--remind {
+  background: radial-gradient(130% 70% at 50% 26%, var(--surface-2) 0%, var(--chuna) 100%);
+  color: var(--ink);
+}
+
+:root[data-tone="light"] .rm-time {
+  color: var(--genda-text);
+}
+
+:root[data-tone="light"] .rm-sub,
+:root[data-tone="light"] .mini--on-dark {
+  color: var(--ink-2);
+}
+
+:root[data-tone="light"] .scr--remind .btn--ghost {
+  border-color: color-mix(in srgb, var(--co-ink) 35%, transparent);
+  color: var(--co-ink);
+}
+
+:root[data-tone="light"] .phone__screen.on-dark:not([data-theme="night"]) :is(.statusbar, .gesturebar) {
+  color: var(--ink);
+}
+
+/* ---------- The colour switcher (palette.js) ---------- */
+.palette-switch {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111113;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.35);
+  font: 600 14px/1 var(--font);
+}
+
+.palette-switch__label {
+  margin-right: 4px;
+}
+
+.palette-switch button {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: var(--sw);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.palette-switch button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #111113;
+}
+
+.palette-switch button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #2563eb;
+}
+
+.palette-switch__name {
+  min-width: 64px;
+  margin-left: 4px;
+  padding-right: 6px;
+  color: #50505a;
+  font-weight: 500;
+}
+
+@media (max-width: 520px) {
+  .palette-switch {
+    left: 8px;
+    bottom: 8px;
+  }
+  .palette-switch__label,
+  .palette-switch__name {
+    display: none;
+  }
+}

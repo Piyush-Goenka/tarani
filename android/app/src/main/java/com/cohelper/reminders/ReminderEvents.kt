@@ -57,7 +57,7 @@ object ReminderEvents {
             kind = EventKind.REMINDER_MISSED,
             risk = Risk.HIGH,
             summaryEn = "Missed medicine: $label",
-            summaryParent = phrases.get(PhraseKey.REMINDER_PROMPT, lang, label),
+            summaryParent = phrases.get(PhraseKey.REMINDER_MISSED, lang, label),
             lang = lang,
             payload = payload(reminderId, label, firedAtMillis),
         )

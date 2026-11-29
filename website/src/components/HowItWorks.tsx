@@ -1,4 +1,5 @@
 import { howItWorks } from "../content";
+import { BrandedCopy } from "./BrandedCopy";
 
 // Who says each example line, so it carries that speaker's colour: the parent's request,
 // Co-helper's read-back, then the done notice.
@@ -18,7 +19,7 @@ export function HowItWorks() {
                 {i + 1}
               </span>
               <h3 className="how__title">{step.title}</h3>
-              <p className="how__body">{step.body}</p>
+              <p className="how__body"><BrandedCopy>{step.body}</BrandedCopy></p>
               <div className={`how__say how__say--${VOICES[i] ?? "plain"}`}>
                 <p className="how__line" lang={step.example.lang}>
                   {step.example.text}

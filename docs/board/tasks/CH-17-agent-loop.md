@@ -1,11 +1,11 @@
 ---
 id: CH-17
 title: Agent loop (Level 0)
-status: todo
+status: done
 priority: P0
 lane: android-agent
 suggested_owner: teammate-a
-owner: none
+owner: agent:claude-ch-17
 estimate: M
 depends_on: [CH-02, CH-10]
 owns_paths: [android/app/src/main/java/com/cohelper/agent/, android/app/src/test/java/com/cohelper/agent/]
@@ -58,8 +58,8 @@ class AgentLoop(
   - It always clears the banner and the highlight before returning.
 
 **Steps**
-- [ ] 1. Write the failing `GoalWriterTest`, using the four examples above as exact expected strings.
-- [ ] 2. Write the failing `AgentLoopTest`. Use `FixturePhone` over the synthetic Uber screens, a scripted `FakeBackendClient` (one `AgentStepResponse` per step), and a `FakeGuardedExecutor` that delegates to the phone:
+- [x] 1. Write the failing `GoalWriterTest`, using the four examples above as exact expected strings.
+- [x] 2. Write the failing `AgentLoopTest`. Use `FixturePhone` over the synthetic Uber screens, a scripted `FakeBackendClient` (one `AgentStepResponse` per step), and a `FakeGuardedExecutor` that delegates to the phone:
 ```kotlin
 @Test fun reachesDoneOnScriptedUberTask() = runTest {
   script(openUrl("uber://?action=setPickup..."), tap("Confirm pickup"), tap("Cash"), confirm(RIDE_REQUEST, "Uber Go, ₹240"), tap("Confirm Uber Go"), done(true, "बुक हो गया"))
@@ -76,12 +76,17 @@ class AgentLoop(
 @Test fun stepLimitEnds() = runTest { /* maxSteps = 3, backend always returns wait -> Failed("step_limit", TRY_AGAIN) */ }
 @Test fun requestsCarryGrantedConfirmations() = runTest { /* after a granted confirm, the next request has confirmations_granted == [ride_request] */ }
 ```
-- [ ] 3. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.agent.*'`. Expected: FAIL. Implement `GoalWriter` and `AgentLoop`, then run again. Expected: PASS.
-- [ ] 4. Fill in `AgentModule`: `agentLoop`, built from the graph's ports.
-- [ ] 5. Ask the human to approve the commit `feat(agent): level 0 agent loop`.
+- [x] 3. Run `cd android && ./gradlew :app:testDebugUnitTest --tests 'com.cohelper.agent.*'`. Expected: FAIL. Implement `GoalWriter` and `AgentLoop`, then run again. Expected: PASS.
+- [x] 4. Fill in `AgentModule`: `agentLoop`, built from the graph's ports.
+- [x] 5. Ask the human to approve the commit `feat(agent): level 0 agent loop`.
 
 **Done when**
 - All agent tests pass.
 - Every path clears the banner and the highlight (an assertion on `FakeOverlayUi`).
 
 ## Log
+- 2026-11-28 06:08 from CH-10 (merged 3066786): FixturePhone has no typeName() helper, so define one in the test; performed holds only the actions passed to execute; a wait with no transition returns Ok; tapText also matches tap_xy and the target's nearest clickable ancestor
+- 2026-11-28 06:09 claimed by agent:claude-ch-17
+- 2026-11-28 06:09 worktree .worktrees/ch-17-agent-loop on branch ch-17-agent-loop (from main 3066786); the agent stages, and lead agent:claude-lead commits, merges, then deletes the branch and worktree
+- 2026-11-28 06:36 agent done: AgentLoopTest 33 and GoalWriterTest 16 (49; all red first), including stalledNetworkDoesNotRetry (a failure under 3 s is retried once, a stall fails at once with NETWORK_PROBLEM) and 5 tests through CH-16's real guarded executor, rules engine and ConsentGate; full suite 339/339 and lint clean on the branch. Choices: a blank done result says DONE_GENERIC on success and TRY_AGAIN on failure; an unanswered ask_user is 'failed' with note 'no answer'; AgentLoop.blockedOutcome(reason, lang, phrases) is reusable by the flows; spokenAsk listens up to 10 s; debug action 'Agent practice ride to first saved place'. The agent staged; the lead committed e097fca and merged 876763d
+- 2026-11-28 06:37 status -> done: merged to main as 876763d; lead re-ran the full unit suite and assembleDebug on main after the merge: tests 395 passed, 0 failed; branch and worktree deleted

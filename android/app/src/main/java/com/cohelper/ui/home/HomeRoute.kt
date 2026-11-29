@@ -45,6 +45,7 @@ fun HomeRoute() {
         onSend = home::onSend,
         onOpenLog = { nav.navigate(Routes.LOG) },
         onCallHelp = { dialElderline(context) },
+        onOpenSetup = { nav.navigate(Routes.SETUP) },
         titleModifier = Modifier.longPressOpensDebug(nav),
     )
 }

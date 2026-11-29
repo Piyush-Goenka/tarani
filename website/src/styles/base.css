@@ -76,11 +76,6 @@
     font-weight: var(--wght-bold);
   }
 
-  p,
-  li {
-    text-wrap: pretty;
-  }
-
   p {
     max-width: var(--measure);
   }
@@ -139,6 +134,11 @@
 
   .section {
     padding-block: var(--space-section);
+  }
+
+  .section:not(.hero) > .container {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 34rem;
   }
 
   /* Pale sky band */
@@ -226,6 +226,10 @@
 }
 
 @layer utilities {
+  .product-name {
+    white-space: nowrap;
+  }
+
   .visually-hidden {
     position: absolute !important;
     width: 1px !important;

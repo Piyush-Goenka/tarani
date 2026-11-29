@@ -1,0 +1,3375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Co-helper family app</title>
+<meta name="description" content="Every screen of the Co-helper family app: the same Android app in family mode, on the phone of a son or daughter in another city.">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="palettes.css">
+<script src="palette.js"></script>
+<style>
+  /* ---------------- Board ---------------- */
+  [hidden] {
+    display: none !important;
+  }
+
+  :root {
+    --gutter: clamp(16px, 4vw, 48px);
+    --s: 0.8; /* phone scale on the board */
+  }
+
+  .board-head,
+  .act {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+  }
+
+  .board-head {
+    padding-top: clamp(32px, 6vw, 72px);
+    padding-bottom: 8px;
+  }
+
+  .board-title {
+    margin: 0 0 16px;
+    font-size: clamp(44px, 6vw, 88px);
+    line-height: 0.92;
+    font-weight: 760;
+    font-variation-settings: "wdth" 72;
+    letter-spacing: -0.01em;
+    color: var(--mor-900);
+  }
+
+  .board-intro {
+    max-width: 58ch;
+    margin: 0 0 20px;
+    font-size: var(--t-lead);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legend i {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .also {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+
+  .also a,
+  .single__nav a {
+    color: var(--mor-700);
+    text-underline-offset: 3px;
+  }
+
+  .act {
+    padding-top: 48px;
+    padding-bottom: 16px;
+  }
+
+  .act__title {
+    margin: 0 0 4px;
+    font-size: clamp(28px, 3vw, 36px);
+    line-height: 1.05;
+    font-weight: 720;
+    font-variation-settings: "wdth" 80;
+    color: var(--ink);
+  }
+
+  .act__text {
+    max-width: 62ch;
+    margin: 0 0 28px;
+    color: var(--ink-2);
+  }
+
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(384px * var(--s)), 1fr));
+    gap: 44px 28px;
+    justify-items: start;
+  }
+
+  .shot {
+    margin: 0;
+    border-radius: 44px;
+    transition: box-shadow var(--d3) ease;
+  }
+
+  .shot.is-flash {
+    box-shadow: 0 0 0 6px var(--mor-300);
+  }
+
+  .shot .phone {
+    --phone-scale: var(--s);
+  }
+
+  .shot > figcaption {
+    width: calc(384px * var(--s));
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 2px 8px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .shot__n {
+    grid-row: span 3;
+    font-size: 24px;
+    line-height: 1;
+    font-weight: 740;
+    font-variation-settings: "wdth" 75;
+    color: var(--mor-700);
+  }
+
+  .shot__name {
+    font-weight: 680;
+    color: var(--ink);
+  }
+
+  .shot__open {
+    font-size: 15px;
+    color: var(--mor-700);
+    text-underline-offset: 3px;
+    justify-self: start;
+    padding: 4px 0;
+  }
+
+  .board-foot {
+    max-width: 1440px;
+    margin: 32px auto 64px;
+    padding: 0 var(--gutter);
+    font-size: 15px;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 480px) {
+    :root {
+      --s: 0.86;
+    }
+
+    .shots {
+      justify-items: center;
+    }
+  }
+
+  /* One screen, full size (?screen=) */
+  .single {
+    min-height: 100vh;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 32px 56px;
+    padding: 32px 16px;
+  }
+
+  .single__text {
+    max-width: 340px;
+  }
+
+  .single__n {
+    font-size: 64px;
+    line-height: 0.9;
+    font-weight: 760;
+    font-variation-settings: "wdth" 72;
+    color: var(--mor-700);
+  }
+
+  .single__name {
+    margin: 8px 0 8px;
+    font-size: 32px;
+    line-height: 1.05;
+    font-weight: 720;
+    font-variation-settings: "wdth" 80;
+  }
+
+  .single__note {
+    margin: 0 0 20px;
+    color: var(--ink-2);
+  }
+
+  .single__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 16px;
+  }
+
+  @media (max-width: 420px) {
+    .single .phone {
+      --phone-scale: 0.86;
+    }
+  }
+
+  /* Bare (?screen=x&bare=1): only the phone, pinned at 0,0, nothing moving */
+  html.is-bare,
+  html.is-bare body {
+    margin: 0;
+    width: 384px;
+    height: 804px;
+    overflow: hidden;
+    background: var(--chuna);
+  }
+
+  html.is-bare *,
+  html.is-bare *::before,
+  html.is-bare *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* ---------------- Inside the phone: the family app ---------------- */
+
+  .fa {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding-top: 36px;
+    background: var(--chuna);
+    color: var(--ink);
+    font-size: 17px;
+    line-height: 1.45;
+    font-variation-settings: "wdth" 100;
+  }
+
+  .fa__scroll {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 4px 16px 28px;
+    scrollbar-width: none;
+  }
+
+  .fa__scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fa button {
+    font-family: inherit;
+  }
+
+  .fa-bar {
+    flex: none;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 6px;
+  }
+
+  .fa-icon {
+    width: 48px;
+    height: 48px;
+    flex: none;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .fa-icon:hover {
+    background: var(--surface-2);
+  }
+
+  .fa-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .fa-bar__title {
+    flex: 1;
+    font-size: 19px;
+    font-weight: 650;
+  }
+
+  .fa-bar__action {
+    min-height: 48px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 24px;
+    background: none;
+    color: var(--mor-700);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 16px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .fa-bar__action:hover {
+    background: var(--surface-2);
+  }
+
+  .fa-bar__action svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .fa-h1 {
+    margin: 4px 0 8px;
+    font-size: 30px;
+    line-height: 1.05;
+    font-weight: 740;
+    font-variation-settings: "wdth" 78;
+    letter-spacing: -0.005em;
+    color: var(--mor-900);
+  }
+
+  .fa-h2 {
+    margin: 22px 0 10px;
+    font-size: 19px;
+    line-height: 1.2;
+    font-weight: 700;
+    font-variation-settings: "wdth" 90;
+    color: var(--ink);
+  }
+
+  .fa-lead {
+    margin: 0 0 18px;
+    color: var(--ink-2);
+  }
+
+  .fa-small {
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+
+  .fa-label {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .fa-input {
+    width: 100%;
+    height: 52px;
+    margin: 0 0 16px;
+    padding: 0 16px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-control);
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 18px/1 var(--font);
+  }
+
+  .fa-input:focus {
+    outline: none;
+    border-color: var(--mor-600);
+    box-shadow: 0 0 0 3px var(--mor-100);
+  }
+
+  .fa-btn {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--r-control);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 17px;
+    line-height: 1.1;
+    font-weight: 650;
+    font-variation-settings: "wdth" 95;
+    cursor: pointer;
+    transition: background var(--d1) ease, transform var(--d1) ease;
+  }
+
+  .fa-btn:active {
+    transform: scale(0.98);
+  }
+
+  .fa-btn svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+
+  .fa-btn--primary {
+    background: var(--mor-700);
+    color: #fff;
+  }
+
+  .fa-btn--primary:hover {
+    background: var(--mor-800);
+  }
+
+  .fa-btn--quiet {
+    background: var(--surface);
+    color: var(--mor-800);
+    box-shadow: inset 0 0 0 1.5px var(--mor-300);
+  }
+
+  .fa-btn--quiet:hover {
+    background: var(--surface-2);
+  }
+
+  .fa-btn[disabled] {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+  .fa-actions {
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px 16px 30px;
+    border-top: 1px solid var(--line);
+    background: var(--chuna);
+  }
+
+  .fa-actions--one {
+    grid-template-columns: 1fr;
+  }
+
+  .fa-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 104px;
+    z-index: 40;
+    max-width: 300px;
+    padding: 12px 18px;
+    border-radius: var(--r-pill);
+    background: var(--mor-900);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, 8px);
+    pointer-events: none;
+    transition: opacity var(--d2) ease, transform var(--d2) var(--ease-out);
+  }
+
+  .fa-toast.is-on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* People: Asha is marigold, Co-helper is peacock */
+  .ava {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--mic-bg);
+    color: var(--on-genda);
+    font-size: 18px;
+    font-weight: 760;
+  }
+
+  .ava--sm {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+
+  .ava--co {
+    background: radial-gradient(circle at 38% 30%, var(--mor-400), var(--mor-700) 62%, var(--mor-800));
+    color: #fff;
+  }
+
+  .ava svg {
+    width: 62%;
+    height: 62%;
+  }
+
+  .seen {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 4px;
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--tulsi-600);
+  }
+
+  .live-dot {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--genda-500);
+  }
+
+  .live-dot::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 2px solid var(--genda-500);
+    animation: live 1.8s var(--ease-out) infinite;
+  }
+
+  @keyframes live {
+    from {
+      transform: scale(0.5);
+      opacity: 1;
+    }
+    to {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: var(--r-pill);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pill--risk {
+    background: var(--sindoor-600);
+    color: #fff;
+  }
+
+  .pill--done {
+    background: var(--tulsi-100);
+    color: var(--tulsi-700);
+  }
+
+  .pill--practice {
+    background: var(--mor-100);
+    color: var(--mor-800);
+  }
+
+  /* The two-yes meter */
+  .yes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+    color: var(--genda-text);
+  }
+
+  .yes i {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px var(--genda-500);
+    transition: background var(--d2) ease;
+  }
+
+  .yes i.on {
+    background: var(--genda-500);
+    box-shadow: 0 0 0 3px var(--genda-100);
+  }
+
+  .yes i:nth-of-type(2) {
+    margin-right: 6px;
+  }
+
+  .now-band .yes i.on {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--genda-100) 25%, transparent);
+  }
+
+  .yes--big {
+    gap: 8px;
+    font-size: 17px;
+  }
+
+  .yes--big i {
+    width: 26px;
+    height: 26px;
+    box-shadow: inset 0 0 0 3px var(--genda-500);
+  }
+
+  .yes--big i.on {
+    box-shadow: inset 0 0 0 3px var(--genda-500), 0 0 0 4px var(--genda-100);
+  }
+
+  /* Speech: the parent in marigold, Co-helper in peacock */
+  .say {
+    margin: 0 0 14px;
+  }
+
+  .say__who {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .say__bubble {
+    margin: 0;
+    padding: 12px 16px 13px;
+    border-radius: var(--r-bubble);
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .say--parent .say__who {
+    color: var(--genda-text);
+  }
+
+  .say--parent .say__bubble {
+    margin-right: 26px;
+    border-bottom-left-radius: 6px;
+    background: var(--genda-100);
+    box-shadow: inset 0 0 0 2px var(--genda-300);
+  }
+
+  .say--co .say__who {
+    justify-content: flex-end;
+    color: var(--mor-700);
+  }
+
+  .say--co .say__bubble {
+    margin-left: 26px;
+    border-bottom-right-radius: 6px;
+    background: var(--mor-700);
+    color: #fff;
+  }
+
+  .say__gloss {
+    display: block;
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .say--co .say__gloss {
+    color: var(--mor-100);
+  }
+
+  /* ---------- join ---------- */
+  .code {
+    position: relative;
+    display: flex;
+    gap: 8px;
+    margin: 0 0 10px;
+    cursor: text;
+  }
+
+  .code__box {
+    width: 46px;
+    height: 58px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--mor-900);
+    transition: border-color var(--d1) ease, box-shadow var(--d1) ease;
+  }
+
+  .code__box.is-active {
+    border-color: var(--mor-600);
+    box-shadow: 0 0 0 3px var(--mor-100);
+  }
+
+  .code__box.is-active:empty::after {
+    content: "";
+    width: 2px;
+    height: 28px;
+    background: var(--mor-700);
+    animation: caret 1s steps(1) infinite;
+  }
+
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .code.is-error .code__box {
+    border-color: var(--sindoor-600);
+    box-shadow: none;
+    color: var(--sindoor-700);
+  }
+
+  .code__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    border: 0;
+    font-size: 16px;
+    cursor: text;
+  }
+
+  .hint {
+    margin: 0 0 16px;
+    padding: 6px 10px;
+    margin-left: -10px;
+    border-radius: 8px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-2);
+    transition: background var(--d2) ease, color var(--d2) ease;
+  }
+
+  .join-form .fa-lead {
+    margin-bottom: 14px;
+  }
+
+  .join-form .fa-input {
+    margin-bottom: 12px;
+  }
+
+  .join-form .hint {
+    margin-bottom: 10px;
+  }
+
+  .hint.is-flash {
+    background: var(--mor-100);
+    color: var(--mor-900);
+  }
+
+  .fa-error {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 4px 0 8px;
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.35;
+    color: var(--sindoor-700);
+  }
+
+  .fa-error svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    margin-top: 1px;
+  }
+
+  .where {
+    margin: 26px 0 0;
+    padding: 16px;
+    border-radius: var(--r-panel);
+    background: var(--surface-2);
+    display: grid;
+    grid-template-columns: 86px 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .where p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .where b {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--ink);
+    font-size: 16px;
+  }
+
+  .mini-screen {
+    height: 128px;
+    border: 3px solid var(--mor-900);
+    border-radius: 16px;
+    background: var(--chuna);
+    padding: 14px 7px 8px;
+    font-size: 8px;
+    line-height: 1.2;
+    color: var(--ink-2);
+  }
+
+  .mini-screen strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 9.5px;
+    color: var(--ink);
+  }
+
+  .mini-code {
+    display: flex;
+    gap: 2px;
+  }
+
+  .mini-code span {
+    flex: 1;
+    height: 15px;
+    border-radius: 3px;
+    background: var(--surface);
+    border: 1px solid var(--mor-300);
+    display: grid;
+    place-items: center;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: var(--mor-900);
+  }
+
+  .mini-qr {
+    width: 40px;
+    height: 40px;
+    margin: 8px auto 0;
+    background:
+      linear-gradient(90deg, var(--ink) 30%, transparent 30% 70%, var(--ink) 70%) 0 0 / 100% 30% no-repeat,
+      repeating-conic-gradient(var(--ink) 0 25%, transparent 0 50%) 0 0 / 8px 8px;
+    opacity: 0.85;
+  }
+
+  .joined {
+    padding-top: 40px;
+    text-align: center;
+  }
+
+  .ok-disc {
+    width: 64px;
+    height: 64px;
+    margin: 8px auto 18px;
+    border-radius: 50%;
+    background: var(--tulsi-600);
+    color: #fff;
+    display: grid;
+    place-items: center;
+  }
+
+  .ok-disc svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .joined .fa-h1 {
+    margin-bottom: 8px;
+  }
+
+  /* Drawn Android keyboard (system UI, so a system font) */
+  .kb {
+    flex: none;
+    padding: 9px 3px 30px;
+    background: #e5e8ea;
+    font-family: Roboto, system-ui, sans-serif;
+  }
+
+  .kb__row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 9px;
+  }
+
+  .kb__key {
+    position: relative;
+    flex: 0 0 30px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: #fff;
+    color: #1b1b1b;
+    font: 400 19px/1 Roboto, system-ui, sans-serif;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+    cursor: pointer;
+  }
+
+  .kb__key:active {
+    background: #d0d4d8;
+  }
+
+  .kb__key sup {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    font-size: 9.5px;
+    color: #6f6f6f;
+  }
+
+  .kb__key--fn {
+    flex-basis: 46px;
+    background: #cfd4d8;
+    font-size: 14px;
+  }
+
+  .kb__key--space {
+    flex-basis: 150px;
+  }
+
+  .kb__key svg {
+    width: 20px;
+    height: 20px;
+    vertical-align: middle;
+  }
+
+  /* ---------- notify ---------- */
+  .channels {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .channels li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .channels b {
+    display: block;
+    font-size: 17px;
+  }
+
+  .channels span {
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .ch-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--mor-100);
+    color: var(--mor-800);
+  }
+
+  .ch-ico--risk {
+    background: var(--sindoor-100);
+    color: var(--sindoor-700);
+  }
+
+  .ch-ico svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .sys-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+  }
+
+  .sys-scrim {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--mor-950) 70%, transparent);
+  }
+
+  .sys-stack {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    bottom: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .why {
+    position: relative;
+    margin: 0 0 0 28px;
+    padding: 14px 18px 15px;
+    border-radius: var(--r-bubble);
+    border-bottom-right-radius: 6px;
+    background: var(--mor-700);
+    color: #fff;
+    box-shadow: var(--shadow-float);
+  }
+
+  .why b {
+    display: block;
+    font-size: 19px;
+    line-height: 1.25;
+  }
+
+  .why span {
+    display: block;
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--mor-100);
+  }
+
+  .sys-dialog {
+    padding: 24px 20px 20px;
+    border-radius: 28px;
+    background: #f7f8fa;
+    color: #1b1b1b;
+    text-align: center;
+    font-family: Roboto, system-ui, sans-serif;
+    box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.55);
+  }
+
+  .sys-dialog__icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    color: #3b4a5c;
+  }
+
+  .sys-dialog__icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .sys-dialog__title {
+    margin: 0 0 20px;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  .sys-btn {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: 24px;
+    background: #e3e8ef;
+    color: #1b1b1b;
+    font: 500 16px/1 Roboto, system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  .sys-btn:hover {
+    background: #d6dde7;
+  }
+
+  .note-on {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 18px 0 0;
+    padding: 12px 14px;
+    border-radius: var(--r-panel);
+    background: var(--tulsi-100);
+    color: var(--tulsi-700);
+    font-weight: 650;
+  }
+
+  .note-on svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+
+  .text-btn {
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mor-700);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  /* ---------- home ---------- */
+  .home-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 12px;
+  }
+
+  .home-top .fa-h1 {
+    margin: 0;
+    font-size: 28px;
+  }
+
+  .status {
+    margin: 0 0 6px;
+    font-size: 23px;
+    line-height: 1.2;
+    font-weight: 650;
+    font-variation-settings: "wdth" 88;
+  }
+
+  .banner {
+    margin: 16px 0 6px;
+    padding: 16px;
+    border-radius: var(--r-panel);
+    background: var(--mor-800);
+    color: #fff;
+  }
+
+  .banner p {
+    display: flex;
+    gap: 10px;
+    margin: 0 0 14px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .banner p svg {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    margin-top: 1px;
+  }
+
+  .banner .fa-btn {
+    background: #fff;
+    color: var(--mor-800);
+  }
+
+  .empty {
+    padding: 8px 8px 0;
+    text-align: center;
+    color: var(--ink-2);
+  }
+
+  .empty svg {
+    display: block;
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 10px;
+  }
+
+  .empty p {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .now-band {
+    display: grid;
+    grid-template-columns: 1fr 24px;
+    align-items: center;
+    gap: 4px 10px;
+    margin: 18px -16px 4px;
+    padding: 16px 16px 18px;
+    background: var(--mor-800);
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .now-band:hover {
+    background: var(--mor-900);
+  }
+
+  .now-band__tag {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--genda-300);
+  }
+
+  .now-band b {
+    display: block;
+    margin: 6px 0 2px;
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: 700;
+    font-variation-settings: "wdth" 90;
+  }
+
+  .now-band span.sub {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--mor-100);
+    font-size: 16px;
+  }
+
+  .now-band .yes {
+    color: var(--genda-300);
+  }
+
+  .now-band > svg {
+    width: 24px;
+    height: 24px;
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    opacity: 0.8;
+  }
+
+  .arc {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .arc text {
+    font-family: var(--font);
+  }
+
+  .alert-row {
+    display: grid;
+    grid-template-columns: 1fr 22px;
+    gap: 4px 8px;
+    align-items: center;
+    padding: 14px 14px 14px 16px;
+    border-radius: var(--r-panel);
+    background: var(--sindoor-100);
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .alert-row > svg {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    width: 22px;
+    height: 22px;
+    color: var(--sindoor-700);
+  }
+
+  .alert-row b {
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  .alert-row .hi {
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+
+  .alert-row time {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  .alert-row.is-handled {
+    background: var(--tulsi-100);
+  }
+
+  /* ---------- live ---------- */
+  .live-tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px 0 6px;
+    font-size: 15px;
+    font-weight: 650;
+    color: var(--genda-text);
+  }
+
+  [data-live] .say {
+    margin-bottom: 10px;
+  }
+
+  [data-live] .say__bubble {
+    font-size: 17px;
+    padding: 10px 14px 11px;
+  }
+
+  [data-live] .say__gloss {
+    margin-top: 4px;
+  }
+
+  .beat {
+    transition: opacity var(--d3) ease, transform var(--d3) var(--ease-out);
+  }
+
+  .beat.is-later {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .yes-meter {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 12px;
+    align-items: center;
+    margin: 2px 0 8px;
+    padding: 10px 14px;
+    border-radius: var(--r-panel);
+    background: var(--genda-100);
+  }
+
+  .yes-meter .yes {
+    grid-row: span 2;
+  }
+
+  .yes-meter b {
+    font-size: 17px;
+    color: var(--genda-text);
+  }
+
+  .yes-meter small {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 26px 1fr auto;
+    gap: 10px;
+    align-items: start;
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .steps time {
+    padding-top: 1px;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  .st {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+  }
+
+  .st svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .st--ok {
+    background: var(--tulsi-600);
+    color: #fff;
+  }
+
+  .st--doing {
+    border: 2.5px solid var(--mor-100);
+    border-top-color: var(--mor-600);
+    border-right-color: var(--mor-600);
+    animation: spin 0.9s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* ---------- lock screen (system UI) ---------- */
+  .fa--lock {
+    background: radial-gradient(130% 90% at 15% 0%, #2a6b73 0%, #0d3d45 42%, #061c21 100%);
+    color: #fff;
+  }
+
+  .lock__clock {
+    margin: 50px 0 4px;
+    text-align: center;
+    font-size: 108px;
+    line-height: 0.9;
+    font-weight: 300;
+    font-variation-settings: "wdth" 75;
+    letter-spacing: -0.02em;
+  }
+
+  .lock__date {
+    text-align: center;
+    font-size: 17px;
+    opacity: 0.92;
+  }
+
+  .notes {
+    display: grid;
+    gap: 8px;
+    margin: 34px 12px 0;
+  }
+
+  .note {
+    padding: 14px 16px 16px;
+    border-radius: 22px;
+    background: rgba(248, 250, 250, 0.95);
+    color: #1b1b1b;
+    font-family: Roboto, system-ui, sans-serif;
+    box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.6);
+  }
+
+  .note header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #5b5b5b;
+  }
+
+  .note__app {
+    font-weight: 600;
+    color: #1b1b1b;
+  }
+
+  .note--alert .note__app {
+    color: var(--sindoor-700);
+  }
+
+  .note__when {
+    margin-left: auto;
+  }
+
+  .appico {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--genda-500);
+    color: var(--on-genda);
+  }
+
+  .appico svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .note h3 {
+    margin: 8px 0 2px;
+    font-size: 15.5px;
+    font-weight: 600;
+  }
+
+  .note p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.42;
+    color: #333;
+  }
+
+  .lock__foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+  }
+
+  .lock__round {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .lock__round svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .lock__hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    opacity: 0.85;
+  }
+
+  .lock__hint svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* ---------- alert ---------- */
+  .alert-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0 8px;
+  }
+
+  .tl {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tl li {
+    position: relative;
+    padding: 0 0 18px 28px;
+  }
+
+  .tl li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 7px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--mor-600);
+    box-shadow: 0 0 0 3px var(--chuna);
+    z-index: 1;
+  }
+
+  .tl li::after {
+    content: "";
+    position: absolute;
+    left: 9px;
+    top: 12px;
+    bottom: -7px;
+    width: 2px;
+    background: var(--line);
+  }
+
+  .tl li:last-child::after {
+    display: none;
+  }
+
+  .tl li.is-risk::before {
+    background: var(--sindoor-600);
+  }
+
+  .tl li.is-done::before {
+    background: var(--tulsi-600);
+  }
+
+  .tl time {
+    display: block;
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+
+  .tl b {
+    font-weight: 650;
+  }
+
+  .tl q {
+    display: block;
+    margin: 8px 0 0;
+    padding: 10px 14px;
+    border-radius: var(--r-bubble);
+    border-bottom-left-radius: 6px;
+    background: var(--mor-700);
+    color: #fff;
+    font-size: 17px;
+    quotes: none;
+  }
+
+  .tl q .say__gloss {
+    color: var(--mor-100);
+    font-size: 14px;
+  }
+
+  .meds-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .meds-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+  }
+
+  .meds-list li::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    flex: none;
+    border-radius: 50%;
+  }
+
+  .meds-list .ok::before {
+    background: var(--tulsi-600);
+  }
+
+  .meds-list .miss::before {
+    background: var(--sindoor-600);
+  }
+
+  .meds-list .next::before {
+    box-shadow: inset 0 0 0 2px var(--ink-3);
+  }
+
+  /* ---------- digest ---------- */
+  .digest-lead {
+    margin: 0 0 8px;
+    font-size: 20px;
+    line-height: 1.35;
+    font-weight: 560;
+    font-variation-settings: "wdth" 92;
+  }
+
+  .dg {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dg > li {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 14px;
+    padding: 15px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .dg__ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--mor-100);
+    color: var(--mor-800);
+  }
+
+  .dg__ico svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .dg__ico--ok {
+    background: var(--tulsi-100);
+    color: var(--tulsi-700);
+  }
+
+  .dg b {
+    display: block;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+
+  .dg p {
+    margin: 2px 0 6px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  /* ---------- log and chain ---------- */
+  .seal {
+    --halo: var(--surface);
+    margin: 16px 0 14px;
+    padding: 14px 14px 10px;
+    border-radius: var(--r-panel);
+    background: var(--halo);
+    border: 1.5px solid var(--line);
+    transition: background var(--d2) ease, border-color var(--d2) ease;
+  }
+
+  .seal.is-ok {
+    --halo: var(--tulsi-100);
+    border-color: transparent;
+  }
+
+  .seal.is-broken {
+    --halo: var(--sindoor-100);
+    border-color: transparent;
+  }
+
+  .seal__row {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 10px;
+    align-items: start;
+    margin-bottom: 12px;
+  }
+
+  .seal__ico {
+    width: 30px;
+    height: 30px;
+    color: var(--ink-3);
+  }
+
+  .seal.is-ok .seal__ico {
+    color: var(--tulsi-700);
+  }
+
+  .seal.is-broken .seal__ico {
+    color: var(--sindoor-600);
+  }
+
+  .seal__title {
+    display: block;
+    font-size: 18px;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+
+  .seal.is-ok .seal__title {
+    color: var(--tulsi-700);
+  }
+
+  .seal.is-broken .seal__title {
+    color: var(--sindoor-700);
+  }
+
+  .seal__sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+
+  .chain {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .lk {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .lk__halo,
+  .ov__halo {
+    fill: none;
+    stroke: var(--halo);
+    stroke-width: 7;
+  }
+
+  .lk__ring,
+  .ov__ring {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 3;
+    transition: stroke var(--d2) ease;
+  }
+
+  .lk__hit {
+    fill: transparent;
+  }
+
+  .lk.is-ok .lk__ring,
+  .ov.is-ok .ov__ring {
+    stroke: var(--tulsi-600);
+  }
+
+  .lk.is-broken {
+    transform: translate(0, 2px) rotate(8deg);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .lk.is-broken .lk__ring {
+    stroke: var(--sindoor-600);
+    stroke-dasharray: 31.13 4 31.13 4;
+    stroke-dashoffset: -7;
+  }
+
+  .lk.is-broken .lk__halo {
+    stroke: none;
+  }
+
+  .lk.is-unknown .lk__ring {
+    stroke: var(--ink-3);
+    stroke-opacity: 0.45;
+    stroke-dasharray: 3 3;
+  }
+
+  .ov.is-broken,
+  .ov.is-unknown,
+  .ov.is-next-broken {
+    display: none;
+  }
+
+  .lk.is-picked .lk__ring {
+    stroke-width: 4.5;
+  }
+
+  .lk:focus-visible .lk__ring {
+    stroke-width: 4.5;
+  }
+
+  .chain text {
+    font-size: 10.5px;
+    font-weight: 650;
+    fill: var(--ink-3);
+    text-anchor: middle;
+  }
+
+  .chain text.is-broken {
+    fill: var(--sindoor-700);
+  }
+
+  .chain text.is-picked {
+    fill: var(--ink);
+  }
+
+  .chain__pick {
+    min-height: 38px;
+    margin: 6px 0 2px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .seal__demo {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mor-700);
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .seal.is-broken .seal__demo {
+    color: var(--sindoor-700);
+  }
+
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin: 0 0 6px;
+    padding: 4px;
+    border-radius: var(--r-pill);
+    background: var(--surface-2);
+  }
+
+  .seg button {
+    min-height: 40px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: none;
+    color: var(--ink-2);
+    font-size: 15px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .seg button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--mor-900);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--mor-950) 15%, transparent);
+  }
+
+  .lg {
+    padding: 18px 0 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  .lg:first-child {
+    border-top: 0;
+  }
+
+  .lg__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+
+  .lg__title {
+    margin: 0 0 4px;
+    font-size: 19px;
+    line-height: 1.25;
+    font-weight: 700;
+    font-variation-settings: "wdth" 92;
+  }
+
+  .lg__out {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 0 0 12px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .lg__out svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin-top: 1px;
+  }
+
+  .lg__out.is-ok {
+    color: var(--tulsi-700);
+    font-weight: 650;
+  }
+
+  .lg .say__bubble {
+    font-size: 16px;
+    padding: 10px 14px 11px;
+  }
+
+  .lg .say {
+    margin-bottom: 10px;
+  }
+
+  .lg__toggle {
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mor-700);
+    font-size: 15px;
+    font-weight: 650;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .rows {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rows li {
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    gap: 8px;
+    padding: 9px 0;
+    border-top: 1px dashed var(--line);
+    font-size: 15px;
+    line-height: 1.38;
+  }
+
+  .rows .seq {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-3);
+    padding-top: 1px;
+  }
+
+  .rows time {
+    font-size: 13px;
+    color: var(--ink-3);
+    padding-top: 1px;
+  }
+
+  .rows .tag {
+    display: block;
+    margin-top: 4px;
+  }
+
+  .rows li.is-changed {
+    margin: 0 -10px;
+    padding: 10px;
+    border: 0;
+    border-radius: var(--r-panel);
+    background: var(--sindoor-100);
+  }
+
+  .rows li.is-changed .seq,
+  .rows li.is-changed .txt {
+    color: var(--sindoor-700);
+    font-weight: 650;
+  }
+
+  .rows li.is-dim {
+    opacity: 0.6;
+  }
+
+  .lg.is-after > :not(.lg__after) {
+    opacity: 0.55;
+  }
+
+  .lg__after {
+    margin: 2px 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .seal__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+  }
+
+  /* ---------- parent's phone notice (parent's large type) ---------- */
+  .fa--elder .fa__scroll {
+    padding-top: 8px;
+  }
+
+  .fa--elder .fa-h1 {
+    font-size: 34px;
+    color: var(--ink);
+  }
+
+  .elder-body {
+    margin: 0 0 28px;
+    font-size: 24px;
+    line-height: 1.45;
+  }
+
+  .fa-btn--elder {
+    min-height: 64px;
+    font-size: 24px;
+  }
+
+  .pp-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 28px 0 26px;
+  }
+
+  .pp-art figure {
+    margin: 0;
+    text-align: center;
+  }
+
+  .pp-art figcaption {
+    margin-top: 10px;
+    font-size: 17px;
+    line-height: 1.25;
+    color: var(--ink-2);
+  }
+
+  .mini {
+    width: 74px;
+    height: 132px;
+    margin: 0 auto;
+    border: 3px solid var(--mor-900);
+    border-radius: 18px;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+  }
+
+  .mini--you {
+    border-color: var(--mor-600);
+    box-shadow: 0 0 0 6px var(--mor-100);
+  }
+
+  .mini .ava {
+    width: 44px;
+    height: 44px;
+  }
+
+  .mini__bell {
+    width: 30px;
+    height: 30px;
+    color: var(--mor-700);
+  }
+
+  .pp-link {
+    width: 58px;
+    margin-bottom: 36px;
+    border-top: 3px dotted var(--mor-300);
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="application/json" id="feed">{
+  "family": {
+    "id": "d07dec68-3e86-4f99-9336-584b275077e4",
+    "parent_name": "Asha",
+    "home_language": "hi"
+  },
+  "events": [
+    {
+      "event_id": "0ded2788-a374-4faa-9c53-0e82da755817",
+      "task_id": null,
+      "kind": "reminder_fired",
+      "risk": "none",
+      "summary_en": "Reminder: BP ki dawai",
+      "summary_parent": "BP की दवाई लेने का समय हो गया है।",
+      "parent_language": "hi",
+      "payload": {
+        "reminder_id": "rem-1",
+        "label": "BP ki dawai",
+        "fired_at": "2026-11-28T08:00:00.212+05:30"
+      },
+      "client_ts": "2026-11-28T08:00:00.212+05:30",
+      "seq": 1,
+      "server_ts": "2026-11-28T02:30:00.734Z",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "a5fbfe4490fd33e496f0e68822af7eb43262d7926aa62bd5c364ebba62c326d0"
+    },
+    {
+      "event_id": "80a40cb6-f0d1-4ea9-a699-adb98603b718",
+      "task_id": null,
+      "kind": "reminder_taken",
+      "risk": "none",
+      "summary_en": "Medicine taken: BP ki dawai",
+      "summary_parent": "आपने BP की दवाई ले ली।",
+      "parent_language": "hi",
+      "payload": {
+        "reminder_id": "rem-1",
+        "label": "BP ki dawai",
+        "fired_at": "2026-11-28T08:00:00.212+05:30"
+      },
+      "client_ts": "2026-11-28T08:03:41.508+05:30",
+      "seq": 2,
+      "server_ts": "2026-11-28T02:33:42.061Z",
+      "prev_hash": "a5fbfe4490fd33e496f0e68822af7eb43262d7926aa62bd5c364ebba62c326d0",
+      "hash": "24c69341dd64c4f869664c57aec2f80d083d0d2b1f4b7d152b37c4f023dd5d22"
+    },
+    {
+      "event_id": "0350cee8-91da-4539-ba5c-3038c36a2229",
+      "task_id": null,
+      "kind": "reminder_fired",
+      "risk": "none",
+      "summary_en": "Reminder: Sugar ki dawai",
+      "summary_parent": "शुगर की दवाई लेने का समय हो गया है।",
+      "parent_language": "hi",
+      "payload": {
+        "reminder_id": "rem-2",
+        "label": "Sugar ki dawai",
+        "fired_at": "2026-11-28T09:00:00.187+05:30"
+      },
+      "client_ts": "2026-11-28T09:00:00.187+05:30",
+      "seq": 3,
+      "server_ts": "2026-11-28T03:30:00.655Z",
+      "prev_hash": "24c69341dd64c4f869664c57aec2f80d083d0d2b1f4b7d152b37c4f023dd5d22",
+      "hash": "84cd646e0bdeba9b8ec1e4677bf4dcda76c47e70fecc7596954f50269b1d287a"
+    },
+    {
+      "event_id": "aac28ae4-ebb9-4719-8fb8-57d4c994661f",
+      "task_id": null,
+      "kind": "reminder_missed",
+      "risk": "high",
+      "summary_en": "Missed medicine: Sugar ki dawai",
+      "summary_parent": "शुगर की दवाई अभी तक नहीं ली गई।",
+      "parent_language": "hi",
+      "payload": {
+        "reminder_id": "rem-2",
+        "label": "Sugar ki dawai",
+        "fired_at": "2026-11-28T09:00:00.187+05:30"
+      },
+      "client_ts": "2026-11-28T09:20:00.341+05:30",
+      "seq": 4,
+      "server_ts": "2026-11-28T03:50:00.902Z",
+      "prev_hash": "84cd646e0bdeba9b8ec1e4677bf4dcda76c47e70fecc7596954f50269b1d287a",
+      "hash": "1fc6a7ba2d4175b547f7af9871aaacf8a3ec090ea4d7a9bd63243a93e3ba01a5"
+    },
+    {
+      "event_id": "1e3d86a3-99be-4082-ae55-d52295240504",
+      "task_id": "t1",
+      "kind": "task_started",
+      "risk": "none",
+      "summary_en": "Started grocery order (rehearsal): 1 kg capsicum on Blinkit",
+      "summary_parent": "Blinkit से 1 किलो शिमला मिर्च मँगाने का काम शुरू किया।",
+      "parent_language": "hi",
+      "payload": {
+        "intent": "grocery",
+        "slots": {
+          "items": [
+            {
+              "name": "capsicum",
+              "qty": 1,
+              "unit": "kg"
+            }
+          ],
+          "app": "blinkit"
+        }
+      },
+      "client_ts": "2026-11-28T10:15:08.120+05:30",
+      "seq": 5,
+      "server_ts": "2026-11-28T04:45:08.689Z",
+      "prev_hash": "1fc6a7ba2d4175b547f7af9871aaacf8a3ec090ea4d7a9bd63243a93e3ba01a5",
+      "hash": "ca342d7afafd0a9d01eeb4c0df33ca66d022b38bf114d3fd1f435938f1f4c6f0"
+    },
+    {
+      "event_id": "bceee692-fca5-4889-8e52-27e5d7348863",
+      "task_id": "t1",
+      "kind": "confirmation_asked",
+      "risk": "none",
+      "summary_en": "Asked to confirm the order: Capsicum (Shimla Mirch), ₹45, cash on delivery",
+      "summary_parent": "ऑर्डर से पहले पूछा: शिमला मिर्च, ₹45, कैश ऑन डिलीवरी।",
+      "parent_language": "hi",
+      "payload": {
+        "category": "order",
+        "summary": "कार्ट में Capsicum (Shimla Mirch) है, कुल ₹45, कैश ऑन डिलीवरी। ऑर्डर कर दूँ?",
+        "amount_inr": 45
+      },
+      "client_ts": "2026-11-28T10:16:02.433+05:30",
+      "seq": 6,
+      "server_ts": "2026-11-28T04:46:02.977Z",
+      "prev_hash": "ca342d7afafd0a9d01eeb4c0df33ca66d022b38bf114d3fd1f435938f1f4c6f0",
+      "hash": "faba508538a2ee9a0d15bea239ebe538ee15715ea5d102fd4a0d3a7330b35162"
+    },
+    {
+      "event_id": "317d202f-d6cf-47cb-8584-45bff0ad0272",
+      "task_id": "t1",
+      "kind": "confirmation_given",
+      "risk": "none",
+      "summary_en": "Asha said yes twice",
+      "summary_parent": "आपने दो बार हाँ कहा।",
+      "parent_language": "hi",
+      "payload": {},
+      "client_ts": "2026-11-28T10:16:11.076+05:30",
+      "seq": 7,
+      "server_ts": "2026-11-28T04:46:11.544Z",
+      "prev_hash": "faba508538a2ee9a0d15bea239ebe538ee15715ea5d102fd4a0d3a7330b35162",
+      "hash": "79907dae8bfe286bb5d701471ea4acef7ad7632c7c02d603608417b9a573c592"
+    },
+    {
+      "event_id": "021c94ac-088e-4ea8-b6bf-acb0fa9a1101",
+      "task_id": "t1",
+      "kind": "action_blocked",
+      "risk": "none",
+      "summary_en": "Rehearsal: stopped one tap before Place order",
+      "summary_parent": "अभ्यास मोड: Place order दबाने से पहले रोक दिया है।",
+      "parent_language": "hi",
+      "payload": {
+        "reason": "REHEARSAL_STOP",
+        "action_type": "tap",
+        "package": "com.grofers.customerapp"
+      },
+      "client_ts": "2026-11-28T10:16:12.310+05:30",
+      "seq": 8,
+      "server_ts": "2026-11-28T04:46:12.851Z",
+      "prev_hash": "79907dae8bfe286bb5d701471ea4acef7ad7632c7c02d603608417b9a573c592",
+      "hash": "019456d9a8fd7573dc5142a605deebdecb8fabb4ed018184a8d3c33e232a51d5"
+    },
+    {
+      "event_id": "2146c17e-0053-4dd1-87d0-832f1d8bb507",
+      "task_id": "t1",
+      "kind": "task_done",
+      "risk": "none",
+      "summary_en": "Rehearsal complete: grocery order not placed (Capsicum, ₹45, cash on delivery)",
+      "summary_parent": "अभ्यास पूरा हुआ। असली ऑर्डर नहीं किया गया।",
+      "parent_language": "hi",
+      "payload": {
+        "intent": "grocery",
+        "result": "Rehearsal complete: stopped before Place order in Blinkit, ₹45 cash on delivery",
+        "rehearsal": true
+      },
+      "client_ts": "2026-11-28T10:16:12.355+05:30",
+      "seq": 9,
+      "server_ts": "2026-11-28T04:46:13.098Z",
+      "prev_hash": "019456d9a8fd7573dc5142a605deebdecb8fabb4ed018184a8d3c33e232a51d5",
+      "hash": "2ef17252a47963d0f7368a60a219220083bb4c3202308910ec92bedada32476b"
+    },
+    {
+      "event_id": "0bbefe17-8cc7-4fd9-9f18-5320ec5f18d3",
+      "task_id": "t2",
+      "kind": "task_started",
+      "risk": "none",
+      "summary_en": "Started auto ride to Hanuman Mandir",
+      "summary_parent": "हनुमान मंदिर के लिए ऑटो बुलाने का काम शुरू किया।",
+      "parent_language": "hi",
+      "payload": {
+        "intent": "ride",
+        "slots": {
+          "place_label": "Hanuman Mandir",
+          "destination_query": "Hanuman Mandir",
+          "ride_type": "auto"
+        }
+      },
+      "client_ts": "2026-11-28T11:30:05.240+05:30",
+      "seq": 10,
+      "server_ts": "2026-11-28T06:00:05.796Z",
+      "prev_hash": "2ef17252a47963d0f7368a60a219220083bb4c3202308910ec92bedada32476b",
+      "hash": "ccf82f189777f35ee13ec1f2e75fcac60197ba8e05a6865cab7e9f5a86c60936"
+    },
+    {
+      "event_id": "9d1912f9-f86b-40db-9f22-5c64307f67d7",
+      "task_id": "t2",
+      "kind": "confirmation_asked",
+      "risk": "none",
+      "summary_en": "Asked to confirm the ride: Auto to Hanuman Mandir, ₹120, cash, 3 min away",
+      "summary_parent": "बुक करने से पहले पूछा: ऑटो, ₹120, कैश।",
+      "parent_language": "hi",
+      "payload": {
+        "category": "ride_request",
+        "summary": "हनुमान मंदिर के लिए ऑटो: ₹120, 3 मिनट में आएगा, पैसे कैश में। बुक कर दूँ?",
+        "amount_inr": 120
+      },
+      "client_ts": "2026-11-28T11:30:41.618+05:30",
+      "seq": 11,
+      "server_ts": "2026-11-28T06:00:42.140Z",
+      "prev_hash": "ccf82f189777f35ee13ec1f2e75fcac60197ba8e05a6865cab7e9f5a86c60936",
+      "hash": "683356ef0ca1e1b185790cfab12e360486be4baddb9fb997735d21c8c3497b6b"
+    },
+    {
+      "event_id": "bc7232c1-76a1-492e-a3d3-ff8decd41510",
+      "task_id": "t2",
+      "kind": "confirmation_given",
+      "risk": "none",
+      "summary_en": "Asha said yes twice",
+      "summary_parent": "आपने दो बार हाँ कहा।",
+      "parent_language": "hi",
+      "payload": {},
+      "client_ts": "2026-11-28T11:30:50.902+05:30",
+      "seq": 12,
+      "server_ts": "2026-11-28T06:00:51.371Z",
+      "prev_hash": "683356ef0ca1e1b185790cfab12e360486be4baddb9fb997735d21c8c3497b6b",
+      "hash": "2bd930b9f2ca775899c0d84b91d997de2711329738b6d4d5262e2941b4f6d802"
+    },
+    {
+      "event_id": "b415bac8-81ba-4df6-9116-83d277af804e",
+      "task_id": "t2",
+      "kind": "task_done",
+      "risk": "low",
+      "summary_en": "Ride requested: Auto to Hanuman Mandir, ₹120",
+      "summary_parent": "ऑटो बुक हो गया है, 3 मिनट में आएगा। पैसे कैश में देने हैं।",
+      "parent_language": "hi",
+      "payload": {
+        "intent": "ride",
+        "result": "Ride requested: Auto to Hanuman Mandir, ₹120"
+      },
+      "client_ts": "2026-11-28T11:30:58.474+05:30",
+      "seq": 13,
+      "server_ts": "2026-11-28T06:00:59.023Z",
+      "prev_hash": "2bd930b9f2ca775899c0d84b91d997de2711329738b6d4d5262e2941b4f6d802",
+      "hash": "c3e35191ef4622e632b59c3db39b171a74d703d0daa13afb663f7cc19eca1e15"
+    }
+  ],
+  "last_seen": "2026-11-28T06:02:13.448Z"
+}</script>
+<script src="kit.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const params = new URLSearchParams(location.search);
+  const FEED = JSON.parse(document.getElementById("feed").textContent);
+  const FAMILY_ID = FEED.family.id;
+  const BARE = params.get("bare") === "1";
+  const ONLY = params.get("screen");
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STILL = BARE || REDUCED; // nothing changes on its own
+  const DEMO_CODE = "K7MP4X"; // the family code shown on Asha's phone in this demo
+  const ALLOWED = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no I, L, O, 0 or 1
+  const TAMPER_SEQ = 8;
+  // the same demo edit as the laptop dashboard: a log that claims the practice order was really placed and paid by UPI
+  const TAMPER_TEXT = { en: "Order placed and paid by UPI", hi: "ऑर्डर हो गया, पैसे UPI से दिए।" };
+  const GENESIS = "0".repeat(64);
+
+  /* ---------------- Icons ---------------- */
+  const stroke = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+  const I = {
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" ' + stroke + "/></svg>",
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" ' + stroke + "/></svg>",
+    phone:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4.3-2 1.4a12 12 0 0 0 6.2 6.2l1.4-2 4.3 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" fill="currentColor"/></svg>',
+    bell:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.8H4.4z" fill="currentColor"/><path d="M10 20.5a2 2 0 0 0 4 0" ' + stroke + "/></svg>",
+    bellOff:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 9.2-5.1M18 11v5.5l1.6 1.8H6.5" ' + stroke + '/><path d="M10 20.5a2 2 0 0 0 4 0M4 4l16 16" ' + stroke + "/></svg>",
+    list:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h11M8 12h11M8 17h7" ' + stroke + '/><circle cx="4.5" cy="7" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="17" r="1.3" fill="currentColor"/></svg>',
+    refresh:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" ' + stroke + '/><path d="M19 4v4.5h-4.5" ' + stroke + "/></svg>",
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    alert:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M12 7v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.4" fill="#fff"/></svg>',
+    pill:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)"><rect x="3.5" y="8.25" width="17" height="7.5" rx="3.75" ' + stroke + '/><path d="M12 8.25v7.5" ' + stroke + "/></g></svg>",
+    auto:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16.5V11a5 5 0 0 1 5-5h5.5l4.5 5.5h1a1.5 1.5 0 0 1 1.5 1.5v3.5z" ' + stroke + '/><path d="M12.5 6v5.5h6" ' + stroke + '/><circle cx="7.5" cy="17.5" r="2" fill="currentColor"/><circle cx="17" cy="17.5" r="2" fill="currentColor"/></svg>',
+    cart:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7" ' + stroke + '/><circle cx="9.5" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/></svg>',
+    chain:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="12" height="8" rx="4" ' + stroke + '/><rect x="10" y="8" width="12" height="8" rx="4" ' + stroke + "/></svg>",
+    shield:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3.2v5.8c0 4.9-3.4 8.9-8 10.1-4.6-1.2-8-5.2-8-10.1V5.7z" fill="currentColor"/><path d="M8.3 12.2l2.6 2.6 4.9-5.1" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    shieldBad:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3.2v5.8c0 4.9-3.4 8.9-8 10.1-4.6-1.2-8-5.2-8-10.1V5.7z" fill="currentColor"/><path d="M12 7.5v5.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="16.3" r="1.4" fill="#fff"/></svg>',
+    shieldWait:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3.2v5.8c0 4.9-3.4 8.9-8 10.1-4.6-1.2-8-5.2-8-10.1V5.7z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    lock:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" ' + stroke + "/></svg>",
+    camera:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.3l1.5-2h5.4l1.5 2h2.3A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" ' + stroke + '/><circle cx="12" cy="13" r="3.3" ' + stroke + "/></svg>",
+    shift: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l7 8h-4v7H9v-7H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    del:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11v12H9l-6-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    enter: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6v6H6m4-4l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  };
+  const MIC = window.CoKit.MIC_SVG;
+  const SPEAKER = window.CoKit.SPEAKER_SVG;
+
+  /* ---------------- The screens, in the order a family member meets them ---------------- */
+  const ACTS = [
+    { id: "join", title: "Joining", text: "A son or daughter installs the same Co-helper app, chooses I am family, and joins with the code from Asha's phone." },
+    { id: "day", title: "Every day", text: "Quiet unless something needs them: a missed medicine or a blocked payment screen interrupts, everything else waits in the app." },
+    { id: "log", title: "The log", text: "Every step Co-helper takes on Asha's phone, chained together and checked again on this phone, so a quiet change shows up." },
+  ];
+  const SCREENS = [
+    { id: "join", act: "join", time: "8:15", name: "Join your family", note: "Type the code from Asha's phone. The drawn keyboard types too; the demo code is K7MP4X." },
+    { id: "joinerror", act: "join", time: "8:16", name: "Wrong code", note: "A wrong code says what to check, and where the right one is." },
+    { id: "parentphone", act: "join", time: "8:16", name: "Opened on Asha's phone", note: "Shown on the parent's own phone, so it keeps the parent's large type." },
+    { id: "notify", act: "join", time: "8:17", name: "Notifications", note: "Co-helper says why before Android asks. Try both answers." },
+    { id: "homeempty", act: "day", time: "8:20", name: "Day one", note: "No alerts yet, and a clear fix when notifications are off." },
+    { id: "lock", act: "day", time: "9:20", name: "Lock screen", note: "Only high-risk events interrupt, plus one summary a day." },
+    { id: "alert", act: "day", time: "9:22", name: "Missed medicine", note: "What happened, in order, and what to do next." },
+    { id: "home", act: "day", time: "11:30", name: "Asha's Co-helper", note: "Asha's day at a glance: right now, medicines, alerts." },
+    { id: "live", act: "day", time: "11:30", name: "Right now", note: "Follow a task as it happens: Asha's words, both yeses, each step." },
+    { id: "digest", act: "day", time: "8:00", name: "Asha's day", note: "The day in four lines, written the way a person would." },
+    { id: "log", act: "log", time: "11:34", name: "Full log", note: "Every entry checked on this phone against the real fingerprint chain." },
+    { id: "tampered", act: "log", time: "11:36", name: "A changed entry", note: "Change one entry and the chain shows exactly where it broke." },
+  ];
+  const byId = Object.fromEntries(SCREENS.map((s) => [s.id, s]));
+
+  let uidN = 0;
+  const uid = (p) => p + "-" + ++uidN;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const ev = (seq) => FEED.events[seq - 1];
+  function clock(ts) {
+    // the phone's own local time, straight from the ISO string (IST)
+    const h = Number(ts.slice(11, 13));
+    const m = ts.slice(14, 16);
+    return ((h + 11) % 12) + 1 + ":" + m + (h < 12 ? " AM" : " PM");
+  }
+
+  function bar(title, opts) {
+    const o = opts || {};
+    return (
+      '<div class="fa-bar"><button class="fa-icon" type="button" data-go="' +
+      (o.back === undefined ? "home" : o.back) +
+      '" aria-label="Back">' + I.back + '</button><span class="fa-bar__title">' + title + "</span>" + (o.action || "") + "</div>"
+    );
+  }
+
+  const callAndLog =
+    '<div class="fa-actions"><button class="fa-btn fa-btn--primary" type="button" data-act="call">' + I.phone +
+    'Call Asha</button><button class="fa-btn fa-btn--quiet" type="button" data-go="log">' + I.list + "Full log</button></div>";
+
+  /* ---------------- join and joinerror ---------------- */
+  function keyboard() {
+    const rows = [
+      [..."QWERTYUIOP"].map((k, i) => [k, String((i + 1) % 10)]),
+      [..."ASDFGHJKL"].map((k) => [k]),
+    ];
+    const key = (k, sup) =>
+      '<button class="kb__key" type="button" data-key="' + k + '" tabindex="-1">' + k + (sup ? "<sup>" + sup + "</sup>" : "") + "</button>";
+    return (
+      '<div class="kb" aria-hidden="true">' +
+      rows.map((r) => '<div class="kb__row">' + r.map((x) => key(x[0], x[1])).join("") + "</div>").join("") +
+      '<div class="kb__row"><button class="kb__key kb__key--fn" type="button" tabindex="-1">' + I.shift + "</button>" +
+      [..."ZXCVBNM"].map((k) => key(k)).join("") +
+      '<button class="kb__key kb__key--fn" type="button" data-key="DEL" tabindex="-1">' + I.del + "</button></div>" +
+      '<div class="kb__row"><button class="kb__key kb__key--fn" type="button" data-key="NUM" tabindex="-1">?123</button>' +
+      key(",") + '<button class="kb__key kb__key--space" type="button" tabindex="-1"></button>' + key(".") +
+      '<button class="kb__key kb__key--fn" type="button" data-key="ENTER" tabindex="-1">' + I.enter + "</button></div></div>"
+    );
+  }
+
+  function joinScreen(isError) {
+    const nameId = uid("name");
+    const codeId = uid("code");
+    const code = isError ? "K7MP4Y" : "K7MP";
+    const boxes = Array.from({ length: 6 }, () => '<span class="code__box"></span>').join("");
+    return (
+      '<div class="fa" data-join="' + code + '" data-error="' + (isError ? "1" : "") + '">' +
+      bar("", { back: "" }) +
+      '<div class="fa__scroll"><div class="join-form">' +
+      '<h1 class="fa-h1">Join your family</h1>' +
+      '<p class="fa-lead">Enter the 6-character code shown on your parent\'s phone. You will get an alert here whenever something needs you.</p>' +
+      '<label class="fa-label" for="' + nameId + '">Your name, as your parent\'s family sees it</label>' +
+      '<input class="fa-input" id="' + nameId + '" value="Neha" autocomplete="off">' +
+      '<label class="fa-label" for="' + codeId + '">Join code, 6 characters</label>' +
+      '<div class="code' + (isError ? " is-error" : "") + '">' + boxes +
+      '<input class="code__input" id="' + codeId + '" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"></div>' +
+      '<p class="fa-error"' + (isError ? "" : " hidden") + ">" + I.alert + "<span>Code not found. Check the code on your parent's phone.</span></p>" +
+      '<p class="hint">Codes use capital letters and digits, without I, L, O, 0 or 1.</p>' +
+      '<button class="fa-btn fa-btn--primary" type="button" data-act="join">Join</button>' +
+      (isError
+        ? '<div class="where"><div class="mini-screen" aria-hidden="true"><strong>Family code</strong><div class="mini-code">' +
+          [...DEMO_CODE].map((c) => "<span>" + c + "</span>").join("") +
+          '</div><div class="mini-qr"></div></div><p><b>The code is on Asha\'s phone</b>In Co-helper\'s setup, on the Pair with the family step, under Family code. You can scan the QR code there instead.</p></div>'
+        : "") +
+      '</div></div>' +
+      (isError ? "" : keyboard()) +
+      "</div>"
+    );
+  }
+
+  function joinedHtml() {
+    return (
+      '<div class="joined"><div class="ok-disc">' + I.check + '</div><h1 class="fa-h1">You joined Asha\'s family</h1>' +
+      '<p class="fa-lead">You will get alerts for Asha here.</p><button class="fa-btn fa-btn--primary" type="button" data-go="notify">Continue</button></div>'
+    );
+  }
+
+  function wireJoin(screen) {
+    const fa = screen.querySelector("[data-join]");
+    const input = fa.querySelector(".code__input");
+    const code = fa.querySelector(".code");
+    const boxes = [...fa.querySelectorAll(".code__box")];
+    const err = fa.querySelector(".fa-error");
+    const hint = fa.querySelector(".hint");
+    const join = fa.querySelector('[data-act="join"]');
+    const kb = fa.querySelector(".kb");
+    let value = fa.dataset.join;
+    let numeric = false;
+
+    function flashHint(text) {
+      hint.textContent = text || "Codes use capital letters and digits, without I, L, O, 0 or 1.";
+      hint.classList.add("is-flash");
+      clearTimeout(hint._t);
+      hint._t = setTimeout(() => hint.classList.remove("is-flash"), 1600);
+    }
+    function paint() {
+      boxes.forEach((b, i) => {
+        b.textContent = value[i] || "";
+        b.classList.toggle("is-active", i === Math.min(value.length, 5) && (document.activeElement === input || i === value.length));
+      });
+      input.value = value;
+    }
+    function setValue(raw, fromTyping) {
+      const up = raw.toUpperCase();
+      const kept = [...up].filter((c) => ALLOWED.includes(c)).join("").slice(0, 6);
+      if (fromTyping && kept.length < [...up].filter((c) => /[A-Z0-9]/.test(c)).length) flashHint();
+      value = kept;
+      code.classList.remove("is-error");
+      err.hidden = true;
+      paint();
+    }
+    input.addEventListener("input", () => setValue(input.value, true));
+    input.addEventListener("focus", paint);
+    input.addEventListener("blur", paint);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submit();
+    });
+    if (kb) {
+      kb.addEventListener("click", (e) => {
+        const k = e.target.closest("[data-key]");
+        if (!k) return;
+        const key = k.dataset.key;
+        if (key === "DEL") setValue(value.slice(0, -1));
+        else if (key === "ENTER") submit();
+        else if (key === "NUM") {
+          numeric = !numeric;
+          kb.querySelectorAll(".kb__row:first-child .kb__key").forEach((b, i) => {
+            const letter = "QWERTYUIOP"[i];
+            const digit = String((i + 1) % 10);
+            b.dataset.key = numeric ? digit : letter;
+            b.innerHTML = numeric ? digit : letter + "<sup>" + digit + "</sup>";
+          });
+          k.textContent = numeric ? "ABC" : "?123";
+        } else if (key.length === 1) setValue(value + key, true);
+      });
+    }
+    function submit() {
+      if (value.length < 6) {
+        flashHint("Type all 6 characters of the code.");
+        input.focus();
+        return;
+      }
+      join.disabled = true;
+      join.textContent = "Joining...";
+      const done = () => {
+        join.disabled = false;
+        join.textContent = "Join";
+        if (value === DEMO_CODE) {
+          fa.querySelector(".join-form").innerHTML = joinedHtml();
+          if (kb) kb.remove();
+        } else {
+          code.classList.add("is-error");
+          err.hidden = false;
+        }
+      };
+      if (STILL) done();
+      else setTimeout(done, 900);
+    }
+    join.addEventListener("click", submit);
+    paint();
+  }
+
+  /* ---------------- notify ---------------- */
+  function notifyScreen() {
+    return (
+      '<div class="fa"><div class="fa__scroll" style="padding-top:28px">' +
+      '<div class="ok-disc" style="margin:0 0 16px">' + I.check + "</div>" +
+      '<h1 class="fa-h1">You joined Asha\'s family</h1>' +
+      '<p class="fa-lead">You will get alerts for Asha here.</p>' +
+      '<ul class="channels">' +
+      '<li><span class="ch-ico ch-ico--risk">' + I.bell + "</span><div><b>Family alerts</b><span>High-risk events from your parent's phone, such as a missed medicine or a blocked payment screen.</span></div></li>" +
+      '<li><span class="ch-ico">' + I.list + "</span><div><b>Daily summary</b><span>Once a day: what Co-helper did for your parent.</span></div></li>" +
+      "</ul><div class=\"notify-result\"></div></div>" +
+      '<div class="sys-layer"><div class="sys-scrim"></div><div class="sys-stack">' +
+      '<div class="why"><b>Alerts about Asha reach you here.</b><span>Only when something needs you, and one summary a day.</span></div>' +
+      '<div class="sys-dialog" role="dialog" aria-label="Allow Co-helper to send you notifications?">' +
+      '<div class="sys-dialog__icon">' + I.bell + "</div>" +
+      '<p class="sys-dialog__title">Allow <b>Co-helper</b> to send you notifications?</p>' +
+      '<button class="sys-btn" type="button" data-act="allow">Allow</button>' +
+      '<button class="sys-btn" type="button" data-act="deny">Don\'t allow</button>' +
+      "</div></div></div></div>"
+    );
+  }
+
+  function offBanner() {
+    return (
+      '<div class="banner"><p>' + I.bellOff + "<span>Notifications are off, so alerts about Asha cannot reach you.</span></p>" +
+      '<button class="fa-btn" type="button" data-act="notif-on">Turn on notifications</button></div>'
+    );
+  }
+  const onNote = '<p class="note-on">' + I.check + "<span>Notifications are on.</span></p>";
+
+  function wireNotify(screen) {
+    const layer = screen.querySelector(".sys-layer");
+    const result = screen.querySelector(".notify-result");
+    const again = '<button class="text-btn" type="button" data-act="ask-again">Show the question again</button>';
+    screen.addEventListener("click", (e) => {
+      const a = e.target.closest("[data-act]");
+      if (!a) return;
+      if (a.dataset.act === "allow") {
+        layer.hidden = true;
+        result.innerHTML = onNote + again;
+      } else if (a.dataset.act === "deny") {
+        layer.hidden = true;
+        result.innerHTML = offBanner() + again;
+      } else if (a.dataset.act === "ask-again") {
+        layer.hidden = false;
+        result.innerHTML = "";
+      }
+    });
+  }
+
+  /* ---------------- homeempty ---------------- */
+  function homeEmptyScreen() {
+    return (
+      '<div class="fa"><div class="fa__scroll">' +
+      '<div class="home-top"><span class="ava" aria-hidden="true">A</span><h1 class="fa-h1">Asha\'s Co-helper</h1></div>' +
+      '<p class="fa-lead" style="margin-bottom:8px">You will get alerts for Asha here.</p>' +
+      '<p class="seen"><i class="dot"></i>Phone seen 2 min ago</p>' +
+      '<div class="notif-slot">' + offBanner() + "</div>" +
+      '<h2 class="fa-h2">Recent alerts</h2>' +
+      '<div class="empty"><svg viewBox="0 0 112 112" aria-hidden="true">' +
+      '<circle cx="56" cy="56" r="54" fill="none" stroke="var(--mor-100)" stroke-width="2"/>' +
+      '<circle cx="56" cy="56" r="40" fill="none" stroke="var(--mor-100)" stroke-width="2"/>' +
+      '<circle cx="56" cy="56" r="26" fill="var(--mor-100)"/>' +
+      '<g transform="translate(44 44)" color="var(--mor-700)">' + I.bell.replace("<svg ", '<svg width="24" height="24" ') + "</g></svg>" +
+      "<p>No alerts yet. When something on Asha's phone needs you, such as a missed medicine, it shows here and as a notification.</p></div>" +
+      "</div>" + callAndLog + "</div>"
+    );
+  }
+
+  /* ---------------- home ---------------- */
+  function dayArc() {
+    const cx = 164, cy = 120, r = 104;
+    const pt = (h, rr) => {
+      const a = Math.PI * (1 - (h - 6) / 16);
+      const R = rr || r;
+      return [cx + R * Math.cos(a), cy - R * Math.sin(a)];
+    };
+    const f = (n) => n.toFixed(1);
+    const arc = (h1, h2) => {
+      const [x1, y1] = pt(h1), [x2, y2] = pt(h2);
+      return "M" + f(x1) + " " + f(y1) + " A" + r + " " + r + " 0 0 1 " + f(x2) + " " + f(y2);
+    };
+    const now = 11.5;
+    const mark = (h, kind) => {
+      const [x, y] = pt(h);
+      if (kind === "ok")
+        return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="10" fill="var(--tulsi-600)" stroke="var(--chuna)" stroke-width="3"/><path d="M' + f(x - 4.2) + " " + f(y + 0.3) + "l2.8 2.8 5.2-5.4" + '" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+      if (kind === "miss")
+        return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="10" fill="var(--sindoor-600)" stroke="var(--chuna)" stroke-width="3"/><path d="M' + f(x - 3.4) + " " + f(y - 3.4) + "l6.8 6.8M" + f(x + 3.4) + " " + f(y - 3.4) + 'l-6.8 6.8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>';
+      return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="8.5" fill="var(--chuna)" stroke="var(--ink-3)" stroke-width="2.5"/>';
+    };
+    const label = (h, text, color, anchor, rr) => {
+      const [x, y] = pt(h, rr || r + 22);
+      return '<text x="' + f(x) + '" y="' + f(y + 4) + '" font-size="12.5" font-weight="650" fill="' + color + '" text-anchor="' + (anchor || "middle") + '">' + text + "</text>";
+    };
+    const [nx, ny] = pt(now);
+    return (
+      '<svg class="arc" viewBox="0 0 328 150" role="img" aria-label="Medicines today: BP ki dawai taken at 8:03 AM, Sugar ki dawai missed at 9:00 AM, Sugar ki dawai still to come at 9:00 PM.">' +
+      '<path d="' + arc(6, 14) + " " + arc(14, 22).replace("M", "L") + '" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="' + arc(6, now) + '" fill="none" stroke="var(--mor-300)" stroke-width="6" stroke-linecap="round"/>' +
+      mark(8, "ok") + mark(9, "miss") + mark(21, "next") +
+      '<circle cx="' + f(nx) + '" cy="' + f(ny) + '" r="6" fill="var(--mor-700)" stroke="var(--chuna)" stroke-width="3"/>' +
+      label(8, "8:03", "var(--tulsi-700)", "end", r + 18) +
+      label(9.15, "9:00", "var(--sindoor-700)", "end", r + 22) +
+      label(now, "Now", "var(--mor-800)", "middle", r + 18) +
+      label(21, "9 PM", "var(--ink-2)", "start", r + 18) +
+      '<text x="60" y="142" font-size="12" fill="var(--ink-3)" text-anchor="middle">6 AM</text>' +
+      '<text x="268" y="142" font-size="12" fill="var(--ink-3)" text-anchor="middle">10 PM</text>' +
+      '<text x="164" y="80" font-size="14" fill="var(--ink-2)" text-anchor="middle">Medicines today</text>' +
+      '<text x="164" y="102" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="middle">1 taken, 1 missed</text>' +
+      '<text x="164" y="122" font-size="14" fill="var(--ink-2)" text-anchor="middle">1 still to come at 9 PM</text>' +
+      "</svg>"
+    );
+  }
+
+  function homeScreen() {
+    return (
+      '<div class="fa"><div class="fa__scroll">' +
+      '<div class="home-top"><span class="ava" aria-hidden="true">A</span><h1 class="fa-h1">Asha\'s Co-helper</h1></div>' +
+      '<p class="status">All well today. 1 missed medicine.</p>' +
+      '<p class="seen"><i class="dot"></i>Phone seen just now</p>' +
+      '<a class="now-band" href="?screen=live" data-go="live"><div><span class="now-band__tag"><i class="live-dot"></i>Right now</span>' +
+      "<b>Asha is booking an auto</b>" +
+      '<span class="sub">To Hanuman Mandir, ₹120 in cash.</span>' +
+      '<p class="yes"><i class="on"></i><i class="on"></i>Asha said yes twice</p></div>' + I.next + "</a>" +
+      '<h2 class="fa-h2" style="margin-bottom:2px">Medicines</h2>' + dayArc() +
+      '<h2 class="fa-h2">Recent alerts</h2>' +
+      '<a class="alert-row" href="?screen=alert" data-go="alert"><span><span class="pill pill--risk">High risk</span></span>' +
+      "<b>Missed medicine: Sugar ki dawai</b>" +
+      '<span class="hi" lang="hi">शुगर की दवाई अभी तक नहीं ली गई।</span>' +
+      "<time>Today 9:20 AM</time>" + I.next + "</a>" +
+      "</div>" + callAndLog + "</div>"
+    );
+  }
+
+  /* ---------------- live ---------------- */
+  function liveScreen() {
+    return (
+      '<div class="fa" data-live>' + bar("Right now", { action: '<span class="live-tag"><i class="live-dot"></i>Live</span>' }) +
+      '<div class="fa__scroll">' +
+      '<h1 class="fa-h1">Asha is booking an auto</h1>' +
+      '<p class="fa-small" style="margin:0 0 12px">Started 11:30 AM. Co-helper asks twice before it books.</p>' +
+      '<div class="say say--parent beat" data-beat="0"><p class="say__who"><span class="ava ava--sm" aria-hidden="true">A</span>Asha said</p>' +
+      '<p class="say__bubble"><span lang="hi">हनुमान मंदिर जाना है, एक ऑटो बुला दो</span><span class="say__gloss">I need to go to Hanuman Mandir. Call me an auto.</span></p></div>' +
+      '<div class="say say--co beat" data-beat="1"><p class="say__who">Co-helper asked, before booking<span class="ava ava--sm ava--co" aria-hidden="true">' + SPEAKER + "</span></p>" +
+      '<p class="say__bubble"><span lang="hi">हनुमान मंदिर के लिए ऑटो: ₹120, 3 मिनट में आएगा, पैसे कैश में। बुक कर दूँ?</span><span class="say__gloss">Auto to Hanuman Mandir: ₹120, 3 minutes away, paid in cash. Shall I book it?</span></p></div>' +
+      '<div class="yes-meter beat" data-beat="2"><p class="yes yes--big"><i data-yes="1"></i><i data-yes="2"></i></p><b class="yes-text">Waiting for Asha\'s yes</b><small class="yes-times">Asked at 11:30:41</small></div>' +
+      '<ol class="steps">' +
+      '<li class="beat" data-beat="4"><span class="st st--ok">' + I.check + "</span><span>Chose Auto, ₹120</span><time>11:30</time></li>" +
+      '<li class="beat" data-beat="5"><span class="st st--ok">' + I.check + "</span><span>Chose Cash as the payment</span><time>11:30</time></li>" +
+      '<li class="beat" data-beat="6"><span class="st st--doing"></span><span class="last-text">Requesting the ride</span><time></time></li>' +
+      "</ol></div>" +
+      '<div class="fa-actions fa-actions--one"><button class="fa-btn fa-btn--primary" type="button" data-act="call">' + I.phone + "Call Asha</button></div></div>"
+    );
+  }
+
+  function wireLive(screen) {
+    const fa = screen.querySelector("[data-live]");
+    const beats = [...fa.querySelectorAll(".beat")];
+    const y1 = fa.querySelector('[data-yes="1"]');
+    const y2 = fa.querySelector('[data-yes="2"]');
+    const yesText = fa.querySelector(".yes-text");
+    const yesTimes = fa.querySelector(".yes-times");
+    const last = fa.querySelector('[data-beat="6"]');
+    const lastIcon = last.querySelector(".st");
+    const lastText = last.querySelector(".last-text");
+    const lastTime = last.querySelector("time");
+
+    function show(b) {
+      beats.forEach((el) => el.classList.toggle("is-later", Number(el.dataset.beat) > b));
+      y1.classList.toggle("on", b >= 2);
+      y2.classList.toggle("on", b >= 3);
+      yesText.textContent = b >= 3 ? "Asha said yes twice" : b >= 2 ? "First yes" : "Waiting for Asha's yes";
+      yesTimes.textContent = b >= 3 ? "11:30:46 and 11:30:50" : b >= 2 ? "11:30:46, asking once more" : "Asked at 11:30:41";
+      const done = b >= 7;
+      lastIcon.className = "st " + (done ? "st--ok" : "st--doing");
+      lastIcon.innerHTML = done ? I.check : "";
+      lastText.textContent = done ? "Ride requested. The driver is 3 minutes away." : "Requesting the ride";
+      lastTime.textContent = done ? "11:30" : "";
+    }
+    if (STILL) {
+      show(6);
+      return;
+    }
+    let b = 0;
+    show(0);
+    (function tick() {
+      if (!fa.isConnected) return;
+      b = b >= 7 ? 0 : b + 1;
+      show(b);
+      setTimeout(tick, b === 7 ? 3800 : b === 0 ? 900 : 1150);
+    })();
+  }
+
+  /* ---------------- lock ---------------- */
+  function lockScreen() {
+    return (
+      '<div class="fa fa--lock">' +
+      '<div class="lock__clock">9:20</div><div class="lock__date">Saturday, 28 November</div>' +
+      '<div class="notes">' +
+      '<article class="note note--alert"><header><span class="appico">' + MIC + '</span><span class="note__app">Co-helper</span><span>Family alerts</span><span class="note__when">now</span></header>' +
+      "<h3>Co-helper: Asha</h3><p>Missed medicine: Sugar ki dawai<br><span lang=\"hi\">\"शुगर की दवाई अभी तक नहीं ली गई।\"</span></p></article>" +
+      '<article class="note"><header><span class="appico">' + MIC + '</span><span class="note__app">Co-helper</span><span>Daily summary</span><span class="note__when">27 Nov</span></header>' +
+      "<h3>Today with Co-helper for Asha</h3><p>1 auto ride, all 3 medicines taken. Nothing needed you.</p></article>" +
+      "</div>" +
+      '<div class="lock__foot"><span class="lock__round">' + I.phone + '</span><span class="lock__hint">' + I.lock + 'Swipe up to open</span><span class="lock__round">' + I.camera + "</span></div>" +
+      "</div>"
+    );
+  }
+
+  /* ---------------- alert ---------------- */
+  function alertScreen() {
+    return (
+      '<div class="fa" data-alert>' + bar("Alert") +
+      '<div class="fa__scroll">' +
+      '<div class="alert-head"><span class="pill pill--risk">High risk</span><span class="fa-small">Today 9:20 AM</span></div>' +
+      '<h1 class="fa-h1">Missed medicine: Sugar ki dawai</h1>' +
+      '<p class="fa-lead">Asha has not pressed Le liya on the reminder yet.</p>' +
+      '<h2 class="fa-h2">What happened</h2>' +
+      '<ol class="tl">' +
+      '<li><time>9:00 AM</time><b>Co-helper said it aloud</b><q><span lang="hi">शुगर की दवाई लेने का समय हो गया है।</span><span class="say__gloss">It is time to take your sugar medicine.</span></q></li>' +
+      "<li><time>9:10 AM</time><b>Said it again.</b> No answer.</li>" +
+      '<li class="is-risk"><time>9:20 AM</time><b>Told you</b> with a high-risk alert.</li>' +
+      '<li class="is-done" hidden><time>9:24 AM</time><b>You marked it handled.</b></li>' +
+      "</ol>" +
+      '<h2 class="fa-h2">Asha\'s other medicines today</h2>' +
+      '<ul class="meds-list"><li class="ok">BP ki dawai, taken at 8:03 AM</li><li class="next">Sugar ki dawai, 9:00 PM, still to come</li></ul>' +
+      "</div>" +
+      '<div class="fa-actions"><button class="fa-btn fa-btn--primary" type="button" data-act="call">' + I.phone +
+      'Call Asha</button><button class="fa-btn fa-btn--quiet" type="button" data-act="handled">Mark as handled</button></div></div>'
+    );
+  }
+
+  function wireAlert(screen) {
+    const fa = screen.querySelector("[data-alert]");
+    const pill = fa.querySelector(".alert-head .pill");
+    const doneRow = fa.querySelector(".tl .is-done");
+    const btn = fa.querySelector('[data-act="handled"]');
+    btn.addEventListener("click", () => {
+      const handled = doneRow.hidden;
+      doneRow.hidden = !handled;
+      pill.className = "pill " + (handled ? "pill--done" : "pill--risk");
+      pill.textContent = handled ? "Handled" : "High risk";
+      btn.textContent = handled ? "Undo" : "Mark as handled";
+      if (handled) toast(screen, "Marked as handled");
+    });
+  }
+
+  /* ---------------- digest ---------------- */
+  function digestScreen() {
+    return (
+      '<div class="fa">' + bar("Daily summary") +
+      '<div class="fa__scroll">' +
+      '<p class="fa-small" style="margin:4px 0 2px">Saturday, 28 November, 8:00 PM</p>' +
+      '<h1 class="fa-h1">Asha\'s day</h1>' +
+      '<p class="digest-lead">A steady day. One medicine was missed this morning, and nothing else needed you.</p>' +
+      '<ul class="dg">' +
+      '<li><span class="dg__ico">' + I.auto + '</span><div><b>1 auto ride</b><p>To Hanuman Mandir at 11:30 AM, ₹120 in cash.</p><p class="yes"><i class="on"></i><i class="on"></i>Asha said yes twice</p></div></li>' +
+      '<li><span class="dg__ico">' + I.cart + "</span><div><b>1 practice order</b><p>Capsicum, ₹45. Stopped one tap before Place order, so nothing was bought.</p></div></li>" +
+      '<li><span class="dg__ico">' + I.pill + '</span><div><b>Medicines</b><ul class="meds-list" style="margin-top:6px"><li class="ok">BP ki dawai, 8:03 AM, taken</li><li class="miss">Sugar ki dawai, 9:00 AM, missed</li><li class="next">Sugar ki dawai, 9:00 PM, still to come</li></ul></div></li>' +
+      '<li><span class="dg__ico dg__ico--ok">' + I.chain + "</span><div><b>Log intact</b><p>13 entries, all checked on this phone.</p></div></li>" +
+      "</ul></div>" +
+      '<div class="fa-actions"><button class="fa-btn fa-btn--primary" type="button" data-go="log">' + I.list +
+      'Full log</button><button class="fa-btn fa-btn--quiet" type="button" data-act="call">' + I.phone + "Call Asha</button></div></div>"
+    );
+  }
+
+  /* ---------------- log and tampered ---------------- */
+  function chainSvg(n) {
+    const step = 21, w = 26, h = 16, top = 3, rx = 8;
+    let links = "", overs = "", labels = "";
+    for (let i = 0; i < n; i++) {
+      const x = 2 + i * step;
+      links +=
+        '<g class="lk" data-i="' + i + '" tabindex="0" role="button" aria-label="Entry ' + (i + 1) + '">' +
+        "<title>Entry #" + (i + 1) + "</title>" +
+        '<rect class="lk__halo" x="' + x + '" y="' + top + '" width="' + w + '" height="' + h + '" rx="' + rx + '"/>' +
+        '<rect class="lk__ring" x="' + x + '" y="' + top + '" width="' + w + '" height="' + h + '" rx="' + rx + '"/>' +
+        '<rect class="lk__hit" x="' + (x + 1) + '" y="0" width="' + (step - 1) + '" height="38"/></g>';
+      if (i < n - 1) {
+        // the lower-right quarter of this link, drawn again over the next one, so the links interlock
+        const d = "M" + (x + w) + " " + (top + h / 2) + " A" + rx + " " + rx + " 0 0 1 " + (x + w - rx) + " " + (top + h);
+        overs += '<g class="ov" data-i="' + i + '"><path class="ov__halo" d="' + d + '"/><path class="ov__ring" d="' + d + '"/></g>';
+      }
+      labels += '<text data-i="' + i + '" x="' + (x + w / 2) + '" y="' + (top + h + 14) + '">' + (i + 1) + "</text>";
+    }
+    const width = (n - 1) * step + w + 4;
+    return '<svg class="chain" viewBox="0 0 ' + width + ' 38" aria-label="The log as a chain of ' + n + ' linked entries">' + links + overs + labels + "</svg>";
+  }
+
+  function logScreen(tampered) {
+    return (
+      '<div class="fa" data-log="' + (tampered ? "tampered" : "intact") + '">' +
+      bar("Full log", { action: '<button class="fa-bar__action" type="button" data-act="refresh">' + I.refresh + "Refresh</button>" }) +
+      '<div class="fa__scroll">' +
+      '<h1 class="fa-h1">Asha\'s phone</h1>' +
+      '<p class="seen"><i class="dot"></i>Phone last seen 2 min ago</p>' +
+      '<section class="seal" aria-live="polite"><div class="seal__row"><span class="seal__ico">' + I.shieldWait + '</span><div><b class="seal__title">Checking the log</b><span class="seal__sub">0 of 13 entries checked</span></div></div>' +
+      chainSvg(FEED.events.length) +
+      '<p class="chain__pick">Tap a link to see its fingerprint.</p>' +
+      '<div class="seal__links"><button class="seal__demo" type="button" data-act="tamper"></button><button class="seal__demo" type="button" data-act="show-changed" hidden>Show entry #' + TAMPER_SEQ + "</button></div></section>" +
+      '<div class="seg" role="group" aria-label="Language of the log"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div>' +
+      '<div class="groups"></div>' +
+      "</div></div>"
+    );
+  }
+
+  // The log's tasks, newest first, built from the fixture's events.
+  const GROUPS = [
+    { title: "Auto to Hanuman Mandir", seqs: [10, 11, 12, 13], ask: 11, outcome: "Ride requested, ₹120 cash", ok: true },
+    { title: "Practice order: capsicum on Blinkit", seqs: [5, 6, 7, 8, 9], ask: 6, outcome: "Stopped one tap before Place order. Nothing was bought.", practice: true },
+    { title: "Medicine reminders", seqs: [4, 3, 2, 1], reminders: true },
+  ];
+
+  function rowText(e, lang, tampered) {
+    if (tampered && e.seq === TAMPER_SEQ) return TAMPER_TEXT[lang];
+    return lang === "hi" ? e.summary_parent : e.summary_en;
+  }
+
+  function groupsHtml(lang, tampered, brokenAt) {
+    return GROUPS.map((g) => {
+      const first = ev(g.seqs[0]);
+      const rows = (g.reminders ? g.seqs : g.seqs.slice())
+        .map((s) => {
+          const e = ev(s);
+          const changed = tampered && s === TAMPER_SEQ;
+          const dim = tampered && brokenAt && s > brokenAt;
+          let tag = "";
+          if (e.risk === "high") tag = '<span class="tag"><span class="pill pill--risk">High risk</span></span>';
+          if (changed) tag = '<span class="tag"><span class="pill pill--risk">Changed after it was written</span></span>';
+          return (
+            '<li data-seq="' + s + '" class="' + (changed ? "is-changed" : "") + (dim ? " is-dim" : "") + '"><span class="seq">#' + s + "</span>" +
+            '<span class="txt"' + (lang === "hi" ? ' lang="hi"' : "") + ">" + esc(rowText(e, lang, tampered)) + tag + "</span><time>" + clock(e.client_ts).replace(" AM", "").replace(" PM", "") + "</time></li>"
+          );
+        })
+        .join("");
+      if (g.reminders) {
+        return '<section class="lg"><div class="lg__meta">8:00 to 9:20 AM</div><h3 class="lg__title">' + g.title + '</h3><ol class="rows">' + rows + "</ol></section>";
+      }
+      const ask = ev(g.ask);
+      const open = tampered && g.seqs.includes(TAMPER_SEQ);
+      const after = tampered && brokenAt && Math.min(...g.seqs) > brokenAt;
+      const listId = uid("rows");
+      return (
+        '<section class="lg' + (after ? " is-after" : "") + '"' + (open ? ' id="changed-entry"' : "") + '><div class="lg__meta"><span>' + clock(first.client_ts) + "</span>" + (g.practice ? '<span class="pill pill--practice">Practice</span>' : "") + "</div>" +
+        '<h3 class="lg__title">' + g.title + "</h3>" +
+        (after ? '<p class="lg__after">These entries come after the changed one, so they can\'t be checked.</p>' : "") +
+        '<p class="lg__out' + (g.ok ? " is-ok" : "") + '">' + (g.ok ? I.check : I.shield) + "<span>" + g.outcome + "</span></p>" +
+        '<div class="say say--co"><p class="say__bubble"><span lang="hi">' + esc(ask.payload.summary) + '</span><span class="say__gloss">' + esc(ask.summary_en) + "</span></p></div>" +
+        '<p class="yes"><i class="on"></i><i class="on"></i>Said yes twice</p>' +
+        '<button class="lg__toggle" type="button" aria-expanded="' + open + '" aria-controls="' + listId + '" data-n="' + g.seqs.length + '">' + (open ? "Hide" : "Show") + " the " + g.seqs.length + " entries</button>" +
+        '<ol class="rows" id="' + listId + '"' + (open ? "" : " hidden") + ">" + rows + "</ol></section>"
+      );
+    }).join("");
+  }
+
+  /* Real check: contracts/ts/hash.ts ported to plain JS, run on the fixture in this browser */
+  function stableStringify(v) {
+    const t = ser(v, "");
+    return t === undefined ? "null" : t;
+  }
+  function ser(value, key) {
+    if (value !== null && typeof value === "object" && typeof value.toJSON === "function") value = value.toJSON(key);
+    if (value === null || typeof value !== "object") return JSON.stringify(value);
+    if (Array.isArray(value)) return "[" + value.map((x, i) => { const t = ser(x, String(i)); return t === undefined ? "null" : t; }).join(",") + "]";
+    const parts = [];
+    for (const k of Object.keys(value).sort()) {
+      const t = ser(value[k], k);
+      if (t !== undefined) parts.push(JSON.stringify(k) + ":" + t);
+    }
+    return "{" + parts.join(",") + "}";
+  }
+  function canonicalRow(r) {
+    return JSON.stringify([
+      r.family_id, r.seq, r.event_id, r.task_id == null ? "" : r.task_id, r.kind, r.risk, r.summary_en,
+      r.summary_parent == null ? "" : r.summary_parent, r.parent_language, stableStringify(r.payload), r.client_ts, r.server_ts,
+    ]);
+  }
+  const K256 = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  function sha256Hex(bytes) {
+    // fallback for browsers without crypto.subtle (some file:// setups)
+    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const len = bytes.length, total = ((len + 9 + 63) >> 6) << 6;
+    const m = new Uint8Array(total);
+    m.set(bytes);
+    m[len] = 0x80;
+    const dv = new DataView(m.buffer), bits = len * 8;
+    dv.setUint32(total - 4, bits >>> 0);
+    dv.setUint32(total - 8, Math.floor(bits / 4294967296));
+    const W = new Uint32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let off = 0; off < total; off += 64) {
+      for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+        const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+        W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K256[i] + W[i]) >>> 0;
+        const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    return H.map((x) => x.toString(16).padStart(8, "0")).join("");
+  }
+  async function chainHash(prev, row) {
+    const bytes = new TextEncoder().encode(prev + "|" + canonicalRow(row));
+    if (window.crypto && crypto.subtle && window.isSecureContext !== false) {
+      try {
+        const d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        let hex = "";
+        for (const x of d) hex += x.toString(16).padStart(2, "0");
+        return hex;
+      } catch (e) {
+        /* fall through to the pure-JS hash */
+      }
+    }
+    return sha256Hex(bytes);
+  }
+  const chainCache = {};
+  function checkChain(tampered) {
+    const k = tampered ? "t" : "i";
+    if (!chainCache[k]) {
+      chainCache[k] = (async () => {
+        const rows = FEED.events.map((e) => Object.assign({}, e, { family_id: FAMILY_ID }));
+        if (tampered) {
+          rows[TAMPER_SEQ - 1].summary_en = TAMPER_TEXT.en;
+          rows[TAMPER_SEQ - 1].summary_parent = TAMPER_TEXT.hi;
+        }
+        const out = [];
+        let broken = null;
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
+          if (broken !== null) {
+            out.push({ seq: r.seq, state: "unknown", stored: r.hash });
+            continue;
+          }
+          const computed = await chainHash(r.prev_hash, r);
+          const linked = i === 0 || r.prev_hash === rows[i - 1].hash;
+          const rooted = r.seq !== 1 || r.prev_hash === GENESIS;
+          const ok = linked && rooted && computed === r.hash;
+          if (!ok) broken = r.seq;
+          out.push({ seq: r.seq, state: ok ? "ok" : "broken", computed, stored: r.hash });
+        }
+        return { results: out, broken };
+      })();
+    }
+    return chainCache[k];
+  }
+
+  function wireLog(screen) {
+    const fa = screen.querySelector("[data-log]");
+    const seal = fa.querySelector(".seal");
+    const icon = fa.querySelector(".seal__ico");
+    const title = fa.querySelector(".seal__title");
+    const sub = fa.querySelector(".seal__sub");
+    const pick = fa.querySelector(".chain__pick");
+    const demo = fa.querySelector('[data-act="tamper"]');
+    const showChanged = fa.querySelector('[data-act="show-changed"]');
+    showChanged.addEventListener("click", () => {
+      const target = fa.querySelector("#changed-entry");
+      const scroller = fa.querySelector(".fa__scroll");
+      if (target) scroller.scrollTo({ top: target.offsetTop - 8, behavior: REDUCED ? "auto" : "smooth" });
+    });
+    const links = [...fa.querySelectorAll(".lk")];
+    const overs = [...fa.querySelectorAll(".ov")];
+    const labels = [...fa.querySelectorAll(".chain text")];
+    const groups = fa.querySelector(".groups");
+    const n = links.length;
+    let tampered = fa.dataset.log === "tampered";
+    let lang = "en";
+    let result = null;
+    let run = 0;
+
+    function setLink(i, state) {
+      links[i].setAttribute("class", "lk is-" + state);
+      labels[i].setAttribute("class", state === "broken" ? "is-broken" : "");
+      if (overs[i]) overs[i].setAttribute("class", "ov is-" + state);
+      // a broken link drops out of the one before it too
+      if (i > 0 && state === "broken") overs[i - 1].setAttribute("class", "ov is-next-broken");
+    }
+    function setSeal(kind, t, s) {
+      seal.className = "seal" + (kind ? " is-" + kind : "");
+      icon.innerHTML = kind === "ok" ? I.shield : kind === "broken" ? I.shieldBad : I.shieldWait;
+      title.textContent = t;
+      sub.textContent = s;
+    }
+    function final(res) {
+      res.results.forEach((r, i) => setLink(i, r.state));
+      if (res.broken === null) setSeal("ok", "Log intact", n + " of " + n + " entries checked on this phone");
+      else {
+        const b = res.broken;
+        setSeal("broken", "Log changed", "Entry #" + b + " was changed after it was written." + (b < n ? " Entries #" + (b + 1) + " to #" + n + " can't be checked until it is put back." : ""));
+      }
+      demo.textContent = tampered ? "Put it back" : "Try changing entry #" + TAMPER_SEQ;
+      showChanged.hidden = res.broken === null;
+    }
+    function renderGroups() {
+      groups.innerHTML = groupsHtml(lang, tampered, result ? result.broken : tampered ? TAMPER_SEQ : null);
+    }
+    // what the check will find, drawn straight away when nothing should move
+    function expected() {
+      return {
+        broken: tampered ? TAMPER_SEQ : null,
+        results: FEED.events.map((e) => ({ seq: e.seq, state: !tampered || e.seq < TAMPER_SEQ ? "ok" : e.seq === TAMPER_SEQ ? "broken" : "unknown" })),
+      };
+    }
+    async function verify(animate) {
+      const my = ++run;
+      pick.textContent = "Tap a link to see its fingerprint.";
+      if (animate) {
+        links.forEach((_, i) => setLink(i, "pending"));
+        setSeal("", "Checking the log", "0 of " + n + " entries checked");
+      }
+      const res = await checkChain(tampered);
+      if (my !== run) return;
+      result = res;
+      if (!animate) {
+        final(res);
+        renderGroups();
+        return;
+      }
+      for (let i = 0; i < res.results.length; i++) {
+        await new Promise((r) => setTimeout(r, 85));
+        if (my !== run) return;
+        setLink(i, res.results[i].state);
+        if (res.results[i].state === "ok") sub.textContent = i + 1 + " of " + n + " entries checked";
+      }
+      final(res);
+      renderGroups();
+    }
+    function describe(i) {
+      if (!result) return;
+      const r = result.results[i];
+      const short = (h) => h.slice(0, 12);
+      links.forEach((l, j) => l.classList.toggle("is-picked", j === i));
+      labels.forEach((l, j) => l.classList.toggle("is-picked", j === i));
+      if (r.state === "ok") pick.textContent = "Entry #" + r.seq + ": fingerprint " + short(r.stored) + ", it matches.";
+      else if (r.state === "broken") pick.textContent = "Entry #" + r.seq + " no longer matches. Stored " + short(r.stored) + ", now " + short(r.computed) + ".";
+      else pick.textContent = "Entry #" + r.seq + " comes after the changed entry, so it can't be checked.";
+    }
+
+    links.forEach((l, i) => {
+      l.addEventListener("click", () => describe(i));
+      l.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          describe(i);
+        }
+      });
+    });
+    demo.addEventListener("click", () => {
+      tampered = !tampered;
+      fa.dataset.log = tampered ? "tampered" : "intact";
+      result = null;
+      verify(!STILL);
+    });
+    fa.querySelector('[data-act="refresh"]').addEventListener("click", () => verify(!STILL));
+    fa.querySelectorAll(".seg button").forEach((b) =>
+      b.addEventListener("click", () => {
+        lang = b.dataset.lang;
+        fa.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        renderGroups();
+      })
+    );
+    groups.addEventListener("click", (e) => {
+      const t = e.target.closest(".lg__toggle");
+      if (!t) return;
+      const list = t.nextElementSibling;
+      const open = list.hidden;
+      list.hidden = !open;
+      t.setAttribute("aria-expanded", String(open));
+      t.textContent = (open ? "Hide" : "Show") + " the " + t.dataset.n + " entries";
+    });
+
+    if (STILL) {
+      final(expected());
+      result = null;
+      renderGroups();
+      verify(false); // the real check confirms the drawn state
+    } else {
+      renderGroups();
+      verify(true);
+    }
+  }
+
+  /* ---------------- parentphone ---------------- */
+  function parentPhoneScreen() {
+    return (
+      '<div class="fa fa--elder"><div class="fa__scroll">' +
+      '<div class="pp-art" aria-hidden="true">' +
+      '<figure><div class="mini"><span class="ava">' + MIC + "</span></div><figcaption>Asha's phone</figcaption></figure>" +
+      '<span class="pp-link"></span>' +
+      '<figure><div class="mini mini--you"><span class="mini__bell">' + I.bell + "</span></div><figcaption>Your phone</figcaption></figure>" +
+      "</div>" +
+      '<h1 class="fa-h1">This is your parent\'s phone</h1>' +
+      '<p class="elder-body">This phone is set up as your parent\'s Co-helper, so it cannot join as family. Open the join link or type the code on your own phone.</p>' +
+      '<button class="fa-btn fa-btn--primary fa-btn--elder" type="button" data-act="back-home">Back to Co-helper</button>' +
+      "</div></div>"
+    );
+  }
+
+  /* ---------------- Rendering ---------------- */
+  const RENDER = {
+    join: () => joinScreen(false),
+    joinerror: () => joinScreen(true),
+    notify: notifyScreen,
+    homeempty: homeEmptyScreen,
+    home: homeScreen,
+    live: liveScreen,
+    lock: lockScreen,
+    alert: alertScreen,
+    digest: digestScreen,
+    log: () => logScreen(false),
+    tampered: () => logScreen(true),
+    parentphone: parentPhoneScreen,
+  };
+  const WIRE = {
+    join: wireJoin,
+    joinerror: wireJoin,
+    notify: wireNotify,
+    live: wireLive,
+    alert: wireAlert,
+    log: wireLog,
+    tampered: wireLog,
+  };
+
+  function phoneHtml(id) {
+    const s = byId[id];
+    return window.CoKit.phone(RENDER[id](), { time: s.time, theme: id === "lock" ? "night" : "" });
+  }
+
+  function toast(screen, text) {
+    let t = screen.querySelector(".fa-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.className = "fa-toast";
+      t.setAttribute("role", "status");
+      screen.appendChild(t);
+    }
+    t.textContent = text;
+    t.classList.add("is-on");
+    clearTimeout(t._h);
+    t._h = setTimeout(() => t.classList.remove("is-on"), 1900);
+  }
+
+  function wire(id, holder) {
+    const screen = holder.querySelector(".phone__screen");
+    if (WIRE[id]) WIRE[id](screen);
+    screen.addEventListener("click", (e) => {
+      const go = e.target.closest("[data-go]");
+      if (go) {
+        e.preventDefault();
+        if (go.dataset.go) navigate(go.dataset.go);
+        return;
+      }
+      const a = e.target.closest("[data-act]");
+      if (!a) return;
+      if (a.dataset.act === "call") toast(screen, "Opening the dialer for Asha");
+      else if (a.dataset.act === "notif-on") {
+        const slot = a.closest(".banner");
+        slot.outerHTML = onNote;
+      } else if (a.dataset.act === "back-home") toast(screen, "Back to Asha's home screen");
+    });
+  }
+
+  function navigate(id) {
+    if (BARE || !byId[id]) return;
+    if (ONLY) {
+      location.search = "?screen=" + id;
+      return;
+    }
+    const fig = document.getElementById("shot-" + id);
+    if (!fig) return;
+    fig.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+    fig.classList.add("is-flash");
+    setTimeout(() => fig.classList.remove("is-flash"), 1600);
+  }
+
+  const root = document.getElementById("root");
+
+  if (ONLY && byId[ONLY] && BARE) {
+    document.documentElement.classList.add("is-bare");
+    root.innerHTML = phoneHtml(ONLY);
+    wire(ONLY, root);
+  } else if (ONLY && byId[ONLY]) {
+    const i = SCREENS.findIndex((s) => s.id === ONLY);
+    const s = SCREENS[i];
+    const prev = SCREENS[i - 1], next = SCREENS[i + 1];
+    document.title = s.name + ", Co-helper family app";
+    root.innerHTML =
+      '<main class="single"><div class="single__phone">' + phoneHtml(ONLY) + "</div>" +
+      '<div class="single__text"><div class="single__n">' + (i + 1) + '</div><h1 class="single__name">' + s.name + "</h1>" +
+      '<p class="single__note">' + s.note + "</p>" +
+      '<nav class="single__nav" aria-label="Screens"><a href="?">All screens</a>' +
+      (prev ? '<a href="?screen=' + prev.id + '">Previous: ' + prev.name + "</a>" : "") +
+      (next ? '<a href="?screen=' + next.id + '">Next: ' + next.name + "</a>" : "") +
+      "</nav></div></main>";
+    wire(ONLY, root.querySelector(".single__phone"));
+  } else {
+    let html =
+      '<header class="board-head"><h1 class="board-title">Co-helper<br>family app</h1>' +
+      '<p class="board-intro">The same Co-helper app in family mode, on the phone of a son or daughter who lives in another city. Twelve screens, in the order a family member meets them. The data is Asha\'s demo day.</p>' +
+      '<ul class="legend" aria-label="What the colours mean">' +
+      '<li><i style="background:var(--mor-700)"></i>Co-helper</li>' +
+      '<li><i style="background:var(--genda-500)"></i>Asha\'s words and each yes</li>' +
+      '<li><i style="background:var(--sindoor-600)"></i>Needs you</li>' +
+      '<li><i style="background:var(--tulsi-600)"></i>Done or verified</li></ul>' +
+      '<p class="also">Also: the <a href="app.html">parent app</a>, the <a href="dashboard.html">family view on a laptop</a> and the <a href="website.html">website</a>.</p></header>';
+    let n = 0;
+    ACTS.forEach((act) => {
+      html += '<section class="act" aria-labelledby="act-' + act.id + '"><h2 class="act__title" id="act-' + act.id + '">' + act.title + '</h2><p class="act__text">' + act.text + '</p><div class="shots">';
+      SCREENS.filter((s) => s.act === act.id).forEach((s) => {
+        n++;
+        html +=
+          '<figure class="shot" id="shot-' + s.id + '"><div class="shot__phone" data-id="' + s.id + '"></div>' +
+          '<figcaption><span class="shot__n">' + n + '</span><span class="shot__name">' + s.name + "</span><span>" + s.note + "</span>" +
+          '<a class="shot__open" href="?screen=' + s.id + '">Open full size</a></figcaption></figure>';
+      });
+      html += "</div></section>";
+    });
+    html += '<p class="board-foot">Sample data: a demo family, not a real person. The log screens check the real fixture hashes from contracts/fixtures in this browser.</p>';
+    root.innerHTML = html;
+    root.querySelectorAll(".shot__phone").forEach((holder) => {
+      const id = holder.dataset.id;
+      holder.innerHTML = phoneHtml(id);
+      wire(id, holder);
+    });
+  }
+})();
+</script>
+</body>
+</html>

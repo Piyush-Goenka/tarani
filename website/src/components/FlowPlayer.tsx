@@ -2,8 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { appPreviews, demoPlayer, families, phoneLabels, seeItWork, site } from "../content";
 import type { Flow, FlowStep, PhoneLang, ScreenId, TargetId } from "../types";
 import { BrandedCopy } from "./BrandedCopy";
-import { FamilyNotice } from "./FamilyPhone";
-import { CoHelperMark, FeatureIcon } from "./Icons";
+import { FamilyNotice } from "./FamilyActivity";
+import { BrandMark, FeatureIcon } from "./Icons";
 import { PhoneMockup } from "./PhoneMockup";
 
 const motionPreference = "(prefers-reduced-motion: reduce)";
@@ -28,9 +28,9 @@ function TranscriptStep({ step }: { step: FlowStep }) {
   );
 }
 
-function Transcript({ steps, scrollable = false }: { steps: FlowStep[]; scrollable?: boolean }) {
+function Transcript({ steps }: { steps: FlowStep[] }) {
   return (
-    <ol className="transcript__list" tabIndex={scrollable ? 0 : undefined} aria-label={demoPlayer.transcript}>
+    <ol className="transcript__list" aria-label={demoPlayer.transcript}>
       {steps.map((step, index) => <li key={index}><TranscriptStep step={step} /></li>)}
     </ol>
   );
@@ -40,7 +40,7 @@ function ScreenPreview({ screen, target, lang }: { screen: ScreenId; target?: Ta
   if (screen === "home") {
     return (
       <div className="phone-home">
-        <p className="phone-home__brand"><CoHelperMark />{site.name}</p>
+        <p className="phone-home__brand"><BrandMark />{site.name}</p>
         <div className={`phone-home__mic ${target === "mic" ? "is-highlighted" : ""}`}>
           <span className="phone-mic" />
         </div>
@@ -116,7 +116,7 @@ function FlowPhone({ flow, index }: { flow: Flow; index: number }) {
   );
 }
 
-export function FlowPlayer({ flow, autoPlay = false, compact = false }: { flow: Flow; autoPlay?: boolean; compact?: boolean }) {
+export function FlowPlayer({ flow, autoPlay = false }: { flow: Flow; autoPlay?: boolean }) {
   const reduced = useSyncExternalStore(subscribeMotion, prefersReducedMotion, () => true);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(autoPlay);
@@ -132,7 +132,7 @@ export function FlowPlayer({ flow, autoPlay = false, compact = false }: { flow: 
     return () => window.clearTimeout(timer);
   }, [active, flow.steps, index, reduced]);
 
-  if (reduced) return <Transcript steps={flow.steps} scrollable={compact} />;
+  if (reduced) return <Transcript steps={flow.steps} />;
 
   function togglePlaying() {
     if (ended) setIndex(0);
@@ -148,28 +148,28 @@ export function FlowPlayer({ flow, autoPlay = false, compact = false }: { flow: 
   const playLabel = active ? demoPlayer.pause : ended ? demoPlayer.replay : demoPlayer.play;
 
   return (
-    <div className={`flow-player ${compact ? "flow-player--compact" : ""}`}>
-      <FlowPhone flow={flow} index={index} />
+    <div className="flow-player">
       <div className="flow-player__content">
         <div className="flow-player__progress">
           <progress value={index + 1} max={flow.steps.length} aria-label={stepLabel} />
           <span aria-hidden="true">{stepLabel}</span>
         </div>
-        {!compact && <TranscriptStep step={flow.steps[index]} />}
+        <TranscriptStep step={flow.steps[index]} />
         <div className="flow-player__controls">
-          {!compact && <button className="flow-control" type="button" onClick={() => seek(index - 1)} disabled={index === 0} aria-label={demoPlayer.previous}><span className="flow-chevron flow-chevron--back" aria-hidden="true" /></button>}
+          <button className="flow-control" type="button" onClick={() => seek(index - 1)} disabled={index === 0} aria-label={demoPlayer.previous}><span className="flow-chevron flow-chevron--back" aria-hidden="true" /></button>
           <button className="flow-control flow-control--play" type="button" onClick={togglePlaying}>
             <span aria-hidden="true" className={active ? "play-symbol play-symbol--pause" : "play-symbol"} />
             {playLabel}
           </button>
-          {!compact && <button className="flow-control" type="button" onClick={() => seek(index + 1)} disabled={ended} aria-label={demoPlayer.next}><span className="flow-chevron" aria-hidden="true" /></button>}
+          <button className="flow-control" type="button" onClick={() => seek(index + 1)} disabled={ended} aria-label={demoPlayer.next}><span className="flow-chevron" aria-hidden="true" /></button>
         </div>
-        {!compact && (
-          <details className="transcript">
-            <summary>{demoPlayer.transcript}</summary>
-            <Transcript steps={flow.steps} />
-          </details>
-        )}
+        <details className="transcript">
+          <summary>{demoPlayer.transcript}</summary>
+          <Transcript steps={flow.steps} />
+        </details>
+      </div>
+      <div className="flow-player__preview">
+        <FlowPhone flow={flow} index={index} />
       </div>
     </div>
   );

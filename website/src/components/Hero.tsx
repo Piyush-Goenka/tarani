@@ -1,49 +1,37 @@
-import { Fragment } from "react";
-import { hero, links, site } from "../content";
+import { flows, hero, links, seeItWork, site } from "../content";
 import { BrandedCopy } from "./BrandedCopy";
-import { HeroFlow } from "./HeroFlow";
-
-// The tagline breaks after its first comma: "Bolo," then "ho jayega."
-function taglineLines(tagline: string): string[] {
-  const at = tagline.indexOf(",");
-  return at < 0 ? [tagline] : [tagline.slice(0, at + 1), tagline.slice(at + 1).trim()];
-}
+import { VoiceWave } from "./VoiceWave";
 
 export function Hero() {
-  const lines = taglineLines(site.tagline);
+  const request = flows[0].steps[0];
+
   return (
-    <section className="section hero" aria-labelledby="hero-title">
-      <div className="container hero__grid">
-        <div className="hero__head">
-          <h1 id="hero-title" className="hero__title">
-            <span className="visually-hidden">{site.name}.</span>{" "}
-            {lines.map((line, i) => (
-              <Fragment key={line}>
-                {i > 0 && " "}
-                <span className="hero__line">{line}</span>
-              </Fragment>
-            ))}
-          </h1>
-          <p className="hero__script" lang={site.taglineScript.lang}>
-            {site.taglineScript.text}
-          </p>
-          <p className="hero__meaning">{site.taglineMeaning}</p>
-        </div>
-        <div className="hero__body">
-          <p className="hero__subhead"><BrandedCopy>{site.subhead}</BrandedCopy></p>
-          <div className="hero__actions">
-            <a className="button button--primary" href={hero.primaryHref}>
-              {hero.primaryCta}
-            </a>
-            {links.demoVideoUrl && (
-              <a className="button button--secondary" href={links.demoVideoUrl}>
-                {hero.demoCta}
-              </a>
-            )}
+    <section className="hero" aria-labelledby="hero-title">
+      <div className="container hero__intro">
+        <h1 id="hero-title" className="hero__title">
+          <span className="visually-hidden">{site.name}. </span>
+          {hero.headline}{" "}<em>{hero.accent}</em>
+        </h1>
+        <p className="hero__subhead"><BrandedCopy>{site.subhead}</BrandedCopy></p>
+      </div>
+      <div className="container hero__stage">
+        <VoiceWave />
+        <div className="hero__sample">
+          <div className="hero__speaker">
+            <span className="hero__speaker-icon" aria-hidden="true"><span className="phone-mic" /></span>
+            <p>{seeItWork.speakers.parent}</p>
           </div>
-        </div>
-        <div className="hero__phone">
-          <HeroFlow />
+          <h2>{hero.previewTitle}</h2>
+          <blockquote className="hero__quote">
+            <p lang={request.lang}>{request.text}</p>
+            <p className="hero__translation">{request.gloss}</p>
+          </blockquote>
+          <div className="hero__actions">
+            <a className="button button--primary hero__demo" href={hero.primaryHref}>
+              {hero.previewCta}<span aria-hidden="true" className="flow-chevron" />
+            </a>
+            {links.demoVideoUrl && <a href={links.demoVideoUrl}>{hero.demoCta}</a>}
+          </div>
         </div>
       </div>
     </section>

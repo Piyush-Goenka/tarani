@@ -59,16 +59,21 @@
   h2,
   h3,
   h4 {
-    color: var(--heading, var(--neel-800));
+    color: var(--heading, var(--charcoal-800));
     font-weight: var(--wght-bold);
     line-height: var(--lh-heading);
     text-wrap: balance;
   }
 
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+
   h2 {
     font-size: var(--step-3);
-    font-stretch: var(--wdth-heading);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.022em;
   }
 
   h3 {
@@ -81,7 +86,7 @@
   }
 
   a {
-    color: var(--link, var(--neel-700));
+    color: var(--link, var(--charcoal-700));
     text-decoration-thickness: 0.07em;
     text-underline-offset: 0.2em;
   }
@@ -91,13 +96,13 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--focus, var(--neel-700));
+    outline: 3px solid var(--focus, var(--charcoal-700));
     outline-offset: 3px;
     border-radius: 4px;
   }
 
   ::selection {
-    background: var(--haldi-200);
+    background: var(--yellow-200);
     color: var(--ink);
   }
 
@@ -112,6 +117,7 @@
   span:lang(hi),
   span:lang(bn),
   span:lang(ta) {
+    font-family: var(--font-indic);
     line-height: var(--lh-indic);
   }
 
@@ -141,19 +147,9 @@
     contain-intrinsic-block-size: auto 34rem;
   }
 
-  /* Pale sky band */
+  /* Soft paper band */
   .section--sky {
-    background: var(--neel-50);
-  }
-
-  /* Evening band: the family's phone at night in another city */
-  .section--dark {
-    background: var(--neel-900);
-    color: var(--neel-100);
-    --heading: var(--white);
-    --link: var(--haldi-300);
-    --focus: var(--haldi-300);
-    --muted: var(--neel-200);
+    background: var(--charcoal-50);
   }
 
   .section-head {
@@ -175,6 +171,14 @@
 }
 
 @layer components {
+  .mark {
+    display: block;
+    width: 1.45rem;
+    height: auto;
+    aspect-ratio: 1;
+    flex: none;
+  }
+
   .button {
     display: inline-flex;
     align-items: center;
@@ -198,31 +202,24 @@
   }
 
   .button--primary {
-    background: var(--neel-700);
+    background: var(--ink);
     color: var(--white);
   }
 
   .button--primary:hover {
-    background: var(--neel-800);
+    background: var(--charcoal-700);
   }
 
   .button--secondary {
-    background: transparent;
-    color: var(--neel-700);
-    border-color: currentColor;
+    background: var(--white);
+    color: var(--charcoal-700);
+    border-color: var(--charcoal-300);
   }
 
   .button--secondary:hover {
-    background: var(--neel-50);
+    background: var(--charcoal-50);
   }
 
-  .section--dark .button--secondary {
-    color: var(--white);
-  }
-
-  .section--dark .button--secondary:hover {
-    background: var(--neel-800);
-  }
 }
 
 @layer utilities {

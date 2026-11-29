@@ -1,9 +1,9 @@
 import { families, links } from "../content";
-import { FamilyPhone } from "./FamilyPhone";
+import { FamilyActivity } from "./FamilyActivity";
 
 export function Families() {
   return (
-    <section id="families" className="section section--dark families" aria-labelledby="families-title">
+    <section id="families" className="section families" aria-labelledby="families-title">
       <div className="container families__grid">
         <div className="families__text">
           <header className="section-head families__head">
@@ -26,8 +26,8 @@ export function Families() {
             </p>
           )}
         </div>
-        <div className="families__phone">
-          <FamilyPhone />
+        <div className="families__preview">
+          <FamilyActivity />
         </div>
       </div>
     </section>

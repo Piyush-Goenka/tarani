@@ -94,13 +94,6 @@ export function FeatureIcon({ name, className = "" }: { name: IconName; classNam
   );
 }
 
-/** The Co-helper mark: a neel speech bubble with two haldi dots (the two yeses). */
-export function CoHelperMark({ className = "" }: { className?: string }) {
-  return (
-    <svg className={`mark ${className}`.trim()} viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-      <path className="mark__bubble" d="M10 3h12a8 8 0 0 1 8 8v4a8 8 0 0 1-8 8h-9l-6 5.5V21.6A8 8 0 0 1 2 15v-4a8 8 0 0 1 8-8z" />
-      <circle className="mark__dot" cx="11.5" cy="13" r="2.75" />
-      <circle className="mark__dot" cx="20.5" cy="13" r="2.75" />
-    </svg>
-  );
+export function BrandMark() {
+  return <img className="mark" src="/brand-mark.png" alt="" width="32" height="32" />;
 }

@@ -1,35 +1,31 @@
-import { header, nav, site } from "../content";
-import { CoHelperMark } from "./Icons";
+import { header, hero, nav, site } from "../content";
+import type { SitePage } from "../content";
+import { BrandMark } from "./Icons";
 
-// The page top: a skip link, the wordmark and the section links. Narrow screens keep only the
-// See it work link, so the row never wraps.
-const KEEP_ON_NARROW = "#see-it-work";
-
-export function SiteHeader() {
+export function SiteHeader({ page }: { page: SitePage }) {
+  const homePrefix = page === "home" ? "" : "/";
   return (
-    <header className="site-header" id="top">
+    <header className="site-header">
       <a className="skip-link" href="#main">
         {header.skip}
       </a>
       <div className="container site-header__bar">
-        <a className="wordmark" href="#top">
-          <CoHelperMark className="wordmark__mark" />
+        <a className="wordmark" href={page === "home" ? "#top" : "/"}>
+          <BrandMark />
           <span className="wordmark__name">{site.name}</span>
         </a>
         <nav className="site-nav" aria-label={header.navigation}>
           <ul className="site-nav__list" role="list">
             {nav.map((link) => (
-              <li
-                key={link.href}
-                className={link.href === KEEP_ON_NARROW ? "site-nav__item site-nav__item--keep" : "site-nav__item"}
-              >
-                <a className="site-nav__link" href={link.href}>
+              <li key={link.href}>
+                <a className="site-nav__link" href={homePrefix + link.href}>
                   {link.label}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
+        <a className="button button--primary site-header__demo" href={homePrefix + hero.primaryHref}>{hero.primaryCta}</a>
       </div>
     </header>
   );

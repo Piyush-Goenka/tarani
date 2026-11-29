@@ -7,9 +7,10 @@ import "./styles/tokens.css";
 import "./styles/flow.css";
 import "./styles/sections.css";
 import App from "./App";
+import { pageForPath } from "./content";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <App page={pageForPath(window.location.pathname)} />
   </StrictMode>,
 );

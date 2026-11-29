@@ -1,62 +1,55 @@
-/*
-  Co-helper landing page: design tokens (CH-41)
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
 
-  Direction: "Spoken in many scripts, one voice."
-  Speech is the main material. Every line that Co-helper or the parent says appears in its own
-  script, with a plain English gloss for judges, and the speaker is always told apart by colour.
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
 
-  Type: Anek, by Ek Type of Mumbai (SIL Open Font License). Anek means "many": one family
-  drawn for Latin, Devanagari, Bangla and Tamil, so every language on the page speaks in the
-  same voice. Its width axis (75 to 125) does the display work: headlines are condensed, body
-  text is normal width.
-
-  Colour: named after things in an Indian home. Each colour has one job.
-    neel    (indigo ink)   Co-helper's voice, headings, primary actions, the evening band
-    haldi   (turmeric)     the parent's voice and consent ("haan"), highlights
-    sindoor (vermilion)    stop ("ruko"), blocked actions and high-risk alerts, nothing else
-    neem    (leaf green)   done, verified, safe
-    kagaz   (paper)        the page
-
-  Motion: one orchestrated moment, the phones playing a real flow. No entrance animations,
-  no hover lifts. Motion that answers a tap is fine.
-
-  Spacing: an 8 px base (4 px half step). Type scale: 16, 18, 21, 24, 30, 36, 48, 60, 72, 96, 120.
-*/
+/* Makhan palette shared with the Android app. Charcoal marks Co-helper's actions,
+   butter yellow marks the parent's voice and consent. Red and green indicate state. */
 
 @layer tokens {
   :root {
-    /* Neel: indigo ink */
-    --neel-950: #10153a;
-    --neel-900: #161c47;
-    --neel-800: #1d2560;
-    --neel-700: #253075;
-    --neel-600: #34419a;
-    --neel-300: #a9b1e2;
-    --neel-200: #c9cfee;
-    --neel-100: #e3e6f6;
-    --neel-50: #f1f3fb;
+    --charcoal-950: #24221e;
+    --charcoal-900: #2e2b25;
+    --charcoal-800: #33302a;
+    --charcoal-700: #3f3b34;
+    --charcoal-600: #57534b;
+    --charcoal-300: #bcb6a8;
+    --charcoal-200: #dad6ca;
+    --charcoal-100: #e9e6df;
+    --charcoal-50: #f4f2ec;
 
-    /* Haldi: turmeric. Never use 500 or lighter as text on paper; use 700. */
-    --haldi-700: #8a5a00;
-    --haldi-500: #e9a81c;
-    --haldi-300: #f6cf6a;
-    --haldi-200: #f9de94;
-    --haldi-100: #fcefc9;
+    --yellow-700: #725300;
+    --yellow-500: #ffd23f;
+    --yellow-300: #ffdf75;
+    --yellow-200: #ffedab;
+    --yellow-100: #fff7d6;
 
     /* Sindoor: vermilion. Stop, blocked, high risk. */
-    --sindoor-700: #b3261e;
-    --sindoor-100: #f9e1de;
+    --sindoor-700: #b42318;
+    --sindoor-100: #fee4e2;
 
     /* Neem: leaf green. Done, verified. */
-    --neem-700: #2d6a4f;
-    --neem-100: #ddeee4;
+    --neem-700: #2f6b33;
+    --neem-100: #e6f3e3;
 
     /* Paper and ink */
-    --kagaz: #fffdf8;
+    --kagaz: #fbf8f4;
     --white: #ffffff;
-    --ink: #1c2038;
-    --ink-muted: #4a4f6a;
-    --rule: #e5e3dc;
+    --ink: #29241f;
+    --ink-muted: #5e544e;
+    --rule: #e6ddd4;
+    --rose-ink: #805249;
 
     /* The other apps drawn inside the phone mockups stay neutral, so the overlay stands out. */
     --app-bg: #f4f4f2;
@@ -66,16 +59,17 @@
     --app-line: #e2e2e0;
 
     /* Type */
-    --font-sans: "Anek Latin Variable", "Anek Devanagari Variable", "Anek Bangla Variable",
-      "Anek Tamil Variable", "Noto Sans", system-ui, sans-serif;
+    --font-sans: system-ui, "Segoe UI", Arial, sans-serif;
+    --font-indic: "Anek Devanagari Variable", "Anek Bangla Variable", "Anek Tamil Variable", var(--font-sans);
+    --font-display: "Instrument Serif", Baskerville, Georgia, serif;
 
-    --step--1: 1rem; /* 16 */
-    --step-0: clamp(1.125rem, 1.05rem + 0.33vw, 1.3125rem); /* 18 to 21: body */
-    --step-1: clamp(1.3125rem, 1.22rem + 0.4vw, 1.5rem); /* 21 to 24: lead */
+    --step--1: 0.9375rem;
+    --step-0: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+    --step-1: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
     --step-2: clamp(1.5rem, 1.36rem + 0.6vw, 1.875rem); /* 24 to 30: h3 */
-    --step-3: clamp(2.25rem, 1.9rem + 1.6vw, 3rem); /* 36 to 48: h2 */
+    --step-3: clamp(2.75rem, 2.2rem + 2.8vw, 5rem); /* section headings */
     --step-4: clamp(3rem, 2.4rem + 2.6vw, 4.5rem); /* 48 to 72: big numbers */
-    --step-5: clamp(3.75rem, 2.3rem + 6.3vw, 7.5rem); /* 60 to 120: display */
+    --step-5: clamp(3.5rem, 2.4rem + 5.1vw, 7.25rem); /* display */
 
     --wdth-display: 75%;
     --wdth-heading: 87.5%;
@@ -104,15 +98,16 @@
     --space-8: 4rem;
     --space-9: 6rem;
     --space-10: 8rem;
-    --space-section: clamp(4.5rem, 3rem + 6vw, 8rem);
+    --space-section: clamp(4rem, 2.6rem + 5.6vw, 7.25rem);
 
-    --container: 74rem; /* 1184 */
+    --container: 78rem;
     --gutter: clamp(1.25rem, 0.75rem + 2.2vw, 3rem);
 
     /* Shape: radius follows the object, not one value for everything */
     --radius-control: 12px;
     --radius-bubble: 20px;
-    --radius-panel: 6px;
+    --radius-panel: 20px;
+    --radius-stage: clamp(1.2rem, 2.8vw, 2.5rem);
     --radius-phone: 44px;
     --radius-screen: 34px;
 

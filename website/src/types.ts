@@ -15,11 +15,7 @@ export interface Source {
 
 export interface Site {
   name: string;
-  tagline: string;
-  taglineMeaning: string;
   subhead: string;
-  /** The tagline in Devanagari, shown under the Latin one. */
-  taglineScript: { text: string; lang: Lang };
   /** One sentence for the meta description and social cards. */
   description: string;
 }

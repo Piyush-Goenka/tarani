@@ -1,5 +1,5 @@
 // Every piece of copy on the page, every number and its source, in one file.
-// The product name is a placeholder. Change productName to update the page.
+// Change productName to update the website name and demo copy.
 // Rules: no em dash, no real people or contact details, no download link, no banned claims
 // (see content.test.ts). Translations other than Hindi are drafts that need a native speaker.
 
@@ -19,22 +19,18 @@ import type {
   TimelineEvent,
 } from "./types";
 
-const productName = "Co-helper";
+const productName = "Tarani";
 
 export const site: Site = {
   name: productName,
-  tagline: "Bolo, ho jayega.",
-  taglineMeaning: "Just say it. It gets done.",
   subhead:
-    `Your parent speaks in their own language. ${productName} does the task in the apps already on their phone, asks twice before anything final, and keeps the family in the loop.`,
-  taglineScript: { text: "बोलो, हो जाएगा।", lang: "hi" },
+    `${productName} lets parents book a ride, order groceries, or find their way by speaking in the language they use at home.`,
   description:
     `${productName} is a voice-first Android helper for older parents in India. They speak in their own language, and it books rides and groceries in their own apps, asking twice before anything final.`,
 };
 
 export const nav: NavLink[] = [
   { label: "How it works", href: "#how-it-works" },
-  { label: "See it work", href: "#see-it-work" },
   { label: "For families", href: "#families" },
   { label: "Safety", href: "#safety" },
 ];
@@ -42,10 +38,13 @@ export const nav: NavLink[] = [
 export const header = { skip: "Skip to content", navigation: "Sections" };
 
 export const hero = {
-  primaryCta: "See how it works",
-  primaryHref: "#how-it-works",
+  headline: "Everyday help,",
+  accent: "in their own words.",
+  primaryCta: "Try the demo",
+  primaryHref: "#see-it-work",
   demoCta: "Watch the 2-minute demo",
-  phoneCaption: `Asha asks for an auto in Hindi. ${site.name} books it with Cash after two yeses.`,
+  previewTitle: "A ride starts with a few words.",
+  previewCta: "Explore the demos",
 };
 
 export const problem = {
@@ -92,27 +91,6 @@ export const stats: Stat[] = [
     },
   },
 ];
-
-export const howItWorks = {
-  heading: "How it works",
-  steps: [
-    {
-      title: "Speak in your own language",
-      body: "Press the one big button and say what you need. No menus and no typing.",
-      example: { text: "हनुमान मंदिर जाना है, एक ऑटो बुला दो।", lang: "hi", gloss: "I need to go to Hanuman Mandir. Call me an auto." },
-    },
-    {
-      title: "Hear it back, then say “haan” twice",
-      body: `${site.name} reads the request back in your language. Before anything final, it asks twice and waits for your yes.`,
-      example: { text: "पक्का? हाँ बोलिए तो मैं आगे बढ़ूँ।", lang: "hi", gloss: "Are you sure? Say yes and I will go ahead." },
-    },
-    {
-      title: "Watch it happen. Your family hears too.",
-      body: "It does the task in your own apps while a banner shows each step. Then it tells your family.",
-      example: { text: "Ride booked: auto to Hanuman Mandir, ₹120, cash", lang: "en", gloss: "" },
-    },
-  ],
-};
 
 export const featuresSection = {
   heading: "What it does",
@@ -162,9 +140,9 @@ export const features: Feature[] = [
 ];
 
 export const seeItWork = {
-  heading: "See it work",
-  intro: "Follow a ride booking, a grocery order, or a missed reminder from the first request to the result.",
-  note: "Illustrated walkthroughs with example prices and times.",
+  heading: `See ${site.name} in action.`,
+  intro: "Follow a ride booking, a grocery order, or a missed medicine reminder from start to finish.",
+  note: "Sample walkthrough with example prices and times.",
   tabs: [
     { kind: "ride", label: "Ride (Hindi)" },
     { kind: "grocery", label: "Groceries (Bengali)" },
@@ -364,9 +342,9 @@ export const phoneLabels: Record<PhoneLang, PhoneLabels> = {
 };
 
 export const families = {
-  heading: "For families",
+  heading: "Stay close, even from far away.",
   intro:
-    "Install the same app on your own phone and choose family mode. You hear at once about what matters, and you can read the rest whenever you like.",
+    "Join family mode from your own phone to get important alerts and check in on how the day went.",
   points: [
     { title: "Alerts only for what matters", body: "A missed medicine, a scam message, or a payment screen it refused to touch." },
     { title: "A daily summary", body: "Everything else arrives once a day, in one short note." },
@@ -376,6 +354,7 @@ export const families = {
   notification: { app: site.name, title: `${site.name}: Asha`, body: "Missed medicine: BP ki dawai", time: "now" },
   timelineHeading: "Today",
   phoneHeading: "Family activity",
+  previewHeading: "Sample family activity",
   timeline: [
     { time: "8:20", text: "Missed medicine: BP ki dawai", risk: "high", note: "Alert sent to 2 family phones" },
     { time: "8:00", text: "Reminder: BP ki dawai", risk: "none" },
@@ -387,20 +366,19 @@ export const families = {
 };
 
 export const safety = {
-  heading: "The rules live in code, not in the AI",
-  intro: "The model understands the request and reads the screen. Fixed rules decide what it is allowed to do.",
+  heading: "Your parent stays in control.",
+  intro: "They choose what goes ahead and can stop a task whenever they want.",
   rules: [
-    { title: "Only apps on the list", body: "It works only inside a short list of apps and sites, such as Uber, Blinkit and Google Maps. It never opens WhatsApp, banking or UPI apps." },
-    { title: "No payment screens", body: "It only chooses Cash or Cash on Delivery. A screen that asks for a UPI PIN, an OTP, a CVV or a card number stops the task at once." },
-    { title: "A spending cap", body: "It refuses anything over ₹1,500 and tells the family. The family can change the limit." },
-    { title: "Two yeses before anything final", body: "Booking, ordering, submitting a form or placing a call needs two spoken or tapped yeses." },
-    { title: "Rehearsal mode", body: "On by default. It stops one tap before any final button, so a practice run never books a real ride." },
-    { title: "One word stops it", body: "Say “ruko” or press the stop button and the task ends straight away." },
-  ],
-  privacyHeading: "Privacy",
-  privacy: [
-    "Your parent sees the same log the family sees.",
-    "Family members join with the code or link shown on your parent's phone at setup.",
+    { icon: "twice", title: "Two confirmations", body: `${site.name} asks twice before booking, ordering, submitting a form, or placing a call.` },
+    { icon: "money", title: "Cash only", body: "Rides use cash and shopping uses cash on delivery. A screen asking for a PIN, OTP or card number stops the task." },
+    { icon: "stop", title: "Stop at any time", body: "Say “ruko” or tap the stop button to end the task immediately." },
+  ] as const,
+  questionsHeading: "Common questions",
+  questions: [
+    { question: `Which apps does ${site.name} use?`, answer: "It works inside supported apps such as Uber, Blinkit and Google Maps. It stays out of banking and UPI apps." },
+    { question: "Can I set a spending limit?", answer: `Yes. The default is ₹1,500. If an order or ride goes above the limit, ${site.name} stops and alerts the family.` },
+    { question: "Can my parent practise first?", answer: "Yes. Rehearsal mode is on by default. It stops before the final button, so a practice run never places an order or books a ride." },
+    { question: "Who can see the activity log?", answer: "Your parent and family members who join using the code or link from your parent's phone can see the same activity log." },
   ],
 };
 
@@ -441,18 +419,6 @@ export const comparison: Comparison[] = [
   },
 ];
 
-export const builtWith = {
-  heading: "Built with",
-  items: [
-    { name: "Wispr Flow", role: `We planned and built ${site.name} by voice with Flow, and the parent's text box accepts Flow dictation.` },
-    { name: "Claude Sonnet 5.5", role: "Understands each request and plans the steps. The safety rules sit outside the model." },
-    { name: "ElevenLabs", role: "Speech to text that detects the language, and the voice that answers in it." },
-    { name: "Supabase", role: "Server functions that hold every key, and the family log." },
-    { name: "Firebase Cloud Messaging", role: "Push alerts to family phones." },
-  ],
-  hackathon: "Made for India Runs on Voice, the Wispr Flow hackathon.",
-};
-
 export const roadmapSection = {
   heading: "What comes next",
 };
@@ -466,9 +432,24 @@ export const roadmap: string[] = [
 ];
 
 export const footer = {
-  prototypeNote: `${site.name} is a hackathon prototype. It runs on the team's own test phones and is not on the Play Store.`,
-  sourcesHeading: "Sources",
+  closingHeading: "Try a demo in your language.",
+  navigation: "Footer",
 };
+
+export const pages = {
+  home: { path: "/", title: "Voice help for older adults", description: site.description },
+  project: { path: "/project/", title: "Project details", description: `Explore what ${site.name} does, the research behind it, and what's next.` },
+  sources: { path: "/sources/", title: "Sources", description: `References for the research and comparisons on ${site.name}.` },
+} as const;
+
+export type SitePage = keyof typeof pages;
+
+export function pageForPath(path: string): SitePage {
+  const route = `${path.replace(/\/index\.html$/, "").replace(/\/+$/, "")}/`;
+  if (route === pages.project.path) return "project";
+  if (route === pages.sources.path) return "sources";
+  return "home";
+}
 
 export const links: Links = {
   demoVideoUrl: null,
@@ -490,7 +471,6 @@ export const allContent = {
   hero,
   problem,
   stats,
-  howItWorks,
   featuresSection,
   features,
   seeItWork,
@@ -502,10 +482,10 @@ export const allContent = {
   safety,
   comparisonSection,
   comparison,
-  builtWith,
   roadmapSection,
   roadmap,
   footer,
+  pages,
   links,
   sources,
 };

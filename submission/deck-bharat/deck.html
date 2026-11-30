@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sahay Pitch Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Yatra+One&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F6EEDF; --cream2:#EFE3CC; --indigo:#22235A; --indigo2:#2E3075;
+  --terra:#B4532F; --turmeric:#E0A030; --leaf:#4C7A3B; --ink:#2A2320; --muted:#6E6155;
+  --dash:rgba(180,83,47,.38);
+  --display:'Tiro Devanagari Hindi', Georgia, serif;
+  --accent:'Yatra One', serif;
+  --body:'Mukta', system-ui, sans-serif;
+}
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#d9cfbf;font-family:var(--body);color:var(--ink)}
+.slide{width:1280px;height:720px;position:relative;overflow:hidden;background:var(--cream);margin:0 auto 32px}
+@media print{body{background:var(--cream)}.slide{margin:0;break-after:page}}
+body.single{background:var(--cream)}
+body.single .slide{margin:0;display:none}
+body.single .slide.on{display:block}
+
+.border-band{position:absolute;left:0;right:0;bottom:0;height:10px;
+  background:
+   linear-gradient(45deg,transparent 35%,var(--turmeric) 35% 65%,transparent 65%) 0 0/20px 10px,
+   linear-gradient(-45deg,transparent 35%,var(--turmeric) 35% 65%,transparent 65%) 0 0/20px 10px,
+   var(--indigo)}
+.tag{font:600 12px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--terra)}
+.head{position:absolute;left:72px;right:72px;top:48px}
+h2{font:400 42px/1.08 var(--display);color:var(--indigo);margin-top:12px}
+h2 em{color:var(--terra);font-style:italic}
+.foot{position:absolute;left:72px;right:72px;bottom:24px;display:flex;justify-content:space-between;align-items:baseline;font:500 13px/1 var(--body);color:var(--muted);letter-spacing:.04em}
+.foot b{font-family:var(--accent);font-weight:400;color:var(--indigo);font-size:15px;letter-spacing:0}
+.foot .pg{font:400 17px/1 var(--display);color:var(--terra);letter-spacing:.02em}
+.src{font:500 10px/1.3 var(--body);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:8px}
+.src i{font-style:normal;color:var(--terra)}
+
+/* ---------- 1 title ---------- */
+.s1 .left{position:absolute;left:72px;top:64px;width:640px}
+.s1 h1{font:400 160px/0.9 var(--display);color:var(--indigo);letter-spacing:-.02em;margin-top:30px}
+.s1 .deva{font:400 46px/1 var(--accent);color:var(--terra);margin-top:6px;display:flex;align-items:center;gap:16px}
+.s1 .deva small{font:500 15px/1.3 var(--body);color:var(--muted);letter-spacing:.02em}
+.s1 .pitch{font:400 29px/1.28 var(--display);color:var(--ink);margin-top:32px;max-width:610px}
+.s1 .pitch em{color:var(--terra);font-style:italic}
+.s1 .right{position:absolute;right:0;top:0;bottom:0;width:470px;background:var(--indigo);color:var(--cream);padding:0 56px;display:flex;flex-direction:column;justify-content:center}
+.s1 .right::before{content:"";position:absolute;inset:0;opacity:.09;
+  background-image:radial-gradient(circle at 12px 12px,var(--turmeric) 2px,transparent 2.5px);background-size:24px 24px}
+.bubble{position:relative;border:1.5px dashed rgba(246,238,223,.55);border-radius:22px;padding:18px 24px;font:400 21px/1.35 var(--display)}
+.bubble .who{display:block;font:600 11px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--turmeric);margin-bottom:10px}
+.bubble.her{border-bottom-left-radius:4px;margin-right:30px}
+.bubble.app{border-style:solid;border-color:transparent;background:var(--indigo2);border-bottom-right-radius:4px;margin-left:30px;margin-top:20px}
+.haan{position:relative;margin-top:26px;display:flex;align-items:center;gap:18px}
+.haan span{font:400 92px/1 var(--accent);color:var(--turmeric)}
+.haan p{font:400 17px/1.35 var(--body);color:rgba(246,238,223,.82);max-width:210px}
+.haan p .who{display:block;font:600 11px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--turmeric);margin-bottom:6px}
+.s1 .team{position:absolute;left:72px;bottom:28px;width:640px;border-top:2px dashed var(--dash);padding-top:16px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font:500 14px/1.3 var(--body);color:var(--muted)}
+.s1 .team b{font:400 17px/1.2 var(--accent);color:var(--indigo)}
+.s1 .team .links{grid-column:1/-1;color:var(--indigo);font-weight:600;letter-spacing:.02em}
+.s1 .team .links span{color:var(--terra);margin:0 10px}
+
+/* ---------- 2 problem ---------- */
+.s2 .grid{position:absolute;left:72px;right:72px;top:168px;display:grid;grid-template-columns:1.2fr 1fr 1fr 1.08fr}
+.cell{padding:0 26px;border-left:2px dashed var(--dash)}
+.cell:first-child{padding-left:0;border-left:0}
+.big{font:400 96px/0.86 var(--display);color:var(--indigo);letter-spacing:-.03em;white-space:nowrap}
+.big sup{font-size:.36em;vertical-align:top;position:relative;top:.25em;margin-left:4px;color:var(--terra);letter-spacing:0}
+.big .of{font-size:.42em;color:var(--muted);letter-spacing:0;margin:0 6px}
+.cap{font:400 17px/1.35 var(--body);color:var(--ink);margin-top:14px}
+.cap b{font-weight:600}
+.growth{margin-top:18px}
+.bar{display:flex;align-items:center;gap:10px;margin-top:9px;font:600 13px/1 var(--body);color:var(--muted)}
+.bar i{display:block;height:24px;border-radius:3px}
+.bar .y{width:36px}
+.bar .v{font:400 20px/1 var(--display);color:var(--ink)}
+.b22 i{width:86px;background:var(--turmeric)}
+.b50 i{width:200px;background:var(--terra)}
+.people{display:flex;gap:9px;margin-top:20px}
+.p{width:34px;height:56px;position:relative;color:rgba(34,35,90,.16)}
+.p::before{content:"";position:absolute;left:9px;top:0;width:16px;height:16px;border-radius:50%;background:currentColor}
+.p::after{content:"";position:absolute;left:2px;top:20px;width:30px;height:36px;border-radius:15px 15px 6px 6px;background:currentColor}
+.p.on{color:var(--leaf)}
+.p.on.t{color:var(--terra)}
+.mini + .mini{margin-top:22px;padding-top:20px;border-top:2px dashed var(--dash)}
+.mini .num{font:400 50px/0.9 var(--display);color:var(--terra);letter-spacing:-.02em;white-space:nowrap}
+.mini .num small{font-size:.5em;letter-spacing:0;margin-left:3px}
+.mini .cap{font-size:15px;margin-top:8px}
+.s2 .quote{position:absolute;left:72px;right:72px;bottom:108px;display:flex;align-items:center;gap:22px}
+.s2 .quote .q{font:400 30px/1 var(--display);font-style:italic;color:var(--terra);white-space:nowrap}
+.s2 .quote .line{flex:1;border-top:2px dashed rgba(180,83,47,.45)}
+.s2 .quote p{font:400 16px/1.35 var(--body);color:var(--muted);max-width:360px}
+
+/* ---------- 3 who + compare ---------- */
+.who3{position:absolute;left:72px;right:72px;top:150px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pcard{background:var(--cream2);border-radius:14px;padding:16px 20px 14px;border-top:4px solid var(--indigo)}
+.pcard.c2{border-top-color:var(--terra)}
+.pcard.c3{border-top-color:var(--leaf)}
+.pcard h3{font:400 23px/1.1 var(--display);color:var(--indigo)}
+.pcard .sub{font:600 12px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--terra);margin-top:6px}
+.pcard p{font:400 15px/1.35 var(--body);color:var(--ink);margin-top:8px}
+.pcard .stat{font:400 15px/1.3 var(--body);margin-top:8px;padding-top:8px;border-top:1.5px dashed var(--dash)}
+.pcard .stat b{font:400 20px/1 var(--display);color:var(--terra);margin-right:4px}
+table.cmp{position:absolute;left:72px;right:72px;top:378px;width:1136px;border-collapse:collapse;font:400 15px/1.25 var(--body)}
+.cmp th{font:600 11.5px/1.2 var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 12px 8px;vertical-align:bottom}
+.cmp td{padding:7px 12px;border-top:1.5px dashed var(--dash);color:var(--ink)}
+.cmp td:first-child{font-weight:600;color:var(--indigo);width:210px}
+.cmp th:first-child,.cmp td:first-child{padding-left:0}
+.cmp .no{color:var(--muted)}
+.cmp .no::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--muted);margin-right:8px;vertical-align:1px}
+.cmp .yes::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--leaf);margin-right:8px;vertical-align:1px}
+.cmp tr.us td{background:var(--indigo);color:var(--cream);border-top:0;padding-top:10px;padding-bottom:10px}
+.cmp tr.us td:first-child{color:var(--turmeric);font:400 20px/1 var(--accent);padding-left:14px;border-radius:10px 0 0 10px}
+.cmp tr.us td:last-child{border-radius:0 10px 10px 0}
+.cmp tr.us .yes::before{background:var(--turmeric)}
+
+/* ---------- 4 how ---------- */
+.flow{position:absolute;left:72px;right:72px;top:170px;display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.flow::before{content:"";position:absolute;left:40px;right:180px;top:31px;border-top:2px dashed var(--terra);opacity:.6}
+.step{position:relative;padding-right:22px}
+.step .n{width:62px;height:62px;border-radius:50%;background:var(--indigo);color:var(--turmeric);font:400 30px/66px var(--display);text-align:center}
+.step.hn .n{background:var(--turmeric);color:var(--indigo);font:400 30px/66px var(--accent)}
+.step h3{font:400 22px/1.15 var(--display);color:var(--indigo);margin-top:14px}
+.step p{font:400 15px/1.38 var(--body);color:var(--ink);margin-top:6px}
+.step q{display:block;font:400 15.5px/1.3 var(--display);font-style:italic;color:var(--terra);margin-top:8px;quotes:"\201C" "\201D"}
+.tasks{position:absolute;left:72px;right:72px;top:448px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.task{border:1.5px dashed var(--leaf);border-radius:14px;padding:14px 18px;background:rgba(76,122,59,.07)}
+.task h4{font:600 17px/1.2 var(--body);color:var(--indigo)}
+.task p{font:400 14.5px/1.35 var(--body);color:var(--muted);margin-top:4px}
+.note{position:absolute;left:72px;right:72px;top:578px;display:flex;gap:14px;align-items:flex-start;font:400 15px/1.4 var(--body);color:var(--ink)}
+.note b{font-weight:600;color:var(--indigo)}
+.note .pill{flex:none;font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--cream);background:var(--terra);border-radius:999px;padding:7px 12px;margin-top:1px}
+
+/* ---------- 5 safety ---------- */
+.s5 .left{position:absolute;left:72px;top:48px;width:640px}
+.s5 h2{font-size:37px}
+.s5 .lede{font:400 16px/1.4 var(--body);color:var(--ink);margin-top:10px}
+.rules{list-style:none;margin-top:14px}
+.rules li{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;padding:6px 0;border-top:1.5px dashed var(--dash)}
+.rules li:last-child{border-bottom:1.5px dashed var(--dash)}
+.rules .n{grid-row:span 2;width:36px;height:36px;border-radius:50%;background:var(--indigo);color:var(--turmeric);font:400 19px/39px var(--display);text-align:center}
+.rules h3{font:600 16.5px/1.2 var(--body);color:var(--indigo)}
+.rules p{font:400 14px/1.3 var(--body);color:var(--muted)}
+.s5 .stage{position:absolute;right:0;top:0;bottom:0;width:520px;background:var(--cream2)}
+.s5 .stage::before{content:"";position:absolute;inset:0;opacity:.5;
+  background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(180,83,47,.12) 22px 23px)}
+.phones{position:absolute;left:0;right:0;top:44px;display:flex;justify-content:center;gap:22px}
+.ph{width:220px}
+.phone{width:220px;height:470px;padding:8px;border-radius:34px;background:#1b1b2e;box-shadow:0 24px 50px -18px rgba(34,35,90,.55),0 0 0 2px #3a3a55 inset}
+.phone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:27px}
+.ph .pc{position:relative;font:400 14px/1.35 var(--body);color:var(--ink);margin-top:14px}
+.ph .pc b{display:block;font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--terra);margin-bottom:5px}
+.stage .demo{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:500 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.s5 .foot{right:592px}
+
+/* ---------- 6 architecture ---------- */
+.arch{position:absolute;left:72px;top:150px;width:1136px;height:300px}
+.arch svg{position:absolute;inset:0;overflow:visible}
+.box{position:absolute;border-radius:14px;padding:14px 18px}
+.box h3{font:400 21px/1.1 var(--display)}
+.box .k{font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.box ul{list-style:none;margin-top:8px;font:400 14px/1.45 var(--body)}
+.box li::before{content:"·";color:var(--turmeric);font-weight:700;margin-right:7px}
+.bx-phone{left:0;top:0;width:330px;height:300px;background:var(--indigo);color:var(--cream)}
+.bx-phone .k{color:var(--turmeric)}
+.bx-phone .tech{position:absolute;left:18px;bottom:14px;font:500 12px/1 var(--body);color:rgba(246,238,223,.65)}
+.bx-supa{left:410px;top:30px;width:300px;height:240px;background:var(--cream2);border:2px solid var(--leaf)}
+.bx-supa .k{color:var(--leaf)}
+.bx-supa h3{color:var(--indigo)}
+.bx-supa ul{color:var(--ink)}
+.bx-supa li::before{color:var(--leaf)}
+.svc{left:800px;width:336px;height:62px;background:var(--cream);border:1.5px dashed var(--terra);display:flex;align-items:center;gap:12px;padding:0 16px}
+.svc .k{margin:0;color:var(--terra);width:74px;flex:none}
+.svc span{font:400 15px/1.25 var(--body);color:var(--ink)}
+.svc span b{font-weight:600;color:var(--indigo)}
+.svc.fam{border:0;background:var(--terra)}
+.svc.fam .k,.svc.fam span,.svc.fam span b{color:var(--cream)}
+.alabel{position:absolute;font:600 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.s6 .bottom{position:absolute;left:72px;right:72px;top:478px;display:grid;grid-template-columns:1fr 1.25fr;gap:40px}
+.s6 .bottom h4{font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--terra);margin-bottom:10px}
+.langs{display:flex;flex-wrap:wrap;gap:7px}
+.langs span{font:500 14px/1 var(--body);color:var(--indigo);padding:7px 11px;border:1.5px dashed var(--leaf);border-radius:999px;background:rgba(76,122,59,.07)}
+.langs + p{font:400 13.5px/1.35 var(--body);color:var(--muted);margin-top:10px}
+.proof{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px}
+.proof div{padding-top:2px}
+.proof .num{font:400 40px/1 var(--display);color:var(--indigo)}
+.proof .num small{font-size:.42em;color:var(--terra);margin-left:4px}
+.proof p{font:400 13.5px/1.35 var(--body);color:var(--ink);margin-top:2px}
+.proof .wide{grid-column:1/-1;margin-top:12px;padding-top:10px;border-top:1.5px dashed var(--dash);font:400 14px/1.4 var(--body)}
+.proof code{font:600 13px/1 ui-monospace,Menlo,monospace;background:var(--cream2);color:var(--indigo);padding:3px 6px;border-radius:5px}
+
+/* ---------- 7 impact + roadmap ---------- */
+.day{position:absolute;left:72px;top:156px;width:560px}
+.day .row{display:grid;grid-template-columns:118px 1fr;gap:14px;padding:11px 0;border-top:1.5px dashed var(--dash)}
+.day .row h3{font:400 22px/1.1 var(--display);color:var(--terra)}
+.day .row p{font:400 15px/1.4 var(--body);color:var(--ink)}
+.day .row p q{font-family:var(--display);font-style:italic;color:var(--indigo)}
+.scam{position:absolute;left:72px;top:440px;width:560px;background:var(--indigo);color:var(--cream);border-radius:14px;padding:16px 22px;display:grid;grid-template-columns:auto 1fr;gap:4px 20px;align-items:center}
+.scam .num{grid-row:span 2;font:400 44px/1 var(--display);color:var(--turmeric);white-space:nowrap}
+.scam .num small{display:block;font:500 11px/1.3 var(--body);letter-spacing:.06em;text-transform:uppercase;color:rgba(246,238,223,.72);margin-top:4px}
+.scam p{font:400 14.5px/1.38 var(--body)}
+.scam .src{color:rgba(246,238,223,.6);margin-top:0}
+.scam .src i{color:var(--turmeric)}
+.road{position:absolute;left:676px;right:72px;top:156px;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.road .col{padding:0 16px;border-left:2px dashed var(--dash)}
+.road .col:first-child{padding-left:0;border-left:0}
+.road h3{font:400 24px/1 var(--display);color:var(--indigo);display:flex;align-items:baseline;gap:8px}
+.road h3 span{font:600 10.5px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.road ul{list-style:none;margin-top:12px}
+.road li{font:400 14.5px/1.32 var(--body);color:var(--ink);padding:7px 0;border-top:1px solid rgba(110,97,85,.18)}
+.road .now li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--leaf);margin-right:7px;vertical-align:1px}
+.close{position:absolute;left:72px;right:72px;bottom:66px;display:flex;align-items:center;gap:24px}
+.close p{font:400 25px/1.3 var(--display);font-style:italic;color:var(--indigo)}
+.close p em{color:var(--terra)}
+.close .line{flex:none;width:60px;border-top:2px dashed var(--terra)}
+
+
+/* ---------- 7 dependencies ---------- */
+table.dep{position:absolute;left:72px;top:150px;width:1136px;border-collapse:collapse;font:400 14.5px/1.32 var(--body)}
+.dep th{font:600 11.5px/1.2 var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 14px 8px;vertical-align:bottom}
+.dep td{padding:10px 14px;border-top:1.5px dashed var(--dash);vertical-align:top;color:var(--ink)}
+.dep th:first-child,.dep td:first-child{padding-left:0}
+.dep td:first-child{width:250px}
+.dep td:first-child b{display:block;font:400 19px/1.15 var(--display);color:var(--indigo)}
+.dep td:first-child span{font:500 12.5px/1.3 var(--body);color:var(--muted)}
+.dep td.risk{color:var(--terra)}
+.dep .free{color:var(--leaf);font-weight:600}
+.mitig{position:absolute;left:72px;right:72px;top:540px;display:flex;gap:14px;align-items:flex-start;font:400 15px/1.4 var(--body)}
+.mitig b{font-weight:600;color:var(--indigo)}
+.mitig .pill{flex:none;font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--cream);background:var(--leaf);border-radius:999px;padding:7px 12px;margin-top:1px}
+
+/* ---------- 8 market + launch ---------- */
+.mkt{position:absolute;left:72px;top:150px;width:420px}
+.mkt h4,.launch h4{font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--terra);margin-bottom:10px}
+.tier{padding:10px 0;border-top:1.5px dashed var(--dash)}
+.tier .num{font:400 38px/1 var(--display);color:var(--indigo);white-space:nowrap}
+.tier .num small{font:600 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-left:10px}
+.tier .fill{height:10px;border-radius:3px;background:var(--turmeric);margin:6px 0 6px}
+.tier p{font:400 14.5px/1.3 var(--body)}
+.tier .est{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--terra)}
+.launch{position:absolute;left:540px;right:72px;top:150px}
+.phase{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:8px 0;border-top:1.5px dashed var(--dash)}
+.phase .n{width:36px;height:36px;border-radius:50%;background:var(--indigo);color:var(--turmeric);font:400 19px/39px var(--display);text-align:center}
+.phase h3{font:600 16px/1.2 var(--body);color:var(--indigo)}
+.phase h3 span{font-weight:500;color:var(--muted);margin-left:6px}
+.phase p{font:400 14px/1.35 var(--body);color:var(--ink);margin-top:2px}
+.l3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.l3 div{background:var(--cream2);border-radius:12px;padding:12px 14px}
+.l3 h5{font:600 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--terra);margin-bottom:6px}
+.l3 p{font:400 13.5px/1.35 var(--body);color:var(--ink)}
+.l3 b{font:400 19px/1.1 var(--display);color:var(--indigo);display:block;margin-bottom:3px}
+
+/* ---------- 8 references ---------- */
+.refs{position:absolute;left:72px;right:72px;top:150px;columns:2;column-gap:48px;list-style:none}
+.refs li{break-inside:avoid;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:9px 0;border-top:1.5px dashed var(--dash)}
+.refs .n{font:400 20px/1.1 var(--display);color:var(--terra)}
+.refs h4{font:600 14.5px/1.3 var(--body);color:var(--indigo)}
+.refs p{font:400 13px/1.3 var(--body);color:var(--muted)}
+.refs a{display:block;font:400 11.5px/1.3 ui-monospace,Menlo,monospace;color:var(--ink);text-decoration:none;word-break:break-all;margin-top:2px}
+.s8 .border-band{bottom:0}
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide s1">
+  <div class="left">
+    <div class="tag">India Runs on Voice &middot; Build for Bharat</div>
+    <h1>Sahay</h1>
+    <div class="deva">सहाय <small>help, from someone<br>who stays beside you</small></div>
+    <p class="pitch">Our parents say the errand out loud. Sahay does it inside the apps already on their phone, asks twice before anything that costs money, <em>and the family sees every step.</em></p>
+  </div>
+  <div class="team">
+    <b>Team WeWin</b><span>Vansh Chitransh &middot; Piyush Goenka</span>
+    <div class="links">tarani.io<span>/</span>github.com/Piyush-Goenka/tarani</div>
+  </div>
+  <div class="right">
+    <div class="bubble her"><span class="who">Maa</span>Hanuman Mandir jaana hai, ek auto bula do.</div>
+    <div class="bubble app"><span class="who">Sahay reads it back</span>Hanuman Mandir ke liye auto, paise cash mein. Book karun?</div>
+    <div class="haan"><span>हाँ</span><p><span class="who">Maa</span>Then the auto is booked, cash, and her son sees it in the log.</p></div>
+    <div class="border-band"></div>
+  </div>
+</section>
+
+<!-- 2. Problem in numbers -->
+<section class="slide s2">
+  <div class="head">
+    <div class="tag">The problem, in numbers</div>
+    <h2>India is ageing fast, <em>and the phone wasn't built for it.</em></h2>
+  </div>
+  <div class="grid">
+    <div class="cell">
+      <div class="big">149<sup>M</sup></div>
+      <p class="cap"><b>Indians are 60 or older</b> (2022). By 2050 it is 347 million, about 1 in 5 Indians.</p>
+      <div class="growth">
+        <div class="bar b22"><span class="y">2022</span><i></i><span class="v">149M</span></div>
+        <div class="bar b50"><span class="y">2050</span><i></i><span class="v">347M</span></div>
+      </div>
+      <div class="src"><i>[1]</i> UNFPA India Ageing Report 2023</div>
+    </div>
+    <div class="cell">
+      <div class="big">2<span class="of">in</span>5</div>
+      <p class="cap"><b>over-60s can use the internet</b> at all, on any device.</p>
+      <div class="people"><i class="p on"></i><i class="p on"></i><i class="p"></i><i class="p"></i><i class="p"></i></div>
+      <div class="src"><i>[2]</i> NSS CMS Telecom 2025, via ThePrint</div>
+    </div>
+    <div class="cell">
+      <div class="big">1<span class="of">in</span>5</div>
+      <p class="cap"><b>live alone or only with a spouse.</b> The kids moved away for work.</p>
+      <div class="people"><i class="p on t"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i></div>
+      <div class="src"><i>[1]</i> UNFPA India Ageing Report 2023</div>
+    </div>
+    <div class="cell">
+      <div class="mini">
+        <div class="num">&#8377;1,935<small>cr</small></div>
+        <p class="cap"><b>lost to digital-arrest scams</b> in 2024, across 1.23 lakh cases (all ages).</p>
+        <div class="src"><i>[3]</i> MHA in Rajya Sabha, via The Wire</div>
+      </div>
+      <div class="mini">
+        <div class="num">29<small>lakh+</small></div>
+        <p class="cap"><b>calls to ELDERLINE 14567</b> since Oct 2021. Older people already ask for help by voice.</p>
+        <div class="src"><i>[4]</i> PIB, Sep 2026</div>
+      </div>
+    </div>
+  </div>
+  <div class="quote">
+    <span class="q">&ldquo;Beta, cab kaise book karte hain?&rdquo;</span>
+    <span class="line"></span>
+    <p>Every one of us has got this call. The app is already on her phone. The screen is the wall.</p>
+  </div>
+  <div class="foot"><span><b>Sahay</b> &nbsp;Team WeWin</span><span class="pg">२</span></div>
+</section>
+
+<!-- 3. Who + why tools fail -->
+<section class="slide s3">
+  <div class="head">
+    <div class="tag">Who it is for</div>
+    <h2>Two people in every story. <em>One of them is far away.</em></h2>
+  </div>
+  <div class="who3">
+    <div class="pcard">
+      <h3>The parent</h3><div class="sub">60+, speaks her own language</div>
+      <p>Uber, Blinkit and Maps are on her phone. English and tiny icons are not her thing, and one wrong tap feels like losing money.</p>
+    </div>
+    <div class="pcard c2">
+      <h3>The child</h3><div class="sub">In another city, or abroad</div>
+      <p>The family's tech support, over the phone. Can't see her screen, so worries about every payment.</p>
+      <div class="stat"><b>1.78 cr</b>NRIs live abroad <span class="src" style="display:inline"><i>[5]</i> MEA, Jan 2026</span></div>
+    </div>
+    <div class="pcard c3">
+      <h3>The next wave</h3><div class="sub">40s and 50s, first-time users</div>
+      <p>Shopkeepers, drivers, homemakers who only ever learned WhatsApp.</p>
+      <div class="stat"><b>24.7%</b>of Indians 15+ are computer literate <span class="src" style="display:inline"><i>[6]</i> NSS 78th round</span></div>
+    </div>
+  </div>
+  <table class="cmp">
+    <tr><th>What she can try today</th><th>Speaks her language</th><th>Finishes the task in the app</th><th>Family sees it</th><th>Hard stop on money screens</th></tr>
+    <tr><td>&ldquo;Hey Google&rdquo;</td><td class="yes">Yes</td><td class="no">Opens the app, then she's alone</td><td class="no">No</td><td class="no">No</td></tr>
+    <tr><td>ChatGPT, Gemini apps</td><td class="yes">Yes</td><td class="no">Explains, doesn't do it</td><td class="no">No</td><td class="no">Up to the model</td></tr>
+    <tr><td>A paid helper</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">Only if you ask</td><td class="no">On trust</td></tr>
+    <tr><td>Calling the child</td><td class="yes">Yes</td><td class="no">Slowly, when he's free</td><td class="yes">Yes</td><td class="no">If he catches it</td></tr>
+    <tr class="us"><td>Sahay</td><td class="yes">11 languages</td><td class="yes">Yes, in her own apps</td><td class="yes">Every step, tamper-evident</td><td class="yes">Yes, in code</td></tr>
+  </table>
+  <div class="foot"><span><b>Sahay</b> &nbsp;Team WeWin</span><span class="pg">३</span></div>
+</section>
+
+<!-- 4. How it works -->
+<section class="slide s4">
+  <div class="head">
+    <div class="tag">The solution: how Sahay works</div>
+    <h2>One big button. <em>She talks, it does.</em></h2>
+  </div>
+  <div class="flow">
+    <div class="step"><div class="n">१</div><h3>She speaks</h3><p>Taps the mic and asks in her own language.</p><q>Hanuman Mandir jaana hai.</q></div>
+    <div class="step"><div class="n">२</div><h3>Sahay reads it back</h3><p>Same language, with Misheard, Yes and No buttons.</p><q>Hanuman Mandir ke liye auto. Theek hai?</q></div>
+    <div class="step hn"><div class="n">हाँ</div><h3>She says &ldquo;haan&rdquo;</h3><p>Spoken or tapped. Anything that costs money needs a second yes, after she hears the cash fare.</p></div>
+    <div class="step"><div class="n">४</div><h3>It does the errand</h3><p>Taps through Uber, Blinkit or Maps on her phone, saying each step out loud.</p></div>
+    <div class="step"><div class="n">५</div><h3>Family sees it</h3><p>Every step lands in the family log. Push alerts only for risks.</p></div>
+  </div>
+  <div class="tasks">
+    <div class="task"><h4>Ride</h4><p>Uber, Ola or Rapido auto, paid in cash</p></div>
+    <div class="task"><h4>Groceries</h4><p>Blinkit or Zepto, Cash on Delivery only</p></div>
+    <div class="task"><h4>Metro route</h4><p>Which line, where to change, read from Google Maps</p></div>
+    <div class="task"><h4>Medicine reminder</h4><p>&ldquo;Dawai li aapne?&rdquo; at the time the family sets</p></div>
+  </div>
+  <div class="note"><span class="pill">Rehearsal mode</span><p>On by default. Sahay goes through the whole flow and <b>stops one tap before the real booking</b>, so a family can try it safely first.</p></div>
+  <div class="foot"><span><b>Sahay</b> &nbsp;Team WeWin</span><span class="pg">४</span></div>
+</section>
+
+<!-- 5. Family + safety + proof -->
+<section class="slide s5">
+  <div class="left">
+    <div class="tag">The family layer and the safety rules</div>
+    <h2>Her independence, <em>his peace of mind.</em></h2>
+    <p class="lede">Family joins with a 6-character code and sees a live log on phone or web. The rules are in code, outside the model, so no prompt can talk Sahay past them.</p>
+    <ul class="rules">
+      <li><span class="n">१</span><h3>Two yeses</h3><p>Any ride, order, booking, message or call needs two &ldquo;haan&rdquo;.</p></li>
+      <li><span class="n">२</span><h3>Cash only</h3><p>Cash rides, Cash on Delivery groceries. Over the family's cap (&#8377;1,500 default) is blocked.</p></li>
+      <li><span class="n">३</span><h3>No money screens</h3><p>A UPI PIN, OTP, CVV or card screen stops the step.</p></li>
+      <li><span class="n">४</span><h3>A fixed list of apps</h3><p>Ride, grocery, Maps, the 1930 and 14567 helplines. Never WhatsApp, UPI or banking.</p></li>
+      <li><span class="n">५</span><h3>A log nobody can quietly edit</h3><p>Every step is hash-chained. Change one entry and the dashboard says so.</p></li>
+      <li><span class="n">६</span><h3>Alerts only for risks</h3><p>Payment screen, over the cap, missed medicine, likely scam. Plus one daily digest.</p></li>
+      <li><span class="n">७</span><h3>&ldquo;Ruko&rdquo; stops it</h3><p>One word, or the stop button, ends any task.</p></li>
+    </ul>
+  </div>
+  <div class="stage">
+    <div class="phones">
+      <div class="ph"><div class="phone"><img src="assets/feed.png" alt="Family view on a phone: the day's log with medicines, a COD grocery order and a cash auto ride"></div>
+        <p class="pc"><b>The day's log</b>Medicines, a COD grocery order, a cash auto ride.</p></div>
+      <div class="ph"><div class="phone"><img src="assets/tamper.png" alt="Family view after entry #2 was edited: a red Log changed banner"></div>
+        <p class="pc"><b>Someone edits entry #2</b>The badge flips to &ldquo;Log changed at #2&rdquo;.</p></div>
+    </div>
+    <div class="demo">Family dashboard &middot; demo data</div>
+  </div>
+  <div class="foot"><span><b>Sahay</b> &nbsp;Team WeWin</span><span class="pg">५</span></div>
+</section>
+
+<!-- 6. Under the hood -->
+<section class="slide s6">
+  <div class="head">
+    <div class="tag">Under the hood</div>
+    <h2>Brains on the server, <em>hands on the phone.</em></h2>
+  </div>
+  <div class="arch">
+    <svg viewBox="0 0 1136 300" width="1136" height="300">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B4532F"/></marker></defs>
+      <g stroke="#B4532F" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#ah)">
+        <path d="M334 150 L404 150"/>
+        <path d="M714 150 C760 150 756 39 794 39"/>
+        <path d="M714 150 C760 150 760 113 794 113"/>
+        <path d="M714 150 C760 150 760 187 794 187"/>
+        <path d="M714 150 C760 150 756 261 794 261"/>
+      </g>
+    </svg>
+    <div class="alabel" style="left:340px;top:126px">HTTPS</div>
+    <div class="box bx-phone">
+      <div class="k">Parent's phone &middot; Android</div>
+      <h3>The Sahay app</h3>
+      <ul>
+        <li>Big mic, read-back, Yes / No</li>
+        <li>Rules engine + consent gate</li>
+        <li>AccessibilityService reads the screen and taps</li>
+        <li>Scripted flows: ride, grocery, Maps, scam check</li>
+        <li>LLM agent loop for everything else</li>
+        <li>Reminders + offline log queue</li>
+      </ul>
+      <div class="tech">Kotlin, Jetpack Compose, Android 10+</div>
+    </div>
+    <div class="box bx-supa">
+      <div class="k">Supabase</div>
+      <h3>10 Edge Functions</h3>
+      <ul>
+        <li>stt, tts, understand, agent-step, pair, log-action and more</li>
+        <li>Postgres log: append-only, hash chain</li>
+        <li>All API keys live here, none in the APK</li>
+      </ul>
+    </div>
+    <div class="box svc" style="top:8px"><div class="k">Speech</div><span><b>ElevenLabs</b>, Sarvam as an alternative</span></div>
+    <div class="box svc" style="top:82px"><div class="k">LLM</div><span><b>Claude</b>, Gemini as a switch</span></div>
+    <div class="box svc" style="top:156px"><div class="k">Push</div><span><b>Firebase Cloud Messaging</b></span></div>
+    <div class="box svc fam" style="top:230px"><div class="k">Family</div><span><b>Web dashboard</b> + family phone, both re-check the chain</span></div>
+  </div>
+  <div class="bottom">
+    <div>
+      <h4>11 languages, one per task</h4>
+      <div class="langs"><span>हिन्दी</span><span>English</span><span>বাংলা</span><span>தமிழ்</span><span>తెలుగు</span><span>मराठी</span><span>ગુજરાતી</span><span>ಕನ್ನಡ</span><span>മലയാളം</span><span>ਪੰਜਾਬੀ</span><span>ଓଡ଼ିଆ</span></div>
+      <p>The language locks after the first request, so a one-word &ldquo;ok&rdquo; can't flip it. <span class="src" style="display:inline"><i>[7][8]</i></span></p>
+    </div>
+    <div class="proof">
+      <div><div class="num">796</div><p>Android unit tests passing</p></div>
+      <div><div class="num">498</div><p>backend tests passing</p></div>
+      <div><div class="num">88</div><p>web tests passing</p></div>
+      <div class="wide">Try it with <code>docker compose up --build</code>, no keys needed. Requests can also be typed or dictated with <b>Wispr Flow</b>. <span class="src" style="display:inline"><i>[9]</i></span></div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Sahay</b> &nbsp;Team WeWin</span><span class="pg">६</span></div>
+</section>
+
+<!-- 7. Dependencies -->
+<section class="slide s7d">
+  <div class="head">
+    <div class="tag">Third-party dependencies, cost and availability risks</div>
+    <h2>What we rent, <em>and what happens if it breaks.</em></h2>
+  </div>
+  <table class="dep">
+    <tr><th>Dependency</th><th>Role</th><th>Fallback</th><th>Cost or availability risk</th></tr>
+    <tr><td><b>ElevenLabs</b><span>Scribe (speech-to-text), TTS</span></td><td>Hears her and talks back, in 11 languages</td><td>Sarvam Saaras / Bulbul, then Android's on-device speech</td><td class="risk">Usage-based pricing. Indic accuracy varies by language, so every request is read back.</td></tr>
+    <tr><td><b>Claude Sonnet</b><span>LLM</span></td><td>Understands the request, runs the agent loop</td><td>Gemini Flash, behind a switch</td><td class="risk">Per-token, usage-based cost. Rate limits.</td></tr>
+    <tr><td><b>Supabase</b><span>Edge Functions + Postgres</span></td><td>Holds all API keys, the family log and pairing</td><td>Standard Postgres + Deno, so it can be self-hosted</td><td class="risk">Free projects pause after a week of inactivity.</td></tr>
+    <tr><td><b>Firebase Cloud Messaging</b><span>Push</span></td><td>Risk alerts and the daily digest to the family</td><td>The family log on the dashboard</td><td><span class="free">Free.</span></td></tr>
+    <tr><td><b>Android AccessibilityService</b><span>OS feature</span></td><td>Reads the screen and taps inside Uber, Blinkit, Maps</td><td>LLM agent loop when a scripted flow breaks</td><td class="risk">Play Store policy, and India's Play Protect pilot can block sideloaded accessibility apps <span class="src" style="display:inline"><i>[11][12]</i></span>. Uber or Blinkit UI changes can break flows.</td></tr>
+  </table>
+  <div class="mitig"><span class="pill">How we cope</span><p>No key ships in the APK. Sahay <b>checks the screen after every tap</b>; if the safe path is gone it stops and says so in one line. <b>Rehearsal mode</b> lets us test each flow against the live app without booking anything.</p></div>
+  <div class="foot"><span><b>Sahay</b> &nbsp;Team WeWin</span><span class="pg">७</span></div>
+</section>
+
+<!-- 8. Market + launch -->
+<section class="slide s8m">
+  <div class="head">
+    <div class="tag">Addressable market and go-to-market plan</div>
+    <h2>Parents use it. <em>Their children bring it home.</em></h2>
+  </div>
+  <div class="mkt">
+    <h4>Who we can reach</h4>
+    <div class="tier"><div class="num">149M<small>addressable</small></div><div class="fill" style="width:100%"></div><p>Indians aged 60+ <span class="src" style="display:inline"><i>[1]</i> UNFPA</span></p></div>
+    <div class="tier"><div class="num">~60M<small>reachable now</small></div><div class="fill" style="width:40%"></div><p>About 2 in 5 of them are online. <span class="est">Our estimate: 149M &times; 2/5</span></p></div>
+    <div class="tier"><div class="num">1.78 cr<small>buyers</small></div><p>The adult children are the buyers, including 1.78 crore NRIs abroad <span class="src" style="display:inline"><i>[5]</i> MEA</span></p></div>
+    <div class="tier"><div class="num">10,000<small>year-1 goal</small></div><p>Families using Sahay by the end of year one. <span class="est">A goal, not a forecast</span></p></div>
+  </div>
+  <div class="launch">
+    <h4>How we launch</h4>
+    <div class="phase"><span class="n">१</span><div><h3>Pilot<span>Dec&ndash;Jan</span></h3><p>30 families: ours and our classmates', in tier-2 and tier-3 towns. The children set up the phone over a video call.</p></div></div>
+    <div class="phase"><span class="n">२</span><div><h3>Community</h3><p>Senior-citizen clubs, RWAs and NGOs such as HelpAge India, a listing next to ELDERLINE 14567, and child-to-child referrals.</p></div></div>
+    <div class="phase"><span class="n">३</span><div><h3>Employers</h3><p>An eldercare benefit through employers, for the children working in metros.</p></div></div>
+    <div class="l3">
+      <div><h5>Pricing (proposed)</h5><b>Free core</b><p>Family plan for alerts and the dashboard at &#8377;99&ndash;199 a month.</p></div>
+      <div><h5>Path to Play Store</h5><b>Policy review</b><p>Play review of the accessibility use. Sideloading only for the pilot.</p></div>
+      <div><h5>What we measure</h5><p>Share of tasks done without calling family. Week-4 retention. Zero unapproved payments.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Sahay</b> &nbsp;Team WeWin</span><span class="pg">८</span></div>
+</section>
+
+<!-- 7. Impact + roadmap -->
+<section class="slide s7">
+  <div class="head">
+    <div class="tag">Impact and roadmap</div>
+    <h2>She stops waiting. <em>He stops being the helpline.</em></h2>
+  </div>
+  <div class="day">
+    <div class="row"><h3>Morning</h3><p>A 72 year old aunty in Indore has to go to the hospital. She says <q>Hospital jaana hai</q>, then <q>haan</q>. The auto is booked, cash. Her son sees it in the log.</p></div>
+    <div class="row"><h3>Afternoon</h3><p>A 50 year old homemaker visiting Delhi has to change metro at Rajiv Chowk. Sahay reads the route from Maps and walks her through it.</p></div>
+    <div class="row"><h3>Evening</h3><p><q>Dawai li aapne?</q> If she misses it, her daughter gets one alert. Not ten.</p></div>
+  </div>
+  <div class="scam">
+    <div class="num">&#8377;1,935 cr<small>digital-arrest losses, 2024</small></div>
+    <p>Sahay never types an OTP, never opens a banking app, and tells the family the moment something looks wrong. In Hyderabad alone, people over 60 lost &#8377;102 cr to cybercrime in 19 months.</p>
+    <div class="src">All ages <i>[3]</i> &middot; Hyderabad, Jan 2025 to Jul 2026 <i>[10]</i></div>
+  </div>
+  <div class="road">
+    <div class="col now"><h3>Now <span>built</span></h3><ul>
+      <li>Cash ride, COD grocery, metro route</li><li>Medicine reminders, scam check</li><li>Family mode, web dashboard, tamper-evident log</li><li>11 languages, rehearsal mode</li></ul></div>
+    <div class="col"><h3>Next</h3><ul>
+      <li>Doctor appointments</li><li>Train tickets</li><li>A memory of her medicines and dates</li><li>More Indian languages</li></ul></div>
+    <div class="col"><h3>Later</h3><ul>
+      <li>WhatsApp as a channel</li><li>Middle-aged first-time users</li><li>Helpline partners: ELDERLINE 14567, cyber helpline 1930</li></ul></div>
+  </div>
+  <div class="close"><span class="line"></span><p>&ldquo;Our parents taught us how to hold a spoon. <em>Now it's our turn to hand them the whole world, just by speaking.&rdquo;</em></p></div>
+  <div class="foot"><span><b>Sahay</b> &nbsp;Team WeWin</span><span class="pg">९</span></div>
+</section>
+
+<!-- 8. References -->
+<section class="slide s8">
+  <div class="head">
+    <div class="tag">References</div>
+    <h2>Every number has a source.</h2>
+  </div>
+  <ol class="refs">
+    <li><span class="n">1</span><div><h4>UNFPA &amp; IIPS, India Ageing Report 2023</h4><p>149M over 60 (2022), 347M by 2050, 1 in 5 live alone or with spouse</p><a>https://india.unfpa.org/sites/default/files/pub-pdf/iar_2023_rgb_web.pdf</a></div></li>
+    <li><span class="n">2</span><div><h4>ThePrint, 2026, analysis of NSS CMS: Telecom 2025</h4><p>About 2 in 5 over-60s can use the internet</p><a>https://theprint.in/opinion/from-aadhaar-to-upi-how-indias-digital-rails-can-include-not-exclude-older-adults/3053392/</a></div></li>
+    <li><span class="n">3</span><div><h4>MHA reply, Rajya Sabha Q.267, 12 Mar 2025, via The Wire</h4><p>&#8377;1,935 cr lost to digital-arrest scams in 2024, all ages</p><a>https://m.thewire.in/article/tech/indians-lost-nearly-rs-2000-crore-to-digital-arrest-scams-in-2024-report</a></div></li>
+    <li><span class="n">4</span><div><h4>PIB, Ministry of Social Justice &amp; Empowerment, 23 Sep 2026</h4><p>ELDERLINE 14567: 29 lakh+ calls since Oct 2021</p><a>https://www.pib.gov.in/PressReleasePage.aspx?PRID=2314163</a></div></li>
+    <li><span class="n">5</span><div><h4>Ministry of External Affairs, Population of Overseas Indians</h4><p>1.78 crore NRIs (Jan 2026)</p><a>https://mea.gov.in/population-of-overseas-indians.htm</a></div></li>
+    <li><span class="n">6</span><div><h4>NSS 78th round (2020-21), via Unacademy</h4><p>24.7% of Indians 15+ are computer literate</p><a>https://unacademy.com/content/upsc/daily-news-analysis-computer-literacy-in-india-5-july/</a></div></li>
+    <li><span class="n">7</span><div><h4>Sarvam AI, Bulbul text-to-speech models</h4><p>Indian language speech</p><a>https://docs.sarvam.ai/api/getting-started/models/bulbul</a></div></li>
+    <li><span class="n">8</span><div><h4>ElevenLabs, models and language support</h4><p>Speech in and out</p><a>https://elevenlabs.io/docs/overview/models</a></div></li>
+    <li><span class="n">9</span><div><h4>Sahay source code, tests and safety rules (Team WeWin)</h4><p>Edge Functions, test suites, docker compose demo</p><a>https://github.com/Piyush-Goenka/tarani</a></div></li>
+    <li><span class="n">10</span><div><h4>Telangana Today, 9 Aug 2026</h4><p>Hyderabad: over-60s lost &#8377;102 cr to cybercrime, Jan 2025 to Jul 2026</p><a>https://telanganatoday.com/hyderabad-cybercrime-senior-citizens-lose-rs-102-crore-in-19-months</a></div></li>
+    <li><span class="n">11</span><div><h4>Google India, enhanced fraud protection pilot</h4><p>Play Protect blocks some sideloaded apps that ask for sensitive permissions</p><a>https://blog.google/intl/en-in/products/launching-enhanced-fraud-protection-pilot-in-india/</a></div></li>
+    <li><span class="n">12</span><div><h4>Esper, Android 13 sideloading restriction</h4><p>Limits on accessibility APIs for sideloaded apps</p><a>https://www.esper.io/blog/android-13-sideloading-restriction-harder-malware-abuse-accessibility-apis</a></div></li>
+  </ol>
+  <div class="foot" style="bottom:28px"><span><b>Sahay</b> &nbsp;Team WeWin &middot; tarani.io</span><span class="pg">१०</span></div>
+  <div class="border-band"></div>
+</section>
+
+<script>
+const s = new URLSearchParams(location.search).get('s');
+if (s) { document.body.classList.add('single'); document.querySelectorAll('.slide')[s-1].classList.add('on'); }
+</script>
+</body>
+</html>

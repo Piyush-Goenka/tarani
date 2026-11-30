@@ -6,7 +6,7 @@
 | --- | --- |
 | Public codebase | [Piyush-Goenka/tarani](https://github.com/Piyush-Goenka/tarani) |
 | Docker demo | Run `docker compose up --build` from the repo and open [localhost:3000](http://localhost:3000). The [sample family dashboard](http://localhost:3000/dashboard/?key=demo) is included. |
-| Idea deck | [Sahay idea deck (PDF)](sahay-idea-deck.pdf), source in [deck-src/](deck-src/deck.html) |
+| Idea deck | [Sahay idea deck (PDF)](sahay-idea-deck.pdf), source in [deck-bharat/](deck-bharat/deck.html) |
 | Walkthrough video | Record the Android flow below and upload the finished video to YouTube as public or unlisted. The limit is 3 minutes. |
 
 The Round 2 dashboard lists the submission cutoff as 30 November at 11:59 p.m. and asks teams to keep links available through 2 December. [Round 2 dashboard](https://hackos.scaler.com/wispr/dashboard.html)

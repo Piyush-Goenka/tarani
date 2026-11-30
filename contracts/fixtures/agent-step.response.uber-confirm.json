@@ -1,0 +1,10 @@
+{
+  "action": {
+    "type": "confirm_consequential",
+    "category": "ride_request",
+    "summary": "हनुमान मंदिर के लिए Uber Go, किराया ₹240, कैश में। बुक करूँ?",
+    "amount_inr": 240
+  },
+  "narration": "Uber Go चुन ली है, किराया ₹240 है।",
+  "thought": "Uber Go is selected and the payment row shows Cash. Confirm Uber Go is the final ride request button, so ask for consent first. Fare 240 rupees."
+}

@@ -1,0 +1,11 @@
+{
+  "intent": "grocery",
+  "slots": {
+    "items": [{"name": "Onion", "qty": 1.5, "unit": "kg"}, {"name": "Potato", "qty": 0.5, "unit": "kg"}],
+    "app": "any"
+  },
+  "reply_language": "bn",
+  "say": "দেড় কেজি পেঁয়াজ আর আধা কেজি আলু ক্যাশ অন ডেলিভারিতে অর্ডার করব?",
+  "needs_confirmation": true,
+  "clarifying_question": null
+}

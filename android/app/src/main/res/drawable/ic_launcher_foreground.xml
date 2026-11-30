@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tarani's waveform inside the adaptive icon safe area. Also used as the notification silhouette. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#FFFFF4E9"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:pathData="M34,52v8 M44,43v18 M54,37v34 M64,47v16" />
+    <path
+        android:strokeColor="#FFFFD2A6"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:pathData="M74,54v5" />
+</vector>

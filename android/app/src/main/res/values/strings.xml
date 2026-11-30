@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tarani</string>
+    <!-- Shown in Settings when the service is turned on. Never describe the app as a disability tool. -->
+    <string name="accessibility_service_description">Lets Tarani read the screen and tap for you inside Uber, Blinkit, Maps and the other apps your family allowed. It asks you twice before it books or orders anything, and it never opens payment screens.</string>
+    <!-- The share sheet entry for the scam check (CH-21). -->
+    <string name="share_target_label">Check with Tarani</string>
+</resources>

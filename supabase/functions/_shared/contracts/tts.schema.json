@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cohelper.example/schemas/tts.schema.json",
+  "title": "Co-helper /tts",
+  "description": "POST /tts with x-device-token: text to speech (plan > Contracts v1 > Endpoints).",
+  "$defs": {
+    "request": {
+      "description": "TtsRequest.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "language": { "$ref": "common.schema.json#/$defs/Lang" },
+        "speed": { "description": "The default voice speed is 0.85.", "type": "number", "minimum": 0.7, "maximum": 1.2 }
+      },
+      "required": ["text", "language", "speed"],
+      "additionalProperties": false
+    },
+    "response": {
+      "description": "TtsResponse.",
+      "type": "object",
+      "properties": {
+        "audio_b64": { "type": "string", "minLength": 1, "contentEncoding": "base64" },
+        "mime": { "type": "string", "enum": ["audio/mpeg", "audio/wav"] },
+        "provider": { "$ref": "common.schema.json#/$defs/SpeechProvider" }
+      },
+      "required": ["audio_b64", "mime", "provider"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cohelper.example/schemas/pair.schema.json",
+  "title": "Co-helper /pair",
+  "description": "POST /pair with x-app-key: the parent's phone creates the family and its device during setup (plan > Contracts v1 > Endpoints).",
+  "$defs": {
+    "request": {
+      "description": "PairRequest.",
+      "type": "object",
+      "properties": {
+        "parent_name": { "type": "string", "minLength": 1 },
+        "home_language": { "$ref": "common.schema.json#/$defs/Lang" },
+        "device_name": { "type": "string", "minLength": 1 }
+      },
+      "required": ["parent_name", "home_language", "device_name"],
+      "additionalProperties": false
+    },
+    "response": {
+      "description": "PairResponse.",
+      "type": "object",
+      "properties": {
+        "family_id": { "type": "string", "minLength": 1 },
+        "device_id": { "type": "string", "minLength": 1 },
+        "device_token": { "description": "Sent as x-device-token on every later call from this phone.", "type": "string", "minLength": 1 },
+        "pair_code": {
+          "description": "Six characters with no I, L, O, 0 or 1. Family members type it into family-join.",
+          "type": "string",
+          "pattern": "^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$"
+        },
+        "join_link": {
+          "description": "cohelper://join?code=<pair_code>, shown as a QR code for the family app.",
+          "type": "string",
+          "pattern": "^cohelper://join\\?code=[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$"
+        },
+        "dashboard_url": { "description": "<DASHBOARD_BASE_URL>/?key=<view_key>.", "type": "string", "minLength": 1 }
+      },
+      "required": ["family_id", "device_id", "device_token", "pair_code", "join_link", "dashboard_url"],
+      "additionalProperties": false
+    }
+  }
+}

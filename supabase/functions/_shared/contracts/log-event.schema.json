@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cohelper.example/schemas/log-event.schema.json",
+  "title": "Co-helper /log-action",
+  "description": "POST /log-action with x-device-token: append one event to the family's hash-chained log (plan > Contracts v1 > Endpoints). request is LogEvent and response is LogActionResponse.",
+  "$defs": {
+    "LogEventFields": {
+      "description": "The LogEvent properties, shared with family-feed's ActionRow. Left open here; request and ActionRow close it with unevaluatedProperties: false.",
+      "type": "object",
+      "properties": {
+        "event_id": { "$ref": "common.schema.json#/$defs/Uuid", "description": "Made on the phone; retries reuse it, so the server stores each event once." },
+        "task_id": { "type": ["string", "null"] },
+        "kind": { "$ref": "common.schema.json#/$defs/EventKind" },
+        "risk": { "$ref": "common.schema.json#/$defs/Risk" },
+        "summary_en": { "type": "string", "maxLength": 200 },
+        "summary_parent": { "description": "The same event in the parent's language, or null.", "type": ["string", "null"] },
+        "parent_language": { "$ref": "common.schema.json#/$defs/Lang" },
+        "payload": { "description": "Free-form; see plan > Contracts v1 > Log payload conventions.", "type": "object" },
+        "client_ts": { "$ref": "common.schema.json#/$defs/Timestamp" }
+      },
+      "required": ["event_id", "task_id", "kind", "risk", "summary_en", "summary_parent", "parent_language", "payload", "client_ts"]
+    },
+    "request": {
+      "description": "LogEvent.",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/LogEventFields" }],
+      "unevaluatedProperties": false
+    },
+    "response": {
+      "description": "LogActionResponse. duplicate is true when event_id was already stored; seq and hash are then the stored row's.",
+      "type": "object",
+      "properties": {
+        "seq": { "type": "integer", "minimum": 1 },
+        "hash": { "$ref": "common.schema.json#/$defs/Hash" },
+        "alerted": { "description": "Whether a push notification went to at least one family phone.", "type": "boolean" },
+        "duplicate": { "type": "boolean" }
+      },
+      "required": ["seq", "hash", "alerted", "duplicate"],
+      "additionalProperties": false
+    }
+  }
+}

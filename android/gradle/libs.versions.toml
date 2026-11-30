@@ -1,0 +1,78 @@
+# Co-helper Android version catalog (CH-02).
+#
+# The toolchain is pinned to AGP 8.x and Kotlin 2.2.x with compileSdk 36, the newest platform
+# installed on the team's machines. Several libraries are deliberately one minor version behind
+# their newest release, because the newer ones require compileSdk 37 and AGP 9.1 (read from
+# each AAR's aar-metadata.properties on 2026-11-28):
+#   Compose BOM 2026.08.00+ (Compose UI 1.12+, material3 1.5), androidx.core 1.19,
+#   lifecycle-viewmodel-compose 2.11, navigation-compose 2.10, okhttp 5.5 (its okhttp-android AAR).
+# kotlinx-serialization stays on 1.9.x, the release built for Kotlin 2.2.
+# Move all of these together when the project moves to compileSdk 37 and AGP 9.
+
+[versions]
+# Android SDK levels. minSdk 29 (Android 10) so the team's POCO F1 can run the app.
+# Every API 30+ call goes behind a Build.VERSION.SDK_INT check.
+minSdk = "29"
+compileSdk = "36"
+targetSdk = "36"
+
+agp = "8.13.2"
+kotlin = "2.2.21"
+googleServices = "4.6.0"
+
+composeBom = "2026.06.01"
+activityCompose = "1.13.0"
+navigationCompose = "2.9.8"
+lifecycle = "2.10.0"
+coreKtx = "1.18.0"
+datastore = "1.3.0"
+work = "2.12.0"
+browser = "1.10.0"
+firebaseBom = "35.2.0"
+zxing = "3.5.4"
+
+kotlinxSerialization = "1.9.0"
+coroutines = "1.11.0"
+okhttp = "5.4.0"
+junit = "4.13.2"
+
+[libraries]
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
+androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
+androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
+androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
+
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { module = "androidx.compose.ui:ui" }
+androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
+androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
+androidx-compose-foundation = { module = "androidx.compose.foundation:foundation" }
+androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
+androidx-compose-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
+
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
+firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
+
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "okhttp" }
+
+junit = { module = "junit:junit", version.ref = "junit" }
+kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }

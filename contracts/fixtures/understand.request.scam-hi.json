@@ -1,0 +1,17 @@
+{
+  "transcript": "प्रिय ग्राहक, आपका बैंक खाता आज रात बंद हो जाएगा। तुरंत KYC अपडेट करने के लिए इस लिंक पर क्लिक करें: https://example.com/kyc-update",
+  "reply_language": "hi",
+  "context": {
+    "installed_apps": [
+      "com.ubercab",
+      "com.grofers.customerapp",
+      "com.zeptoconsumerapp",
+      "com.google.android.apps.maps",
+      "com.android.chrome"
+    ],
+    "saved_places": [{"label": "Hanuman Mandir", "address": "Hanuman Mandir, CP", "lat": 28.6315, "lng": 77.2167}],
+    "now": "2026-11-28T11:30:00+05:30",
+    "pending_question": null,
+    "mode": "scam_check"
+  }
+}

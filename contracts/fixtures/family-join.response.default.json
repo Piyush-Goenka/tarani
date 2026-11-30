@@ -1,0 +1,6 @@
+{
+  "member_id": "dbe9fb49-0c6a-458c-9406-8ca8cd55b249",
+  "member_token": "example-member-token-not-a-real-secret-0000",
+  "family": {"id": "d9fc5c94-1e12-49bc-8d7d-46922db75c61", "parent_name": "Asha", "home_language": "hi"},
+  "dashboard_url": "https://example.com/dashboard/?key=example-view-key-00000"
+}

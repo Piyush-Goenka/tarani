@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cohelper.example/schemas/understand.schema.json",
+  "title": "Co-helper /understand",
+  "description": "POST /understand with x-device-token: what the parent said becomes an intent, typed slots and one sentence in their language (plan > Contracts v1 > Endpoints and Slot shapes by intent). This is the full contract for Ajv; the model gets a simpler structured-output schema (CH-32's MODEL_SCHEMA).",
+  "$defs": {
+    "request": {
+      "description": "UnderstandRequest.",
+      "type": "object",
+      "properties": {
+        "transcript": { "description": "What the parent said or typed. May be blank: the server answers a blank transcript without the model.", "type": "string" },
+        "reply_language": { "$ref": "common.schema.json#/$defs/Lang", "description": "Decided on the phone by LanguagePolicy." },
+        "context": { "$ref": "#/$defs/UnderstandContext" }
+      },
+      "required": ["transcript", "reply_language", "context"],
+      "additionalProperties": false
+    },
+    "UnderstandContext": {
+      "type": "object",
+      "properties": {
+        "installed_apps": {
+          "description": "Package names from the allowlist that are installed.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "saved_places": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/SavedPlace" } },
+        "now": { "$ref": "common.schema.json#/$defs/Timestamp", "description": "The phone's time with its offset, such as 2026-11-28T10:00:00+05:30." },
+        "pending_question": { "description": "The clarifying question this transcript answers, or null.", "type": ["string", "null"] },
+        "mode": { "type": "string", "enum": ["normal", "scam_check"] }
+      },
+      "required": ["installed_apps", "saved_places", "now", "pending_question", "mode"],
+      "additionalProperties": false
+    },
+    "response": {
+      "description": "UnderstandResponse. slots must match the intent: one if/then branch per row of the slot table.",
+      "type": "object",
+      "properties": {
+        "intent": { "$ref": "common.schema.json#/$defs/Intent" },
+        "slots": { "description": "Shape depends on intent (see allOf). Open: keys beyond the shape are allowed.", "type": "object" },
+        "reply_language": { "$ref": "common.schema.json#/$defs/Lang", "description": "Always equals the request's reply_language." },
+        "say": { "description": "What to speak now, in reply_language. At most 25 words, enforced by the prompt, not here.", "type": "string" },
+        "needs_confirmation": { "description": "true when say is a read-back that needs a yes or no.", "type": "boolean" },
+        "clarifying_question": { "description": "At most one question; when set, say is ignored.", "type": ["string", "null"] }
+      },
+      "required": ["intent", "slots", "reply_language", "say", "needs_confirmation", "clarifying_question"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "intent": { "const": "ride" } }, "required": ["intent"] },
+          "then": { "properties": { "slots": { "$ref": "#/$defs/RideSlots" } } }
+        },
+        {
+          "if": { "properties": { "intent": { "const": "grocery" } }, "required": ["intent"] },
+          "then": { "properties": { "slots": { "$ref": "#/$defs/GrocerySlots" } } }
+        },
+        {
+          "if": { "properties": { "intent": { "const": "route" } }, "required": ["intent"] },
+          "then": { "properties": { "slots": { "$ref": "#/$defs/RouteSlots" } } }
+        },
+        {
+          "if": { "properties": { "intent": { "const": "form" } }, "required": ["intent"] },
+          "then": { "properties": { "slots": { "$ref": "#/$defs/FormSlots" } } }
+        },
+        {
+          "if": { "properties": { "intent": { "const": "scam_check" } }, "required": ["intent"] },
+          "then": { "properties": { "slots": { "$ref": "#/$defs/ScamSlots" } } }
+        },
+        {
+          "if": { "properties": { "intent": { "const": "reminder_ack" } }, "required": ["intent"] },
+          "then": { "properties": { "slots": { "$ref": "#/$defs/ReminderAckSlots" } } }
+        },
+        {
+          "if": { "properties": { "intent": { "enum": ["stop", "smalltalk", "refuse_payment", "unknown"] } }, "required": ["intent"] },
+          "then": { "properties": { "slots": { "$ref": "#/$defs/EmptySlots" } } }
+        }
+      ]
+    },
+    "RideSlots": {
+      "type": "object",
+      "properties": {
+        "place_label": { "description": "One of the saved_places labels when the parent means a saved place, otherwise null.", "type": ["string", "null"] },
+        "destination_query": { "description": "The destination in the parent's words; may be \"\" while a clarifying question is pending.", "type": "string" },
+        "ride_type": { "type": "string", "enum": ["auto", "car", "any"] }
+      },
+      "required": ["place_label", "destination_query", "ride_type"]
+    },
+    "GrocerySlots": {
+      "type": "object",
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/GroceryItem" } },
+        "app": { "type": "string", "enum": ["blinkit", "zepto", "any"] }
+      },
+      "required": ["items", "app"]
+    },
+    "GroceryItem": {
+      "type": "object",
+      "properties": {
+        "name": { "description": "In English, as grocery apps list it.", "type": "string" },
+        "qty": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "description": "Such as kg, g, l or packet; null for a count.", "type": ["string", "null"] }
+      },
+      "required": ["name", "qty", "unit"]
+    },
+    "RouteSlots": {
+      "type": "object",
+      "properties": {
+        "from_query": { "description": "null means the current location.", "type": ["string", "null"] },
+        "to_query": { "type": "string" },
+        "mode": { "type": "string", "enum": ["transit", "driving", "walking"] }
+      },
+      "required": ["from_query", "to_query", "mode"]
+    },
+    "FormSlots": {
+      "type": "object",
+      "properties": {
+        "url": { "type": ["string", "null"] }
+      },
+      "required": ["url"]
+    },
+    "ScamSlots": {
+      "type": "object",
+      "properties": {
+        "verdict": { "type": "string", "enum": ["likely_scam", "suspicious", "looks_safe"] },
+        "reasons": { "description": "Short reasons, in English.", "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["verdict", "reasons"]
+    },
+    "ReminderAckSlots": {
+      "type": "object",
+      "properties": {
+        "taken": { "type": "boolean" }
+      },
+      "required": ["taken"]
+    },
+    "EmptySlots": {
+      "description": "stop, smalltalk, refuse_payment and unknown carry no slots.",
+      "type": "object",
+      "maxProperties": 0
+    }
+  }
+}

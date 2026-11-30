@@ -1,0 +1,123 @@
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Makhan palette shared with the Android app. Charcoal marks Co-helper's actions,
+   butter yellow marks the parent's voice and consent. Red and green indicate state. */
+
+@layer tokens {
+  :root {
+    --charcoal-950: #24221e;
+    --charcoal-900: #2e2b25;
+    --charcoal-800: #33302a;
+    --charcoal-700: #3f3b34;
+    --charcoal-600: #57534b;
+    --charcoal-300: #bcb6a8;
+    --charcoal-200: #dad6ca;
+    --charcoal-100: #e9e6df;
+    --charcoal-50: #f4f2ec;
+
+    --yellow-700: #725300;
+    --yellow-500: #ffd23f;
+    --yellow-300: #ffdf75;
+    --yellow-200: #ffedab;
+    --yellow-100: #fff7d6;
+
+    /* Sindoor: vermilion. Stop, blocked, high risk. */
+    --sindoor-700: #b42318;
+    --sindoor-100: #fee4e2;
+
+    /* Neem: leaf green. Done, verified. */
+    --neem-700: #2f6b33;
+    --neem-100: #e6f3e3;
+
+    /* Paper and ink */
+    --kagaz: #fbf8f4;
+    --white: #ffffff;
+    --ink: #29241f;
+    --ink-muted: #5e544e;
+    --rule: #e6ddd4;
+    --rose-ink: #805249;
+
+    /* The other apps drawn inside the phone mockups stay neutral, so the overlay stands out. */
+    --app-bg: #f4f4f2;
+    --app-surface: #ffffff;
+    --app-ink: #1a1a1a;
+    --app-muted: #6b6b6b;
+    --app-line: #e2e2e0;
+
+    /* Type */
+    --font-sans: system-ui, "Segoe UI", Arial, sans-serif;
+    --font-indic: "Anek Devanagari Variable", "Anek Bangla Variable", "Anek Tamil Variable", var(--font-sans);
+    --font-display: "Instrument Serif", Baskerville, Georgia, serif;
+
+    --step--1: 0.9375rem;
+    --step-0: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+    --step-1: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+    --step-2: clamp(1.5rem, 1.36rem + 0.6vw, 1.875rem); /* 24 to 30: h3 */
+    --step-3: clamp(2.75rem, 2.2rem + 2.8vw, 5rem); /* section headings */
+    --step-4: clamp(3rem, 2.4rem + 2.6vw, 4.5rem); /* 48 to 72: big numbers */
+    --step-5: clamp(3.5rem, 2.4rem + 5.1vw, 7.25rem); /* display */
+
+    --wdth-display: 75%;
+    --wdth-heading: 87.5%;
+    --wdth-text: 100%;
+
+    --wght-text: 420;
+    --wght-medium: 560;
+    --wght-bold: 680;
+    --wght-display: 760;
+
+    --lh-display: 0.94;
+    --lh-heading: 1.08;
+    --lh-text: 1.55;
+    --lh-indic: 1.7; /* Devanagari, Bangla and Tamil need room above and below */
+
+    --measure: 62ch;
+
+    /* Space */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
+    --space-9: 6rem;
+    --space-10: 8rem;
+    --space-section: clamp(4rem, 2.6rem + 5.6vw, 7.25rem);
+
+    --container: 78rem;
+    --gutter: clamp(1.25rem, 0.75rem + 2.2vw, 3rem);
+
+    /* Shape: radius follows the object, not one value for everything */
+    --radius-control: 12px;
+    --radius-bubble: 20px;
+    --radius-panel: 20px;
+    --radius-stage: clamp(1.2rem, 2.8vw, 2.5rem);
+    --radius-phone: 44px;
+    --radius-screen: 34px;
+
+    /* Phone mockup */
+    --phone-w: clamp(16.5rem, 62vw, 20rem); /* 264 to 320 */
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --dur-1: 160ms;
+    --dur-2: 260ms;
+    --dur-3: 420ms;
+  }
+}

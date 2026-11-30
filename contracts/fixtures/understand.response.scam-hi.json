@@ -1,0 +1,15 @@
+{
+  "intent": "scam_check",
+  "slots": {
+    "verdict": "likely_scam",
+    "reasons": [
+      "Threatens to close the bank account today",
+      "Asks for an urgent KYC update",
+      "Sends a link to an unknown website"
+    ]
+  },
+  "reply_language": "hi",
+  "say": "यह मैसेज धोखा लगता है। किसी को OTP मत बताइए, लिंक मत खोलिए। पैसे कट गए हों तो 1930 पर फ़ोन कीजिए।",
+  "needs_confirmation": false,
+  "clarifying_question": null
+}

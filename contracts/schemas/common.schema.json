@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cohelper.example/schemas/common.schema.json",
+  "title": "Co-helper shared types",
+  "description": "Enums, objects and string shapes shared by the other contract schemas (plan > Contracts v1 > Shared types). Other schemas reference them as \"common.schema.json#/$defs/<Name>\".",
+  "$defs": {
+    "Lang": {
+      "description": "A reply language. Any other language falls back to the home language.",
+      "type": "string",
+      "enum": ["hi", "en", "bn", "ta", "te", "mr", "gu", "kn", "ml", "pa", "or"]
+    },
+    "Category": {
+      "description": "A consequential step. Each one needs two \"yes\" answers.",
+      "type": "string",
+      "enum": ["ride_request", "order", "booking", "form_submit", "message_send", "call"]
+    },
+    "Intent": {
+      "type": "string",
+      "enum": ["ride", "grocery", "route", "form", "scam_check", "reminder_ack", "stop", "smalltalk", "refuse_payment", "unknown"]
+    },
+    "EventKind": {
+      "type": "string",
+      "enum": [
+        "task_started",
+        "task_step",
+        "confirmation_asked",
+        "confirmation_given",
+        "confirmation_denied",
+        "action_blocked",
+        "task_done",
+        "task_failed",
+        "task_stopped",
+        "reminder_fired",
+        "reminder_taken",
+        "reminder_missed",
+        "scam_flagged",
+        "setup_changed"
+      ]
+    },
+    "Risk": {
+      "description": "Family phones get a push notification only for \"high\" (plan > Decisions 9).",
+      "type": "string",
+      "enum": ["none", "low", "high"]
+    },
+    "SpeechProvider": {
+      "type": "string",
+      "enum": ["elevenlabs", "sarvam"]
+    },
+    "SavedPlace": {
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "description": "What the family calls the place, such as \"Hanuman Mandir\"." },
+        "address": { "type": "string" },
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "type": "number", "minimum": -180, "maximum": 180 }
+      },
+      "required": ["label", "address", "lat", "lng"],
+      "additionalProperties": false
+    },
+    "FamilyInfo": {
+      "description": "The family as family-feed and family-join return it.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "parent_name": { "type": "string" },
+        "home_language": { "$ref": "#/$defs/Lang" }
+      },
+      "required": ["id", "parent_name", "home_language"],
+      "additionalProperties": false
+    },
+    "Uuid": {
+      "description": "A UUID in its usual 8-4-4-4-12 hex form.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "Timestamp": {
+      "description": "RFC 3339 date-time with seconds and an offset, such as 2026-11-28T10:00:00+05:30 or 2026-11-28T04:30:00.000Z.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "Hash": {
+      "description": "Lowercase hex SHA-256: 64 characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

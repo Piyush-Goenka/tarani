@@ -1,0 +1,241 @@
+/*
+  Layer order. Unlayered CSS beats every layer, so all CSS in this site lives in a layer:
+    tokens      custom properties (tokens.css)
+    base        element defaults (this file)
+    layout      container, section bands, section heads (this file)
+    components  shared parts: buttons (this file), phone mockup and flow player (flow.css)
+    sections    one block per page section (sections.css)
+    utilities   helpers that must win (this file)
+  Sections own their vertical padding through .section. Components never set outer margins.
+*/
+@layer tokens, base, layout, components, sections, utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  * {
+    margin: 0;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    color-scheme: light;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--kagaz);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--step-0);
+    font-weight: var(--wght-text);
+    font-stretch: var(--wdth-text);
+    line-height: var(--lh-text);
+    font-kerning: normal;
+    font-variant-numeric: lining-nums;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  img,
+  svg,
+  video {
+    display: block;
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--heading, var(--charcoal-800));
+    font-weight: var(--wght-bold);
+    line-height: var(--lh-heading);
+    text-wrap: balance;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+
+  h2 {
+    font-size: var(--step-3);
+    letter-spacing: -0.022em;
+  }
+
+  h3 {
+    font-size: var(--step-1);
+    font-weight: var(--wght-bold);
+  }
+
+  p {
+    max-width: var(--measure);
+  }
+
+  a {
+    color: var(--link, var(--charcoal-700));
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 0.14em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus, var(--charcoal-700));
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--yellow-200);
+    color: var(--ink);
+  }
+
+  /* Indic scripts need taller lines in running text. Display lines set their own. */
+  p:lang(hi),
+  p:lang(mr),
+  p:lang(bn),
+  p:lang(ta),
+  li:lang(hi),
+  li:lang(bn),
+  li:lang(ta),
+  span:lang(hi),
+  span:lang(bn),
+  span:lang(ta) {
+    font-family: var(--font-indic);
+    line-height: var(--lh-indic);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer layout {
+  .container {
+    width: min(100% - 2 * var(--gutter), var(--container));
+    margin-inline: auto;
+  }
+
+  .section {
+    padding-block: var(--space-section);
+  }
+
+  .section:not(.hero) > .container {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 34rem;
+  }
+
+  /* Soft paper band */
+  .section--sky {
+    background: var(--charcoal-50);
+  }
+
+  .section-head {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 46rem;
+    margin-bottom: var(--space-8);
+  }
+
+  .lead {
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--muted, var(--ink-muted));
+  }
+
+  .muted {
+    color: var(--muted, var(--ink-muted));
+  }
+}
+
+@layer components {
+  .mark {
+    display: block;
+    width: 1.45rem;
+    height: auto;
+    aspect-ratio: 1;
+    flex: none;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 3.25rem;
+    padding: 0.75rem 1.5rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius-control);
+    font: inherit;
+    font-size: var(--step-0);
+    font-weight: var(--wght-medium);
+    font-stretch: var(--wdth-text);
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-1) var(--ease-out),
+      color var(--dur-1) var(--ease-out),
+      border-color var(--dur-1) var(--ease-out);
+  }
+
+  .button--primary {
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .button--primary:hover {
+    background: var(--charcoal-700);
+  }
+
+  .button--secondary {
+    background: var(--white);
+    color: var(--charcoal-700);
+    border-color: var(--charcoal-300);
+  }
+
+  .button--secondary:hover {
+    background: var(--charcoal-50);
+  }
+
+}
+
+@layer utilities {
+  .product-name {
+    white-space: nowrap;
+  }
+
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+}

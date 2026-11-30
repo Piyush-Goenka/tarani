@@ -1,0 +1,4 @@
+{
+  "type": "open_url",
+  "url": "uber://?action=setPickup&pickup=my_location&dropoff[latitude]=28.6315&dropoff[longitude]=77.2167&dropoff[nickname]=Hanuman%20Mandir&dropoff[formatted_address]=Hanuman%20Mandir%2C%20CP"
+}

@@ -1,0 +1,69 @@
+# Supabase CLI configuration for Co-helper, hand-written in the format `supabase init` produces,
+# because the CLI is not installed yet. Settings left out here keep the CLI's defaults.
+
+# Names the local development stack (its Docker containers) only. It is not the hosted
+# project's ref, which `supabase link --project-ref <ref>` sets when the CLI is used.
+project_id = "cohelper"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+# Keep this equal to the hosted project's Postgres major version.
+major_version = 17
+
+[edge_runtime]
+enabled = true
+policy = "oneshot"
+inspector_port = 8083
+deno_version = 2
+
+# Every function checks its own header (x-device-token, x-app-key, x-member-token,
+# x-cron-secret, or the dashboard's view key), so the platform's JWT check is off for all ten.
+# All of them share one import map: functions/deno.json.
+
+[functions.stt]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.tts]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.understand]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.agent-step]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.pair]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.log-action]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.family-feed]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.family-join]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.family-token]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.daily-digest]
+verify_jwt = false
+import_map = "./functions/deno.json"

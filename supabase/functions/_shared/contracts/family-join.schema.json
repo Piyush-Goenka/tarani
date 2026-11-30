@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cohelper.example/schemas/family-join.schema.json",
+  "title": "Co-helper /family-join",
+  "description": "POST /family-join with x-app-key: a family member's phone joins the family with the parent's pair code (plan > Contracts v1 > Endpoints).",
+  "$defs": {
+    "request": {
+      "description": "FamilyJoinRequest.",
+      "type": "object",
+      "properties": {
+        "pair_code": {
+          "description": "The pair code as typed: six code characters in either case, with optional spaces and dashes. The server uppercases it and drops spaces and dashes before the lookup (CH-35).",
+          "type": "string",
+          "pattern": "^[ -]*(?:[ABCDEFGHJKMNPQRSTUVWXYZ23456789abcdefghjkmnpqrstuvwxyz][ -]*){6}$"
+        },
+        "display_name": { "description": "How the family sees this member.", "type": "string", "minLength": 1 },
+        "fcm_token": { "description": "The phone's Firebase token, or null when Firebase is not set up.", "type": ["string", "null"], "minLength": 1 }
+      },
+      "required": ["pair_code", "display_name", "fcm_token"],
+      "additionalProperties": false
+    },
+    "response": {
+      "description": "FamilyJoinResponse.",
+      "type": "object",
+      "properties": {
+        "member_id": { "type": "string", "minLength": 1 },
+        "member_token": { "description": "Sent as x-member-token to family-token.", "type": "string", "minLength": 1 },
+        "family": { "$ref": "common.schema.json#/$defs/FamilyInfo" },
+        "dashboard_url": { "type": "string", "minLength": 1 }
+      },
+      "required": ["member_id", "member_token", "family", "dashboard_url"],
+      "additionalProperties": false
+    }
+  }
+}

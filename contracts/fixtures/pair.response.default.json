@@ -1,0 +1,8 @@
+{
+  "family_id": "d9fc5c94-1e12-49bc-8d7d-46922db75c61",
+  "device_id": "121e8dfd-6e4d-4e00-a03d-9f6fb77e6a45",
+  "device_token": "example-device-token-not-a-real-secret-0000",
+  "pair_code": "K7M4QX",
+  "join_link": "cohelper://join?code=K7M4QX",
+  "dashboard_url": "https://example.com/dashboard/?key=example-view-key-00000"
+}

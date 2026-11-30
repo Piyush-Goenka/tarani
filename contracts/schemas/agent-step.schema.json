@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cohelper.example/schemas/agent-step.schema.json",
+  "title": "Co-helper /agent-step",
+  "description": "POST /agent-step with x-device-token: given the goal, the screen and the history, the next single action of the agent loop (plan > Contracts v1 > Endpoints).",
+  "$defs": {
+    "request": {
+      "description": "AgentStepRequest.",
+      "type": "object",
+      "properties": {
+        "task_id": { "type": "string" },
+        "goal": { "description": "One English sentence from GoalWriter (CH-17).", "type": "string" },
+        "intent": { "$ref": "common.schema.json#/$defs/Intent" },
+        "slots": { "description": "The slots from /understand for this task.", "type": "object" },
+        "reply_language": { "$ref": "common.schema.json#/$defs/Lang" },
+        "step_index": { "type": "integer", "minimum": 0 },
+        "snapshot": { "$ref": "screen-snapshot.schema.json#/$defs/snapshot" },
+        "history": { "type": "array", "items": { "$ref": "#/$defs/StepHistoryItem" } },
+        "confirmations_granted": {
+          "description": "Categories the parent has already confirmed twice in this task.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/Category" },
+          "uniqueItems": true
+        }
+      },
+      "required": ["task_id", "goal", "intent", "slots", "reply_language", "step_index", "snapshot", "history", "confirmations_granted"],
+      "additionalProperties": false
+    },
+    "StepHistoryItem": {
+      "type": "object",
+      "properties": {
+        "action": { "$ref": "agent-action.schema.json#/$defs/action" },
+        "outcome": { "type": "string", "enum": ["ok", "failed", "blocked", "denied"] },
+        "note": { "description": "For ask_user, the parent's answer; otherwise any note from the executor, or null.", "type": ["string", "null"] }
+      },
+      "required": ["action", "outcome", "note"],
+      "additionalProperties": false
+    },
+    "response": {
+      "description": "AgentStepResponse.",
+      "type": "object",
+      "properties": {
+        "action": { "$ref": "agent-action.schema.json#/$defs/action" },
+        "narration": { "description": "In reply_language, for the banner; may be \"\".", "type": "string", "maxLength": 80 },
+        "thought": { "description": "In English.", "type": "string", "maxLength": 200 }
+      },
+      "required": ["action", "narration", "thought"],
+      "additionalProperties": false
+    }
+  }
+}

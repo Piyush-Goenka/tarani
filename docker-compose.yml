@@ -1,0 +1,5 @@
+services:
+  demo:
+    build: .
+    ports:
+      - "${TARANI_PORT:-3000}:80"

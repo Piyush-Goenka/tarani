@@ -2,7 +2,7 @@
 
 Sahay is a voice-first Android app for older parents in India. They speak in their own language, and Sahay does the errand inside the apps already on their phone, while their children see every step from another city.
 
-<p>
+<p align="center">
   <img src="docs/images/landing-mobile.png" width="260" alt="Sahay landing page on a phone">
   <img src="docs/images/dashboard-mobile-feed.png" width="260" alt="Family dashboard feed on a phone">
 </p>

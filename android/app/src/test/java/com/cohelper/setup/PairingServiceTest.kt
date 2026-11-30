@@ -84,7 +84,7 @@ class PairingServiceTest {
 
     @Test
     fun shareTextNamesTheCode() = assertEquals(
-        "Install Co-helper, choose 'I am family' and enter code K7M4QX",
+        "Install Tarani, choose Family member’s phone and enter code K7M4QX.",
         PairingService.shareText("K7M4QX"),
     )
 

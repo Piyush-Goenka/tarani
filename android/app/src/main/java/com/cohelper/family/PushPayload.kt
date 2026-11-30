@@ -23,7 +23,7 @@ object PushPayload {
         val shownBody = body.nonBlank() ?: data["body"].nonBlank()
         if (shownTitle == null && shownBody == null) return null
         return InboxItem(
-            title = shownTitle ?: "Co-helper",
+            title = shownTitle ?: "Tarani",
             body = shownBody.orEmpty(),
             kind = data["kind"].nonBlank() ?: KIND_ALERT,
             receivedAtMillis = now,

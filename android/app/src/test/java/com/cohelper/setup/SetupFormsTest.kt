@@ -21,6 +21,14 @@ class SetupFormsTest {
     }
 
     @Test
+    fun setupResumesFromSavedStepAndSupportsOlderSettings() {
+        assertEquals(SetupStep.PERMISSIONS, SetupStep.resume("PERMISSIONS"))
+        assertEquals(SetupStep.ROLE, SetupStep.resume("ROLE"))
+        assertEquals(SetupStep.WELCOME, SetupStep.resume(null))
+        assertEquals(SetupStep.WELCOME, SetupStep.resume("UNKNOWN"))
+    }
+
+    @Test
     fun everyLanguageHasItsOwnScriptAndAnEnglishName() {
         assertEquals(11, Lang.entries.size)
         for (lang in Lang.entries) {

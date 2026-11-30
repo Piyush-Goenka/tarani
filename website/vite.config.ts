@@ -4,8 +4,6 @@ import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { hero, pageForPath, pages, site } from "./src/content.ts";
 
-const productionOrigin = "https://tarani.io";
-
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 /** Writes the title, description and social tags from content.ts, so copy lives in one place. */
@@ -38,10 +36,11 @@ function headFromContent(origin: string): Plugin {
 }
 
 export default defineConfig(({ command }) => {
-  const defaultOrigin = command === "build" ? productionOrigin : "";
-  const origin = (process.env.SITE_URL ?? defaultOrigin).replace(/\/+$/, "");
+  const origin = command === "build" ? (process.env.SITE_URL ?? "").replace(/\/+$/, "") : "";
+  const base = origin ? `${new URL(origin).pathname.replace(/\/+$/, "")}/` : "/";
 
   return {
+    base,
     plugins: [react(), headFromContent(origin)],
     build: {
       rolldownOptions: {

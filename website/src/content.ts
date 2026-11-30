@@ -452,8 +452,8 @@ export function pageForPath(path: string): SitePage {
 }
 
 export const links: Links = {
-  demoVideoUrl: null,
-  dashboardDemoUrl: null,
+  demoVideoUrl: import.meta.env?.VITE_DEMO_VIDEO_URL || null,
+  dashboardDemoUrl: import.meta.env?.VITE_DASHBOARD_DEMO_URL || null,
 };
 
 /** Every source cited on the page, for the footer list. */

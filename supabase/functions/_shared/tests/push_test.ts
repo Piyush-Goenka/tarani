@@ -120,7 +120,7 @@ const FCM_ERROR = "type.googleapis.com/google.firebase.fcm.v1.FcmError";
 const BAD_REQUEST = "type.googleapis.com/google.rpc.BadRequest";
 const PHONE_TOKEN = "fcm-token-of-a-test-phone";
 const MSG: PushMessage = {
-  title: "Co-helper: Asha",
+  title: "Tarani: Asha",
   body: "Missed medicine: Sugar ki dawai",
   channel: "alerts",
   data: { kind: "reminder_missed", seq: "4", family_id: FAMILY.id, dashboard_url: `${DASH}/?key=view-key-for-tests` },
@@ -229,7 +229,7 @@ Deno.test("formatAlert builds the alert message", () => {
     row({ summary_en: "Missed medicine: BP ki dawai", summary_parent: "दवाई नहीं ली" }),
     "https://dash.example.com",
   );
-  assertEquals(m.title, "Co-helper: Asha");
+  assertEquals(m.title, "Tarani: Asha");
   assertEquals(m.channel, "alerts");
   assertStringIncludes(m.data.dashboard_url, "https://dash.example.com/?key=");
 });
@@ -582,6 +582,6 @@ Deno.test("alerterFromEnv pushes through FCM when both settings are set", async 
   assertEquals(google.tokenCalls().length, 1);
   const { message } = JSON.parse(google.sends()[0].body);
   assertEquals(message.token, PHONE_TOKEN);
-  assertEquals(message.notification.title, "Co-helper: Asha");
+  assertEquals(message.notification.title, "Tarani: Asha");
   assertEquals(message.data.dashboard_url, `${DASH}/?key=${family.view_key}`);
 });

@@ -67,7 +67,7 @@ export function buildDigest(
       .trimEnd() + "…";
   const base = dashboardBase.trim().replace(/\/+$/, "");
   return {
-    title: `Today with Co-helper for ${family.parent_name}`,
+    title: `Today with Tarani for ${family.parent_name}`,
     body,
     channel: "digest",
     data: {

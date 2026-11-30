@@ -1,6 +1,10 @@
-# Co-helper
+# Tarani
 
-Co-helper is a voice-first Android app for older parents in India and for the adult children who look out for them from another city.
+Start the judge demo with `docker compose up --build` and open [localhost:3000](http://localhost:3000). It includes interactive ride, grocery and reminder walkthroughs and a [sample family dashboard](http://localhost:3000/dashboard/?key=demo). The web demo runs without an `.env` file or API keys.
+
+Round 2 materials are in [the submission checklist](submission/README.md) and [idea deck](submission/tarani-idea-deck.pdf).
+
+Tarani is a voice-first Android app for older parents in India and for the adult children who look out for them from another city.
 The parent taps one big mic button and asks in their own language (about ten Indian languages plus English), and Co-helper answers in that language while it does the errand inside the apps already on the phone: an Uber ride paid in cash, a Cash on Delivery grocery order, a metro route, a medicine reminder.
 It asks twice before anything is booked, never touches payment screens, and writes every step to a tamper-evident log that the parent and the family both see, with push alerts to family phones only for risks.
 

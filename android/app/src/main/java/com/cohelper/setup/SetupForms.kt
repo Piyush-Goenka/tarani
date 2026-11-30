@@ -11,6 +11,11 @@ enum class SetupStep {
 
     fun next(): SetupStep? = entries.getOrNull(ordinal + 1)
     fun previous(): SetupStep? = entries.getOrNull(ordinal - 1)
+
+    companion object {
+        fun resume(savedStep: String?): SetupStep =
+            entries.firstOrNull { it.name == savedStep } ?: WELCOME
+    }
 }
 
 /** Each reply language in its own script, for the home-language picker, plus its English name for the child. */

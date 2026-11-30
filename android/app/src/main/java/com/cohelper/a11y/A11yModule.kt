@@ -27,13 +27,15 @@ import com.cohelper.core.ports.YesNo
 import com.cohelper.core.screen.findText
 import com.cohelper.core.screen.waitFor
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /**
  * The accessibility lane. CH-11: the service (reached through [ServiceBridge]) reads the screen into
- * [screenReader] and acts through [executor]. CH-12: [overlay] draws Co-helper over any app.
+ * [screenReader] and acts through [executor]. CH-12: [overlay] draws Tarani over any app.
  *
  * CH-50 wiring: the overlay steps out of the way of every gesture the executor makes ([GestureSafeOverlay],
  * [GestureClearingNodeActions]), because its mic, stop pill and Yes / No buttons take touches.
@@ -48,8 +50,18 @@ class A11yModule(private val graph: AppGraph) {
     /** The live screen; null while the service is off or no window is active. */
     val screenReader: ScreenReader by lazy { A11yScreenReader(service, graph.clock) }
 
+    private val setupOpen = MutableStateFlow(false)
+
+    /** Keep setup clear when revisiting it from Home or stepping out to Android Settings. */
+    internal fun setSetupOpen(open: Boolean) {
+        setupOpen.value = open
+    }
+
     private val gestureSafeOverlay: GestureSafeOverlay by lazy {
-        GestureSafeOverlay(AccessibilityOverlay(ServiceBridge.service, graph.phrases))
+        val suppressOverlay = combine(graph.settings.settings, setupOpen) { settings, open ->
+            settings.parentSetupInProgress || open
+        }.distinctUntilChanged()
+        GestureSafeOverlay(AccessibilityOverlay(ServiceBridge.service, graph.phrases, suppressOverlay))
     }
 
     /**
@@ -68,7 +80,7 @@ class A11yModule(private val graph: AppGraph) {
     /** [serviceReady] as a flow: true when the service connects, false when it goes away. */
     val serviceConnected: Flow<Boolean> = ServiceBridge.service.map { it != null }.distinctUntilChanged()
 
-    /** Co-helper over any app (CH-12). Every module draws through this one instance. */
+    /** Tarani over any app (CH-12). Every module draws through this one instance. */
     val overlay: OverlayUi get() = gestureSafeOverlay
 
     val debugActions: List<DebugAction> = listOf(
@@ -88,7 +100,7 @@ class A11yModule(private val graph: AppGraph) {
         val allowlisted = screenReader.waitFor(DUMP_WAIT_MS) { it.pkg != own && Allowlist.packageAllowed(it.pkg) }
         val snapshot = screenReader.snapshot(includeScreenshot = true) ?: allowlisted ?: return "No active window to read."
         return buildString {
-            if (snapshot.pkg == own) appendLine("(Co-helper's own screen: open the app to read within ${DUMP_WAIT_MS / 1000} s of tapping.)")
+            if (snapshot.pkg == own) appendLine("(Tarani's own screen: open the app to read within ${DUMP_WAIT_MS / 1000} s of tapping.)")
             appendLine("package: ${snapshot.pkg}")
             appendLine("nodes: ${snapshot.nodes.size}, screen ${snapshot.width} x ${snapshot.height}")
             appendLine("screenshot: ${screenshotNote(snapshot)}")
@@ -134,14 +146,14 @@ class A11yModule(private val graph: AppGraph) {
         const val DUMP_WAIT_MS = 20_000L
         const val WHERE_TO_WAIT_MS = 15_000L
         val WHERE_TO = Regex("""(?i)^\s*where to\??\s*$""")
-        const val SERVICE_OFF = "The accessibility service is off. Switch on Co-helper in Settings > Accessibility, then try again."
+        const val SERVICE_OFF = "The accessibility service is off. Switch on Tarani in Settings > Accessibility, then try again."
     }
 }
 
 /**
  * The overlay every module draws on: [inner] (CH-12's AccessibilityOverlay), able to step aside for a gesture.
  * The mic, the stop pill and the Yes / No / Misheard buttons take touches, so a gesture aimed under them would
- * land on Co-helper instead of the app underneath.
+ * land on Tarani instead of the app underneath.
  *
  * - Every call is passed on as it comes, and the last mic and choices asked for are remembered.
  * - [pauseTouches] hides those three windows with the overlay's own calls: the mic as HIDDEN (which hides the

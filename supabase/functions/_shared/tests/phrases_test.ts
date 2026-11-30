@@ -28,5 +28,5 @@ Deno.test("everyLanguageCoversEveryKey", () => {
   }
 });
 
-Deno.test("the no_payment phrase says Co-helper never handles money", () =>
+Deno.test("the no_payment phrase says Tarani never handles money", () =>
   assert(phrase("no_payment", "en").includes("never handles money")));

@@ -41,6 +41,8 @@ data class AppSettings(
     val useAgentForRides: Boolean = false,
     /** Reopen the parent setup wizard if the phone is restarted before its final step. */
     val parentSetupInProgress: Boolean = false,
+    /** The last opened page of an unfinished parent setup. */
+    val parentSetupStep: String? = null,
 )
 
 interface SettingsStore {

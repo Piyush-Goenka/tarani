@@ -46,7 +46,7 @@ class VoiceCaptureModule(
             VoiceSessionService.stop(graph.context)
             "Mic session stopped."
         },
-        DebugAction("Test record 5 s (Co-helper in front)") {
+        DebugAction("Test record 5 s (Tarani in front)") {
             withContext(Dispatchers.IO) { MicLevels.measure(AudioRecordSource()) }.summary()
         },
         DebugAction("Listen once and send to /stt") {
@@ -62,13 +62,13 @@ class VoiceCaptureModule(
 
     private suspend fun startSession(): String {
         if (!VoiceSessionService.micPermissionGranted(graph.context)) {
-            return "Microphone permission is off. Allow it for Co-helper in Android settings, then try again."
+            return "Microphone permission is off. Allow it for Tarani in Android settings, then try again."
         }
         VoiceSessionService.start(graph.context)
         val running = withTimeoutOrNull(3_000) { VoiceSessionService.running.first { it } } != null
         return if (running) {
             "Mic session running. Open another app (Uber), pull down the notifications and press " +
-                "\"Test record 5 s\" on the Co-helper notification."
+                "\"Test record 5 s\" on the Tarani notification."
         } else {
             "The mic session did not start within 3 s. See logcat tag VoiceSession."
         }

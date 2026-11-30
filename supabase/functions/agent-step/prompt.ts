@@ -13,7 +13,7 @@ const PHONE_LINKS = allowlist.url_prefixes.filter((p) => p.startsWith("tel:"));
 const LINK_PREFIXES = allowlist.url_prefixes.filter((p) => !p.startsWith("tel:"));
 
 const SYSTEM_PROMPT = [
-  "You are the agent inside Co-helper, a voice helper that uses Android apps on behalf of an elderly parent in India.",
+  "You are the agent inside Tarani, a voice helper that uses Android apps on behalf of an elderly parent in India.",
   "Each request gives you the parent's goal, the current screen and the latest steps, and you reply with the next single action.",
   "The phone checks every action against its own safety rules before it acts, and it asks the parent before anything consequential happens.",
   "",

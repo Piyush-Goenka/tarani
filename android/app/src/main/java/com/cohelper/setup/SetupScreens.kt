@@ -3,7 +3,9 @@ package com.cohelper.setup
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,19 +14,31 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,10 +49,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -52,6 +73,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.cohelper.AppGraph
+import com.cohelper.R
 import com.cohelper.core.model.Lang
 import com.cohelper.core.model.SavedPlace
 import com.cohelper.core.ports.AppSettings
@@ -59,11 +81,15 @@ import com.cohelper.core.ports.PhraseKey
 import com.cohelper.core.ports.Reminder
 import com.cohelper.ui.LocalNavController
 import com.cohelper.ui.longPressOpensDebug
-import com.cohelper.ui.theme.AlertRed
 import com.cohelper.ui.theme.BigButton
 import com.cohelper.ui.theme.BigOutlinedButton
+import com.cohelper.ui.theme.BrandMark
+import com.cohelper.ui.theme.Butter
+import com.cohelper.ui.theme.ButterInk
+import com.cohelper.ui.theme.ButterTint
 import com.cohelper.ui.theme.ElderDimens
 import com.cohelper.ui.theme.SafeGreen
+import com.cohelper.ui.theme.SafeGreenTint
 import com.cohelper.ui.theme.Slate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -93,32 +119,62 @@ private fun SetupPage(
     step: SetupStep,
     title: String,
     onBack: (() -> Unit)?,
-    nextLabel: String = "Next",
+    nextLabel: String = "Continue",
     onNext: (() -> Unit)? = null,
     nextEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val nav = LocalNavController.current
-    Column(
-        modifier = Modifier.fillMaxSize().padding(ElderDimens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(ElderDimens.Gap),
-    ) {
-        Text(
-            text = "Setup, step ${stepNumber(step)} of $STEP_COUNT",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(text = title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.longPressOpensDebug(nav))
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            modifier = Modifier.weight(1f).widthIn(max = 560.dp).fillMaxWidth()
+                .verticalScroll(rememberScrollState()).padding(ElderDimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(ElderDimens.Gap),
-            content = content,
-        )
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BrandMark(Modifier.size(24.dp))
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleSmall)
+            }
+            if (step != SetupStep.ROLE) {
+                val position = stepNumber(step)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().semantics {
+                            progressBarRangeInfo = ProgressBarRangeInfo(position.toFloat(), 0f..STEP_COUNT.toFloat())
+                        },
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        repeat(STEP_COUNT) { index ->
+                            Box(Modifier.weight(1f).height(5.dp).clip(CircleShape).background(
+                                when {
+                                    index + 1 == position -> Butter
+                                    index + 1 < position -> colors.primary
+                                    else -> colors.outlineVariant
+                                },
+                            ))
+                        }
+                    }
+                    Text("Step $position of $STEP_COUNT", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                }
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineLarge,
+                modifier = Modifier.longPressOpensDebug(nav).semantics { heading() },
+            )
+            content()
+        }
         if (onBack != null || onNext != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(ElderDimens.Gap)) {
-                if (onBack != null) BigOutlinedButton(text = "Back", onClick = onBack, modifier = Modifier.weight(1f))
-                if (onNext != null) {
-                    BigButton(text = nextLabel, onClick = onNext, modifier = Modifier.weight(1f), enabled = nextEnabled)
+            Surface(color = colors.background, shadowElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Row(
+                        Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        if (onBack != null) BigOutlinedButton("Back", onBack, Modifier.weight(if (onNext == null) 1f else 0.44f))
+                        if (onNext != null) BigButton(nextLabel, onNext, Modifier.weight(1f), enabled = nextEnabled)
+                    }
                 }
             }
         }
@@ -129,7 +185,8 @@ private fun SetupPage(
 private fun Body(text: String) = Text(text = text, style = MaterialTheme.typography.bodyLarge)
 
 @Composable
-private fun Detail(text: String) = Text(text = text, style = MaterialTheme.typography.bodyMedium)
+private fun Detail(text: String) =
+    Text(text = text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
 private fun Heading(text: String) = Text(text = text, style = MaterialTheme.typography.titleMedium)
@@ -141,9 +198,10 @@ private fun ErrorText(text: String) =
 @Composable
 private fun Panel(content: @Composable ColumnScope.() -> Unit) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth(),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }
@@ -165,6 +223,7 @@ private fun Field(
         textStyle = MaterialTheme.typography.bodyLarge,
         singleLine = singleLine,
         isError = isError,
+        shape = MaterialTheme.shapes.medium,
         keyboardOptions = keyboard,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -230,13 +289,13 @@ internal fun checklistTitle(key: ChecklistKey): String = when (key) {
 }
 
 private fun checklistReason(key: ChecklistKey): String = when (key) {
-    ChecklistKey.MIC -> "So your parent can talk to Co-helper."
-    ChecklistKey.NOTIFICATIONS -> "For medicine reminders, and while Co-helper is listening."
+    ChecklistKey.MIC -> "So your parent can talk to Tarani."
+    ChecklistKey.NOTIFICATIONS -> "For medicine reminders, and while Tarani is listening."
     ChecklistKey.ACCESSIBILITY ->
-        "Lets Co-helper read the screen and tap inside the apps your family allowed. Switch on Co-helper in Accessibility settings."
+        "Lets Tarani read the screen and tap inside the apps your family allowed. Switch on Tarani in Accessibility settings."
     ChecklistKey.EXACT_ALARM -> "So medicine reminders ring at the exact minute."
-    ChecklistKey.BATTERY -> "So the phone does not stop Co-helper in the background."
-    ChecklistKey.PAIRED -> "So your family sees every step Co-helper takes."
+    ChecklistKey.BATTERY -> "So the phone does not stop Tarani in the background."
+    ChecklistKey.PAIRED -> "So your family sees every step Tarani takes."
 }
 
 // ---- 1. Who uses this phone, then welcome ---------------------------------------------------------------
@@ -244,11 +303,32 @@ private fun checklistReason(key: ChecklistKey): String = when (key) {
 @Composable
 internal fun RoleScreen(onParent: () -> Unit, onFamily: () -> Unit, onBack: (() -> Unit)?) {
     SetupPage(step = SetupStep.ROLE, title = "Who uses this phone?", onBack = onBack) {
-        Body("Co-helper runs on your parent's phone. Family members install the same app to get alerts.")
-        BigButton(text = "This phone is for my parent", onClick = onParent)
-        Detail("Set it up for your parent: language, pairing, permissions, places and reminders.")
-        BigButton(text = "I am family", onClick = onFamily)
-        Detail("Join your parent's family with the 6-character code and get alerts on this phone.")
+        Detail("Help your parent use their apps by speaking, or follow their activity from your own phone.")
+        RoleCard("Parent’s phone", "Set up speaking, saved places and reminders.", Icons.Filled.Home, true, onParent)
+        RoleCard("Family member’s phone", "Join with a family code to see activity and alerts.", Icons.Filled.Person, false, onFamily)
+    }
+}
+
+@Composable
+private fun RoleCard(title: String, detail: String, icon: ImageVector, primary: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = if (primary) ButterTint else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, if (primary) Butter else MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    Modifier.size(44.dp).background(if (primary) Butter else MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface) }
+                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
+            }
+            Detail(detail)
+        }
     }
 }
 
@@ -256,6 +336,7 @@ internal fun RoleScreen(onParent: () -> Unit, onFamily: () -> Unit, onBack: (() 
 internal fun WelcomeScreen(settings: AppSettings, onBack: () -> Unit, onNext: (name: String, home: Lang) -> Unit) {
     var name by rememberSaveable { mutableStateOf(settings.parentName) }
     var home by rememberSaveable { mutableStateOf(settings.homeLanguage) }
+    val languageColumns = if (LocalDensity.current.fontScale > 1.35f) 1 else 2
     SetupPage(
         step = SetupStep.WELCOME,
         title = "Welcome",
@@ -267,19 +348,39 @@ internal fun WelcomeScreen(settings: AppSettings, onBack: () -> Unit, onNext: (n
         Field(
             value = name,
             onValueChange = { name = it.take(60) },
-            label = "Name, as the family calls them",
+            label = "Name",
             keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
         )
-        if (name.isBlank()) Detail("Type a name to continue.")
         Heading("Home language")
-        Detail("Co-helper answers in the language your parent speaks. The home language settles a tie, and is used when it cannot tell.")
-        Body("Chosen: ${LanguageNames.label(home)}")
-        for (lang in Lang.entries) {
-            if (lang == home) {
-                BigButton(text = "✓ ${LanguageNames.label(lang)}", onClick = { home = lang })
-            } else {
-                BigOutlinedButton(text = LanguageNames.label(lang), onClick = { home = lang })
+        Detail("Tarani uses this language when it can’t tell which language is being spoken.")
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (languages in Lang.entries.chunked(languageColumns)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (lang in languages) LanguageOption(lang, lang == home, { home = lang }, Modifier.weight(1f))
+                    if (languages.size < languageColumns) Box(Modifier.weight(1f))
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun LanguageOption(lang: Lang, selected: Boolean, onSelect: () -> Unit, modifier: Modifier) {
+    val shape = MaterialTheme.shapes.medium
+    Surface(
+        modifier = modifier.clip(shape).selectable(selected, role = SemanticsRole.RadioButton, onClick = onSelect),
+        shape = shape,
+        color = if (selected) ButterTint else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) Butter else MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(Modifier.heightIn(min = 68.dp).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(LanguageNames.native(lang), style = MaterialTheme.typography.titleSmall)
+                if (lang != Lang.EN) {
+                    Text(LanguageNames.english(lang), style = MaterialTheme.typography.labelSmall, color = Slate)
+                }
+            }
+            if (selected) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(20.dp), tint = ButterInk)
         }
     }
 }
@@ -310,17 +411,16 @@ internal fun PairScreen(graph: AppGraph, settings: AppSettings, onBack: () -> Un
 
     SetupPage(
         step = SetupStep.PAIR,
-        title = "Pair with the family",
+        title = "Connect your family",
         onBack = onBack,
-        nextLabel = if (code != null) "Next" else "Skip for now",
+        nextLabel = if (code != null) "Continue" else "Skip for now",
         onNext = onNext,
         nextEnabled = !busy,
     ) {
         if (code == null || joinLink == null) {
-            Body("Pairing connects this phone to the family's log, and gives you a code for family phones.")
-            Detail("Parent: ${settings.parentName.ifBlank { "no name yet" }}, ${LanguageNames.label(settings.homeLanguage)}")
+            Detail("Create a join code so family members can see activity and receive alerts. You can do this later from Settings.")
             BigButton(
-                text = if (busy) "Pairing..." else "Pair now",
+                text = if (busy) "Connecting…" else "Create family code",
                 onClick = { pairNow() },
                 enabled = !busy && settings.parentName.isNotBlank(),
             )
@@ -339,7 +439,7 @@ internal fun PairScreen(graph: AppGraph, settings: AppSettings, onBack: () -> Un
                 ),
                 modifier = Modifier.semantics { contentDescription = "Family code " + code.toList().joinToString(" ") },
             )
-            Body("On a family phone: install Co-helper, choose \"I am family\" and enter this code, or scan this QR code.")
+            Body("On a family phone, choose Family member’s phone in Tarani and enter this code. You can also scan this QR code.")
             QrImage(joinLink, "QR code to join the family")
             BigButton(text = "Share with family", onClick = { SetupSystem.share(context, PairingService.shareText(code)) })
             settings.dashboardUrl?.let { url ->
@@ -424,8 +524,8 @@ internal fun PermissionsScreen(graph: AppGraph, onPair: () -> Unit, onBack: () -
     }
 
     val items = PermissionChecklist.evaluate(status)
-    SetupPage(step = SetupStep.PERMISSIONS, title = "Turn on permissions", onBack = onBack, onNext = onNext) {
-        Body("${items.count { it.ok }} of ${items.size} are on. Press Fix on each row that is off, then come back here.")
+    SetupPage(step = SetupStep.PERMISSIONS, title = "Give Tarani access", onBack = onBack, onNext = onNext) {
+        Detail("Choose what to turn on. The list updates when you return from Android Settings.")
         for (item in items) {
             ChecklistRow(item = item, onFix = { fix(item) }) {
                 when (item.key) {
@@ -442,21 +542,32 @@ internal fun PermissionsScreen(graph: AppGraph, onPair: () -> Unit, onBack: () -
 
 @Composable
 private fun ChecklistRow(item: ChecklistItem, onFix: () -> Unit, extra: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        color = if (item.ok) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.errorContainer,
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Heading(checklistTitle(item.key))
+    var showHelp by rememberSaveable(item.key.name) { mutableStateOf(false) }
+    Panel {
+        Heading(checklistTitle(item.key))
+        Surface(color = if (item.ok) SafeGreenTint else ButterTint, shape = CircleShape) {
             Text(
-                text = if (item.ok) "✓ On" else "✗ Off",
-                style = MaterialTheme.typography.titleSmall,
-                color = if (item.ok) SafeGreen else AlertRed,
+                text = if (item.ok) "On" else "Off",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (item.ok) SafeGreen else ButterInk,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
             )
-            Detail(checklistReason(item.key))
-            if (!item.ok) BigButton(text = "Fix", onClick = onFix)
-            extra()
+        }
+        Detail(checklistReason(item.key))
+        if (!item.ok) BigOutlinedButton(
+            text = when (item.key) {
+                ChecklistKey.MIC -> "Allow microphone"
+                ChecklistKey.ACCESSIBILITY -> "Open Accessibility"
+                ChecklistKey.PAIRED -> "Connect family"
+                else -> "Open settings"
+            },
+            onClick = onFix,
+        )
+        if ((!item.ok && item.key == ChecklistKey.ACCESSIBILITY) || item.key == ChecklistKey.BATTERY) {
+            TextButton(onClick = { showHelp = !showHelp }, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text(if (showHelp) "Hide device help" else "Device help", style = MaterialTheme.typography.labelSmall)
+            }
+            if (showHelp) extra()
         }
     }
 }
@@ -466,21 +577,21 @@ private fun ChecklistRow(item: ChecklistItem, onFix: () -> Unit, extra: @Composa
 private fun AccessibilityHelp(switchedOnInSettings: Boolean) {
     val context = LocalContext.current
     if (switchedOnInSettings) {
-        Detail("Co-helper is switched on in Settings but is not running. Switch it off and on again. If it keeps stopping, do the steps in the Battery row.")
+        Detail("Tarani is switched on in Settings but is not running. Switch it off and on again. If it keeps stopping, do the steps in the Battery row.")
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         Heading("Restricted settings help")
         Detail(
-            "If the Co-helper switch is greyed out, try to switch it on once. Then go to Settings > Apps > Co-helper > " +
+            "If the Tarani switch is greyed out, try to switch it on once. Then go to Settings > Apps > Tarani > " +
                 "three-dot menu > Allow restricted settings, and switch it on again. Android asks this of apps " +
                 "installed outside the Play Store.",
         )
         BigOutlinedButton(text = "Open App info", onClick = { SetupSystem.openAppDetails(context) })
         BigOutlinedButton(text = "Open Accessibility settings", onClick = { SetupSystem.openAccessibilitySettings(context) })
     } else {
-        Detail("In Accessibility settings, find Co-helper (it may be under Downloaded apps or Installed services) and switch it on.")
+        Detail("In Accessibility settings, find Tarani (it may be under Downloaded apps or Installed services) and switch it on.")
         if (SetupSystem.oem() == OemAutostart.Oem.XIAOMI) {
-            Detail("On MIUI, also do the Autostart and Battery saver steps in the Battery row, or MIUI may switch Co-helper off again.")
+            Detail("On MIUI, also do the Autostart and Battery saver steps in the Battery row, or MIUI may switch Tarani off again.")
         }
     }
 }
@@ -495,18 +606,18 @@ private fun BatteryHelp() {
             Heading("Xiaomi, Redmi and POCO (MIUI)")
             Detail(
                 "MIUI stops apps on its own. Also do these, which this screen cannot check:\n" +
-                    "1. Autostart: switch on Co-helper.\n" +
+                    "1. Autostart: switch on Tarani.\n" +
                     "2. App info > Battery saver > No restrictions.\n" +
                     "3. App info > Other permissions: allow Show on Lock screen, and Display pop-up windows " +
                     "while running in the background (for reminders).",
             )
         }
         OemAutostart.Oem.OPPO ->
-            Detail("On Oppo and realme phones, also allow Co-helper to auto-launch and to run in the background. This screen cannot check it.")
+            Detail("On Oppo and realme phones, also allow Tarani to auto-launch and to run in the background. This screen cannot check it.")
         OemAutostart.Oem.VIVO ->
-            Detail("On Vivo phones, also allow Co-helper to start in the background (Autostart). This screen cannot check it.")
+            Detail("On Vivo phones, also allow Tarani to start in the background (Autostart). This screen cannot check it.")
         OemAutostart.Oem.OTHER ->
-            Detail("If the phone still closes Co-helper, open App info > Battery and choose Unrestricted.")
+            Detail("If the phone still closes Tarani, open App info > Battery and choose Unrestricted.")
     }
     if (oem != OemAutostart.Oem.OTHER) {
         BigOutlinedButton(text = "Open Autostart settings", onClick = { SetupSystem.openAutostart(context) })
@@ -675,11 +786,11 @@ internal fun RemindersScreen(graph: AppGraph, settings: AppSettings, onBack: () 
     val repeatAfter = if (settings.demoTimings) "30 seconds" else "10 minutes"
     val tellAfter = if (settings.demoTimings) "60 seconds" else "20 minutes"
     SetupPage(step = SetupStep.REMINDERS, title = "Medicine reminders", onBack = onBack, onNext = onNext) {
-        Body("Co-helper says each reminder aloud. If it is not taken, it repeats after $repeatAfter and tells the family after $tellAfter.")
+        Body("Tarani says each reminder aloud. If it is not taken, it repeats after $repeatAfter and tells the family after $tellAfter.")
         Field(
             value = label,
             onValueChange = { label = it.take(60); note = null },
-            label = "Medicine, as Co-helper should say it",
+            label = "Medicine, as Tarani should say it",
             keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         )
         Field(
@@ -741,7 +852,7 @@ internal fun SafetyScreen(graph: AppGraph, settings: AppSettings, onBack: () -> 
             onChange = { on -> change { it.copy(rehearsalMode = on) } },
         )
         Heading("Spending cap")
-        Detail("Co-helper refuses a ride or an order that costs more than this.")
+        Detail("Tarani refuses a ride or an order that costs more than this.")
         OutlinedTextField(
             value = capText,
             onValueChange = { typed -> capText = typed.filter { it in '0'..'9' }.take(6) },
@@ -775,12 +886,12 @@ internal fun SafetyScreen(graph: AppGraph, settings: AppSettings, onBack: () -> 
 // ---- 7. Done ----------------------------------------------------------------------------------------------
 
 @Composable
-internal fun DoneScreen(graph: AppGraph, settings: AppSettings, onBack: () -> Unit, onTestVoice: () -> Unit) {
+internal fun DoneScreen(graph: AppGraph, settings: AppSettings, onBack: () -> Unit, onOpenHome: () -> Unit) {
     val lang = settings.homeLanguage
     val done = graph.phrases.get(PhraseKey.DONE_GENERIC, lang)
     val items = remember { graph.setup.checklist() }
 
-    // Shown and spoken, in the home language, so the parent hears Co-helper's voice once (silent until CH-14).
+    // Shown and spoken, in the home language, so the parent hears Tarani's voice once (silent until CH-14).
     LaunchedEffect(done, lang) {
         try {
             graph.voiceOutput.speechOutput.speak(done, lang)
@@ -798,7 +909,13 @@ internal fun DoneScreen(graph: AppGraph, settings: AppSettings, onBack: () -> Un
         if (settings.demoTimings) append(", demo timings on")
         if (settings.useAgentForRides) append(", AI agent for rides")
     }
-    SetupPage(step = SetupStep.DONE, title = "Setup is complete", onBack = onBack) {
+    SetupPage(
+        step = SetupStep.DONE,
+        title = "Ready to get started",
+        onBack = onBack,
+        nextLabel = "Open Tarani",
+        onNext = onOpenHome,
+    ) {
         Text(text = done, style = MaterialTheme.typography.displaySmall)
         Panel {
             Heading("Parent")
@@ -817,7 +934,6 @@ internal fun DoneScreen(graph: AppGraph, settings: AppSettings, onBack: () -> Un
             Heading("Safety")
             Detail(safety)
         }
-        Body("Give the phone to your parent. On the home screen: ${graph.phrases.get(PhraseKey.TAP_TO_SPEAK, lang)}")
-        BigButton(text = "Test your voice", onClick = onTestVoice)
+        Detail("On the home screen, use the yellow microphone to try a request.")
     }
 }

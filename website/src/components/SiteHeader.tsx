@@ -3,14 +3,14 @@ import type { SitePage } from "../content";
 import { BrandMark } from "./Icons";
 
 export function SiteHeader({ page }: { page: SitePage }) {
-  const homePrefix = page === "home" ? "" : "/";
+  const homePrefix = page === "home" ? "" : import.meta.env.BASE_URL;
   return (
     <header className="site-header">
       <a className="skip-link" href="#main">
         {header.skip}
       </a>
       <div className="container site-header__bar">
-        <a className="wordmark" href={page === "home" ? "#top" : "/"}>
+        <a className="wordmark" href={page === "home" ? "#top" : homePrefix}>
           <BrandMark />
           <span className="wordmark__name">{site.name}</span>
         </a>

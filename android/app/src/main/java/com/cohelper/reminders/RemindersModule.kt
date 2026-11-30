@@ -196,7 +196,7 @@ class RemindersModule(private val graph: AppGraph) {
     private fun phoneChecks(): String = buildString {
         appendLine(
             "Exact alarms: " +
-                if (scheduler.canScheduleExact()) "allowed" else "NOT allowed, reminders may ring late (Settings, Apps, Co-helper, Alarms and reminders)",
+                if (scheduler.canScheduleExact()) "allowed" else "NOT allowed, reminders may ring late (Settings, Apps, Tarani, Alarms and reminders)",
         )
         appendLine("Notifications: " + if (notifications.notificationsAllowed()) "on" else "OFF, so no card and no heads-up")
         appendLine("Full-screen card: " + if (notifications.fullScreenAllowed()) "allowed" else "not allowed, heads-up only")

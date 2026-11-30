@@ -40,7 +40,7 @@ object PushChannels {
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
         val digest = NotificationChannel(DIGEST, "Daily summary", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "Once a day: what Co-helper did for your parent."
+            description = "Once a day: what Tarani did for your parent."
         }
         manager.createNotificationChannels(listOf(alerts, digest))
     }

@@ -47,12 +47,13 @@ class OverlayCoordinatorTest {
     }
 
     private val services = MutableStateFlow<String?>(null)
+    private val suppressed = MutableStateFlow(false)
     private val hosts = mutableListOf<FakeHost>()
     private val errors = mutableListOf<RuntimeException>()
 
     /** The overlay with its "main thread" on the test scheduler: nothing renders until the test runs it. */
     private fun TestScope.overlay() =
-        OverlayCoordinator(services, phrases, StandardTestDispatcher(testScheduler), onError = { errors += it }) { service, tap ->
+        OverlayCoordinator(services, phrases, StandardTestDispatcher(testScheduler), suppressed, onError = { errors += it }) { service, tap ->
             FakeHost(service, tap).also { hosts += it }
         }
 
@@ -68,7 +69,29 @@ class OverlayCoordinatorTest {
         services.value = "service-1"
         runCurrent()
         assertEquals(listOf("service-1"), hosts.map { it.service })
-        assertEquals(OverlayLook(mic = OverlayLook.Mic("TAP_TO_SPEAK:hi", OverlayColors.NAVY)), hosts.single().last)
+        assertEquals(OverlayLook(mic = OverlayLook.Mic("TAP_TO_SPEAK:hi", OverlayColors.CHARCOAL)), hosts.single().last)
+    }
+
+    @Test
+    fun setupHidesTheMicAndKeepsItHiddenAcrossServiceReconnects() = runTest {
+        val overlay = overlay()
+        services.value = "first"
+        overlay.showMic(MicState.IDLE, Lang.HI)
+        runCurrent()
+        assertEquals(OverlayLook.Mic("TAP_TO_SPEAK:hi", OverlayColors.CHARCOAL), hosts[0].last?.mic)
+
+        suppressed.value = true
+        runCurrent()
+        assertEquals(OverlayLook(), hosts[0].last)
+
+        services.value = "second"
+        overlay.showMic(MicState.IDLE, Lang.EN)
+        runCurrent()
+        assertEquals(OverlayLook(), hosts[1].last)
+
+        suppressed.value = false
+        runCurrent()
+        assertEquals(OverlayLook.Mic("TAP_TO_SPEAK:en", OverlayColors.CHARCOAL), hosts[1].last?.mic)
     }
 
     @Test
@@ -163,7 +186,7 @@ class OverlayCoordinatorTest {
         services.value = "new" // reconnected without a disconnect in between
         runCurrent()
         assertEquals(1, hosts[0].clears)
-        assertEquals(OverlayLook.Mic("TAP_TO_SPEAK:en", OverlayColors.NAVY), hosts[1].last?.mic)
+        assertEquals(OverlayLook.Mic("TAP_TO_SPEAK:en", OverlayColors.CHARCOAL), hosts[1].last?.mic)
     }
 
     @Test

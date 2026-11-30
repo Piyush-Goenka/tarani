@@ -45,14 +45,14 @@ internal data class OverlayState(
     private companion object {
         fun micLook(state: MicState): Pair<PhraseKey, Int>? = when (state) {
             MicState.HIDDEN -> null
-            MicState.IDLE -> PhraseKey.TAP_TO_SPEAK to OverlayColors.NAVY
+            MicState.IDLE -> PhraseKey.TAP_TO_SPEAK to OverlayColors.CHARCOAL
             MicState.LISTENING -> PhraseKey.LISTENING to OverlayColors.GREEN
             MicState.THINKING, MicState.SPEAKING -> PhraseKey.THINKING to OverlayColors.SLATE
         }
 
         fun buttonLook(choice: YesNo): Pair<PhraseKey, Int>? = when (choice) {
             YesNo.YES -> PhraseKey.YES_LABEL to OverlayColors.GREEN
-            YesNo.NO -> PhraseKey.NO_LABEL to OverlayColors.NAVY
+            YesNo.NO -> PhraseKey.NO_LABEL to OverlayColors.CHARCOAL
             YesNo.MISHEARD -> PhraseKey.MISHEARD_LABEL to OverlayColors.SLATE
             YesNo.STOP -> PhraseKey.STOP_LABEL to OverlayColors.RED
             YesNo.TIMEOUT -> null
@@ -75,14 +75,14 @@ internal data class OverlayLook(
 
 /**
  * The overlay's colours as ARGB, from the app theme (ui/theme/Color.kt) plus the highlight yellow. White text
- * on each of NAVY, GREEN, SLATE, RED and INK stays above 7:1.
+ * on each of CHARCOAL, GREEN, SLATE, RED and INK stays above 7:1.
  */
 internal object OverlayColors {
-    const val NAVY = 0xFF0B3D91.toInt()
+    const val CHARCOAL = 0xFF3F3B34.toInt()
     const val GREEN = 0xFF1B5E20.toInt()
     const val SLATE = 0xFF3A3F47.toInt()
     const val RED = 0xFFB00020.toInt()
     const val INK = 0xFF111111.toInt()
     const val WHITE = 0xFFFFFFFF.toInt()
-    const val YELLOW = 0xFFFFD600.toInt()
+    const val YELLOW = 0xFFFFD23F.toInt()
 }

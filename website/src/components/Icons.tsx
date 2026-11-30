@@ -95,5 +95,5 @@ export function FeatureIcon({ name, className = "" }: { name: IconName; classNam
 }
 
 export function BrandMark() {
-  return <img className="mark" src="/brand-mark.png" alt="" width="32" height="32" />;
+  return <img className="mark" src={`${import.meta.env.BASE_URL}brand-mark.png`} alt="" width="32" height="32" />;
 }

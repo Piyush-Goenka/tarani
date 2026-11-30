@@ -2,6 +2,8 @@ package com.cohelper.setup
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -16,10 +18,8 @@ import kotlinx.coroutines.launch
 
 /**
  * One-time setup, route "setup" (CH-23). It opens on a fresh install (role UNSET) at the role question.
- * "This phone is for my parent" saves role PARENT and walks through the wizard: welcome, pair,
- * permissions, saved places, reminders, safety, done. "I am family" saves role FAMILY and opens the
- * family route (CH-26). Opened again on a parent's phone, it starts at the welcome step with the saved
- * values filled in. Each step saves as it goes, so leaving half way keeps what was done.
+ * Returning to unfinished setup resumes at the saved step. Opening setup from Home starts at
+ * Welcome with saved values filled in. Choosing Family opens the family route.
  */
 @Composable
 fun SetupRoute() {
@@ -27,8 +27,24 @@ fun SetupRoute() {
     val nav = LocalNavController.current
     val scope = rememberCoroutineScope()
     val settings by graph.settings.settings.collectAsStateWithLifecycle()
+    DisposableEffect(graph) {
+        graph.a11y.setSetupOpen(true)
+        onDispose { graph.a11y.setSetupOpen(false) }
+    }
     var step by rememberSaveable {
-        mutableStateOf(if (graph.settings.settings.value.role == Role.PARENT) SetupStep.WELCOME else SetupStep.ROLE)
+        mutableStateOf(when {
+            settings.role != Role.PARENT -> SetupStep.ROLE
+            settings.parentSetupInProgress -> SetupStep.resume(settings.parentSetupStep)
+            else -> SetupStep.WELCOME
+        })
+    }
+
+    LaunchedEffect(step) {
+        if (settings.parentSetupInProgress && settings.parentSetupStep != step.name) {
+            graph.settings.update {
+                if (it.parentSetupInProgress) it.copy(parentSetupStep = step.name) else it
+            }
+        }
     }
 
     // System back walks back through the steps; on the first step it leaves as usual.
@@ -49,13 +65,15 @@ fun SetupRoute() {
         SetupStep.ROLE -> RoleScreen(
             onParent = {
                 scope.launch {
-                    graph.settings.update { it.copy(role = Role.PARENT, parentSetupInProgress = true) }
+                    graph.settings.update {
+                        it.copy(role = Role.PARENT, parentSetupInProgress = true, parentSetupStep = SetupStep.WELCOME.name)
+                    }
                     step = SetupStep.WELCOME
                 }
             },
             onFamily = {
                 scope.launch {
-                    graph.settings.update { it.copy(role = Role.FAMILY, parentSetupInProgress = false) }
+                    graph.settings.update { it.copy(role = Role.FAMILY, parentSetupInProgress = false, parentSetupStep = null) }
                     finishAt(Routes.FAMILY)
                 }
             },
@@ -86,9 +104,9 @@ fun SetupRoute() {
             graph = graph,
             settings = settings,
             onBack = back,
-            onTestVoice = {
+            onOpenHome = {
                 scope.launch {
-                    graph.settings.update { it.copy(role = Role.PARENT, parentSetupInProgress = false) }
+                    graph.settings.update { it.copy(role = Role.PARENT, parentSetupInProgress = false, parentSetupStep = null) }
                     finishAt(Routes.HOME)
                 }
             },

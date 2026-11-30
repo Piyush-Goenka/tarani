@@ -38,9 +38,9 @@ const PHRASES: Record<PhraseKey, Record<Lang, string>> = {
   },
   no_payment: {
     en:
-      "Co-helper never handles money or payments. Please ask your family to help with this.",
+      "Tarani never handles money or payments. Please ask your family to help with this.",
     hi:
-      "Co-helper पैसे या पेमेंट का काम कभी नहीं करता। इसके लिए अपने परिवार से मदद लीजिए।",
+      "Tarani पैसे या पेमेंट का काम कभी नहीं करता। इसके लिए अपने परिवार से मदद लीजिए।",
     bn: "কো-হেল্পার টাকা বা পেমেন্ট সামলায় না। পরিবারের সাহায্য নিন।",
     ta: "கோ-ஹெல்பர் பணப் பரிவர்த்தனைகளைச் செய்யாது. குடும்பத்தினரிடம் உதவி கேளுங்கள்.",
     te: "కో-హెల్పర్ డబ్బు, చెల్లింపుల పనులు చేయదు. కుటుంబ సభ్యుల సహాయం తీసుకోండి.",

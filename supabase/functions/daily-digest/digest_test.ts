@@ -26,7 +26,7 @@ Deno.test("countsKinds", () => {
     message.body.split("\n")[0],
     "Tasks done: 2 | Rides: 1 | Orders: 1 | Reminders taken: 1, missed: 1 | Blocked: 1 | Scam checks: 0",
   );
-  assertEquals(message.title, "Today with Co-helper for Asha");
+  assertEquals(message.title, "Today with Tarani for Asha");
   assertEquals(message.channel, "digest");
   assertEquals(message.data, {
     kind: "digest",

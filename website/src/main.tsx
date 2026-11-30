@@ -11,6 +11,6 @@ import { pageForPath } from "./content";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App page={pageForPath(window.location.pathname)} />
+    <App page={pageForPath(`/${window.location.pathname.slice(import.meta.env.BASE_URL.length)}`)} />
   </StrictMode>,
 );

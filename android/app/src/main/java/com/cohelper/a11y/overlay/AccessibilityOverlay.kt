@@ -30,16 +30,19 @@ import kotlinx.coroutines.launch
  * - [service] is ServiceBridge.service. The windows are TYPE_ACCESSIBILITY_OVERLAY windows of the connected
  *   service, with the service as their context: they appear when it connects, showing whatever was last
  *   asked, and are removed when it disconnects.
+ * - [suppressed] keeps setup clear without discarding what the overlay should show afterward.
  * - Calls are safe from any thread, and repeating one changes nothing. Every WindowManager call runs on [main].
  * - Nothing shows until a caller asks for it: CH-50 shows the mic at IDLE when the service connects.
  */
 class AccessibilityOverlay(
     service: Flow<CoHelperAccessibilityService?>,
     phrases: Phrases,
+    suppressed: Flow<Boolean>,
     main: CoroutineDispatcher = Dispatchers.Main,
 ) : OverlayUi by OverlayCoordinator(
     services = service,
     phrases = phrases,
+    suppressed = suppressed,
     main = main,
     onError = { Log.w(OVERLAY_LOG_TAG, "Overlay drawing failed", it) },
     hostFor = { connected, tap -> OverlayWindows(connected, tap) },
@@ -68,6 +71,7 @@ internal class OverlayCoordinator<S : Any>(
     services: Flow<S?>,
     private val phrases: Phrases,
     main: CoroutineDispatcher,
+    suppressed: Flow<Boolean>,
     private val onError: (RuntimeException) -> Unit = {},
     private val hostFor: (service: S, tap: (OverlayEvent) -> Unit) -> OverlayHost,
 ) : OverlayUi {
@@ -81,14 +85,14 @@ internal class OverlayCoordinator<S : Any>(
         CoroutineScope(SupervisorJob() + main).launch {
             var service: S? = null
             var host: OverlayHost? = null
-            combine(services, wanted) { next, state -> next to state }.collect { (next, state) ->
+            combine(services, wanted, suppressed, ::Triple).collect { (next, state, blocked) ->
                 if (next !== service) {
                     host?.let { old -> guarded { old.clear() } }
                     host = null
                     service = next
                 }
                 if (host == null && next != null) host = guarded { hostFor(next, ::tap) }
-                host?.let { current -> guarded { current.render(state.look(phrases)) } }
+                host?.let { current -> guarded { current.render(if (blocked) OverlayLook() else state.look(phrases)) } }
             }
         }
     }

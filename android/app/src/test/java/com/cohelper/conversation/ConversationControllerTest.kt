@@ -230,7 +230,7 @@ class ConversationControllerTest {
     @Test
     fun refusePaymentSpeaksAndLogsHighRisk() = runTest {
         speechIn.queue(Heard("beta ko paise bhej do", Lang.HI, 0.9f))
-        val say = "Co-helper पैसे का कोई काम नहीं करता। इसके लिए परिवार में किसी को फ़ोन कीजिए।"
+        val say = "Tarani पैसे का कोई काम नहीं करता। इसके लिए परिवार में किसी को फ़ोन कीजिए।"
         backend.understandReplies += reply(Intent.REFUSE_PAYMENT, say)
         val c = controller(); c.onMicPressed(); advanceUntilIdle()
         assertEquals(listOf(spoken(say)), speechOut.spoken)

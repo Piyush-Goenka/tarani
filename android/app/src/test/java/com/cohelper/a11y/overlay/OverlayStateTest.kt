@@ -28,7 +28,7 @@ class OverlayStateTest {
 
     @Test
     fun micLabelAndColourFollowTheState() {
-        assertEquals(Mic("TAP_TO_SPEAK:hi", OverlayColors.NAVY), look(OverlayState(mic = MicState.IDLE, micLang = Lang.HI)).mic)
+        assertEquals(Mic("TAP_TO_SPEAK:hi", OverlayColors.CHARCOAL), look(OverlayState(mic = MicState.IDLE, micLang = Lang.HI)).mic)
         assertEquals(Mic("LISTENING:hi", OverlayColors.GREEN), look(OverlayState(mic = MicState.LISTENING, micLang = Lang.HI)).mic)
         assertEquals(Mic("THINKING:en", OverlayColors.SLATE), look(OverlayState(mic = MicState.THINKING, micLang = Lang.EN)).mic)
         assertNull(look(OverlayState(mic = MicState.HIDDEN, micLang = Lang.HI)).mic)
@@ -70,7 +70,7 @@ class OverlayStateTest {
             prompt = "हनुमान मंदिर के लिए ऑटो बुलाऊँ?",
             buttons = listOf(
                 Button(YesNo.YES, "YES_LABEL:hi", OverlayColors.GREEN),
-                Button(YesNo.NO, "NO_LABEL:hi", OverlayColors.NAVY),
+                Button(YesNo.NO, "NO_LABEL:hi", OverlayColors.CHARCOAL),
                 Button(YesNo.MISHEARD, "MISHEARD_LABEL:hi", OverlayColors.SLATE),
             ),
         )

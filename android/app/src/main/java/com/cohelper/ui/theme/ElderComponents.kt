@@ -28,6 +28,7 @@ fun BigButton(
         modifier = modifier.fillMaxWidth().heightIn(min = ElderDimens.MinButtonHeight),
         enabled = enabled,
         colors = colors,
+        shape = MaterialTheme.shapes.medium,
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
@@ -44,6 +45,7 @@ fun BigOutlinedButton(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = ElderDimens.MinButtonHeight),
         enabled = enabled,
+        shape = MaterialTheme.shapes.medium,
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }

@@ -21,7 +21,7 @@ export function dashboardUrl(base: string | undefined, viewKey: string): string 
 
 /**
  * The push for one high-risk event:
- * - title "Co-helper: <parent_name>";
+ * - title "Tarani: <parent_name>";
  * - body summary_en, plus the parent's own words in quotes on a new line when there are any,
  *   at most ALERT_BODY_MAX_CHARS in all;
  * - channel "alerts";
@@ -29,7 +29,7 @@ export function dashboardUrl(base: string | undefined, viewKey: string): string 
  */
 export function formatAlert(family: Family, row: ActionRow, dashboardBase: string): PushMessage {
   return {
-    title: `Co-helper: ${family.parent_name}`,
+    title: `Tarani: ${family.parent_name}`,
     body: alertBody(row.summary_en, row.summary_parent),
     channel: "alerts",
     data: {

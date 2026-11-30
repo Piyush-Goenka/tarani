@@ -42,7 +42,7 @@ export interface Feature {
 export type Speaker = "parent" | "cohelper" | "app" | "family";
 
 /**
- * The simplified screen drawn under Co-helper's overlay. A step's `screen` stays on until a
+ * The simplified screen drawn under Sahay's overlay. A step's `screen` stays on until a
  * later step sets another one.
  */
 export type ScreenId =

@@ -27,8 +27,8 @@ export default function App({ search }: { search: string }) {
   if (!key) {
     return (
       <Notice
-        title="Open this page from the Co-helper app"
-        body="It needs the private link from the family view in the Co-helper app, or from the setup QR code."
+        title="Open this page from the Sahay app"
+        body="It needs the private link from the family view in the Sahay app, or from the setup QR code."
       />
     );
   }
@@ -83,14 +83,14 @@ function FeedView({ viewKey, tamperSeq }: { viewKey: string; tamperSeq: number |
   }, [feed.family, feed.events]);
 
   useEffect(() => {
-    if (feed.family) document.title = `${feed.family.parent_name}'s Co-helper`;
+    if (feed.family) document.title = `${feed.family.parent_name}'s Sahay`;
   }, [feed.family]);
 
   if (feed.problem === "bad_key") {
     return (
       <Notice
         title="This link does not work"
-        body="It may be mistyped or out of date. Open this page again from the Co-helper app."
+        body="It may be mistyped or out of date. Open this page again from the Sahay app."
       />
     );
   }
@@ -105,11 +105,11 @@ function FeedView({ viewKey, tamperSeq }: { viewKey: string; tamperSeq: number |
   if (!feed.family) {
     return feed.problem === "offline" ? (
       <Notice
-        title="Cannot reach Co-helper"
+        title="Cannot reach Sahay"
         body={`Check the internet connection. Trying again every ${POLL_SECONDS} seconds.`}
       />
     ) : (
-      <Notice title="Loading" body="Getting the latest from Co-helper." />
+      <Notice title="Loading" body="Getting the latest from Sahay." />
     );
   }
   return (
@@ -167,8 +167,8 @@ export function Dashboard({ family, events, lastSeen, chain, now, demo, problem 
       {demo && <p className="strip strip-demo">Sample data: a demo family, not a real person.</p>}
       <header className="top">
         <div className="top-inner">
-          <p className="brand">Co-helper family view</p>
-          <h1>{`${family.parent_name}'s Co-helper`}</h1>
+          <p className="brand">Sahay family view</p>
+          <h1>{`${family.parent_name}'s Sahay`}</h1>
           <LastSeen lastSeen={lastSeen} now={now} />
           <ChainBadge state={chain} />
         </div>
@@ -197,7 +197,7 @@ function Notice({ title, body }: { title: string; body: string }) {
   return (
     <main className="notice">
       <div className="notice-card">
-        <p className="brand">Co-helper family view</p>
+        <p className="brand">Sahay family view</p>
         <h1>{title}</h1>
         <p>{body}</p>
       </div>

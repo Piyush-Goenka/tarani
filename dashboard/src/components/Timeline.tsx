@@ -1,7 +1,7 @@
 import type { TaskGroup } from "../group.ts";
 import { TaskCard } from "./TaskCard.tsx";
 
-/** Everything Co-helper did, one card per task, newest first. */
+/** Everything Sahay did, one card per task, newest first. */
 export function Timeline({ groups, now, brokenAtSeq }: { groups: TaskGroup[]; now: Date; brokenAtSeq: number | null }) {
   return (
     <section className="timeline" aria-labelledby="timeline-heading">
@@ -9,7 +9,7 @@ export function Timeline({ groups, now, brokenAtSeq }: { groups: TaskGroup[]; no
         Activity
       </h2>
       {groups.length === 0 ? (
-        <p className="panel calm">Nothing yet. Each step Co-helper takes will show up here.</p>
+        <p className="panel calm">Nothing yet. Each step Sahay takes will show up here.</p>
       ) : (
         <ol className="cards">
           {groups.map((g) => (

@@ -19,7 +19,7 @@ import type {
   TimelineEvent,
 } from "./types";
 
-const productName = "Tarani";
+const productName = "Sahay";
 
 export const site: Site = {
   name: productName,

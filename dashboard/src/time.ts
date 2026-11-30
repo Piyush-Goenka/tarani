@@ -1,4 +1,4 @@
-// Times on the dashboard are the parent's local time. Co-helper is India-only, and
+// Times on the dashboard are the parent's local time. Sahay is India-only, and
 // the Android reminders run on the same zone (ReminderMath.ZONE, CH-22), so "today"
 // means today in India even when the adult child is abroad.
 export const PARENT_TIME_ZONE = "Asia/Kolkata";

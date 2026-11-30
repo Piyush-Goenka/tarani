@@ -32,7 +32,7 @@ const demoProps: DashboardProps = {
 };
 
 test("without a key the page asks to be opened from the app", () =>
-  expect(text(<App search="" />)).toContain("Open this page from the Co-helper app"));
+  expect(text(<App search="" />)).toContain("Open this page from the Sahay app"));
 
 test("the chain badge always says what it means in words", () => {
   expect(text(<ChainBadge state={{ state: "intact", checked: 13 }} />)).toContain("Log intact All 13 entries checked");
@@ -76,7 +76,7 @@ test("reminders show each count with its word", () =>
 test("the demo dashboard shows the header, badge, alerts, reminders and timeline", () => {
   const page = text(<Dashboard {...demoProps} />);
   for (const part of [
-    "Asha's Co-helper",
+    "Asha's Sahay",
     "Phone last seen 2 min ago",
     "Log intact",
     "Missed medicine: Sugar ki dawai",

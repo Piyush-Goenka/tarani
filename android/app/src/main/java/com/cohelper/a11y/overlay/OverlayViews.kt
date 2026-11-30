@@ -245,7 +245,7 @@ internal class OverlayWindows(
         private var added = false
 
         init {
-            params.title = "Tarani $name"
+            params.title = "Sahay $name"
         }
 
         fun show(x: Int = params.x, y: Int = params.y) {

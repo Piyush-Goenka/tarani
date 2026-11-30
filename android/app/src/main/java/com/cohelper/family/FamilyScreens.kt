@@ -177,7 +177,7 @@ internal fun FamilyHomeScreen(
     ) {
         item {
             Text(
-                "$parentName's Tarani",
+                "$parentName's Sahay",
                 style = MaterialTheme.typography.headlineLarge,
                 modifier = titleModifier.padding(top = ElderDimens.ScreenPadding),
             )
@@ -239,10 +239,10 @@ internal fun ParentPhoneNotice(titleModifier: Modifier, onBackHome: () -> Unit) 
     ) {
         Text("This is your parent's phone", style = MaterialTheme.typography.headlineLarge, modifier = titleModifier)
         Text(
-            "This phone is set up as your parent's Tarani, so it cannot join as family. Open the join link or type the code on your own phone.",
+            "This phone is set up as your parent's Sahay, so it cannot join as family. Open the join link or type the code on your own phone.",
             style = MaterialTheme.typography.bodyLarge,
         )
-        BigButton(text = "Back to Tarani", onClick = onBackHome)
+        BigButton(text = "Back to Sahay", onClick = onBackHome)
     }
 }
 
@@ -264,9 +264,9 @@ internal const val NOTIFICATIONS_NOT_SET_UP =
 internal fun joinErrorText(error: Throwable): String = when (val code = (error as? BackendError)?.code) {
     BackendError.NOT_FOUND -> "Code not found. Check the code on your parent's phone."
     BackendError.NETWORK -> "No internet connection. Check the connection and try again."
-    BackendError.NOT_CONFIGURED -> "The backend is not set up yet, so this phone cannot join. Ask whoever installed Tarani to add the backend address."
+    BackendError.NOT_CONFIGURED -> "The backend is not set up yet, so this phone cannot join. Ask whoever installed Sahay to add the backend address."
     "bad_request" -> "Check your name and the 6-character code, then try again."
-    BackendError.UNAUTHORIZED -> "The backend did not accept this copy of the app. Ask whoever installed Tarani to check the app key."
+    BackendError.UNAUTHORIZED -> "The backend did not accept this copy of the app. Ask whoever installed Sahay to check the app key."
     "rate_limited" -> "Too many tries. Wait a minute, then try again."
     else -> "Joining did not work (${code ?: error.javaClass.simpleName}). Try again."
 }

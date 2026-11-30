@@ -86,7 +86,7 @@ class UberRideFlowTest {
     private val rideSelectUpi = Fixtures.preferReal("uber-ride-select-upi")
     private val autoSelected = rideSelect.changing(UberSelectors.REQUEST_BUTTON) { it.copy(text = CONFIRM_AUTO, desc = "") }
     private val screens: Map<String, ScreenSnapshot> = mapOf(
-        HOME to screenOf("com.cohelper.app", node(0, text = "Co-helper")),
+        HOME to screenOf("com.cohelper.app", node(0, text = "Sahay")),
         PICKUP to afterDeeplink,
         // The pickup button 120 px higher, as after Uber redraws its sheet.
         PICKUP_MOVED to afterDeeplink.changing(UberSelectors.PICKUP_CONFIRM) { n ->

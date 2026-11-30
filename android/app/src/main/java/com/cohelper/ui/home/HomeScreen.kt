@@ -56,7 +56,7 @@ private val MicSize = 204.dp
 
 /**
  * The parent's home screen (plan > Global Constraints > Elder UI): one big mic labelled by state, a stop
- * button while a conversation runs, what Tarani said last (every prompt is shown as well as spoken), a
+ * button while a conversation runs, what Sahay said last (every prompt is shown as well as spoken), a
  * plain text box for typing or Wispr Flow dictation with a send button, today's log, and the Elderline
  * helpline. Text is 24 sp or more, every button is at least 64 dp tall and carries a text label.
  *

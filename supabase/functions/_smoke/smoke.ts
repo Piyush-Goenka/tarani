@@ -137,7 +137,7 @@ export async function main(io: SmokeIo): Promise<number> {
     }
   }
 
-  io.print(`Co-helper smoke test against ${args.base}`);
+  io.print(`Sahay smoke test against ${args.base}`);
   io.print("This run pairs one throwaway family; its events stay in the database (actions is append-only).");
   const results = await runSmoke({
     base: args.base,

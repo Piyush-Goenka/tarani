@@ -28,7 +28,7 @@ class AlertInboxTest {
 
     @Test
     fun inboxRoundTripsThroughItsSavedForm() {
-        val items = listOf(item(2), InboxItem("Today with Co-helper", "3 events", "digest", 5L, "https://dash.example.com/?key=abc"))
+        val items = listOf(item(2), InboxItem("Today with Sahay", "3 events", "digest", 5L, "https://dash.example.com/?key=abc"))
         assertEquals(items, InboxCodec.decode(InboxCodec.encode(items)))
         assertTrue(InboxCodec.decode(null).isEmpty())
         assertTrue(InboxCodec.decode("not json").isEmpty())

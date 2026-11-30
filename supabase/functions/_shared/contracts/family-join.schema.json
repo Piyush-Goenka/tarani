@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cohelper.example/schemas/family-join.schema.json",
-  "title": "Co-helper /family-join",
+  "title": "Sahay /family-join",
   "description": "POST /family-join with x-app-key: a family member's phone joins the family with the parent's pair code (plan > Contracts v1 > Endpoints).",
   "$defs": {
     "request": {

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cohelper.example/schemas/stt.schema.json",
-  "title": "Co-helper /stt",
+  "title": "Sahay /stt",
   "description": "POST /stt with x-device-token: speech to text (plan > Contracts v1 > Endpoints).",
   "$defs": {
     "request": {

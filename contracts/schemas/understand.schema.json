@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cohelper.example/schemas/understand.schema.json",
-  "title": "Co-helper /understand",
+  "title": "Sahay /understand",
   "description": "POST /understand with x-device-token: what the parent said becomes an intent, typed slots and one sentence in their language (plan > Contracts v1 > Endpoints and Slot shapes by intent). This is the full contract for Ajv; the model gets a simpler structured-output schema (CH-32's MODEL_SCHEMA).",
   "$defs": {
     "request": {

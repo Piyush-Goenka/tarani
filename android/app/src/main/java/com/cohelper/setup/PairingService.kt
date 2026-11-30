@@ -57,7 +57,7 @@ class PairingService(private val backend: BackendClient, private val settings: S
             link?.trim()?.let { JOIN_LINK.matchEntire(it) }?.groupValues?.get(1)?.uppercase()
 
         /** What "Share with family" sends. */
-        fun shareText(code: String): String = "Install Tarani, choose Family member’s phone and enter code $code."
+        fun shareText(code: String): String = "Install Sahay, choose Family member’s phone and enter code $code."
 
         /** A plain-English reason for the child, shown under the Pair button. */
         fun failureText(error: Throwable): String = when (val code = (error as? BackendError)?.code) {

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cohelper.example/schemas/pair.schema.json",
-  "title": "Co-helper /pair",
+  "title": "Sahay /pair",
   "description": "POST /pair with x-app-key: the parent's phone creates the family and its device during setup (plan > Contracts v1 > Endpoints).",
   "$defs": {
     "request": {

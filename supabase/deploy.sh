@@ -302,7 +302,7 @@ trap 'exit 129' HUP
 # ---------------------------------------------------------------------------------------------
 # Preflight
 
-echo "Co-helper backend deploy"
+echo "Sahay backend deploy"
 if [ "$dry_run" = 1 ]; then echo "Dry run: the preflight runs, and every other command is only printed."; fi
 echo
 echo "Preflight"

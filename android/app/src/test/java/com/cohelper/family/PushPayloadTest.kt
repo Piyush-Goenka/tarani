@@ -17,9 +17,9 @@ class PushPayloadTest {
             "family_id" to "d07dec68-3e86-4f99-9336-584b275077e4",
             "dashboard_url" to "https://dash.example.com/?key=abc",
         )
-        val item = PushPayload.toInboxItem(data, "Co-helper: Asha", "Missed medicine: Sugar ki dawai", now = 42L)
+        val item = PushPayload.toInboxItem(data, "Sahay: Asha", "Missed medicine: Sugar ki dawai", now = 42L)
         assertEquals(
-            InboxItem("Co-helper: Asha", "Missed medicine: Sugar ki dawai", "reminder_missed", 42L, "https://dash.example.com/?key=abc"),
+            InboxItem("Sahay: Asha", "Missed medicine: Sugar ki dawai", "reminder_missed", 42L, "https://dash.example.com/?key=abc"),
             item,
         )
         assertFalse(item!!.isDigest)
@@ -27,7 +27,7 @@ class PushPayloadTest {
 
     @Test
     fun digestWithoutADashboardKeepsANullUrl() {
-        val item = PushPayload.toInboxItem(mapOf("kind" to "digest", "dashboard_url" to ""), "Today with Co-helper for Asha", "3 events", 1L)
+        val item = PushPayload.toInboxItem(mapOf("kind" to "digest", "dashboard_url" to ""), "Today with Sahay for Asha", "3 events", 1L)
         assertEquals("digest", item?.kind)
         assertNull(item?.url)
         assertTrue(item!!.isDigest)

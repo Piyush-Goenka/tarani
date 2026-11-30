@@ -77,7 +77,7 @@ internal class DebugBridge(
 
     private suspend fun dump(name: String): String = withContext(io) {
         if (!serviceOn()) {
-            return@withContext "DUMP $name: service off, nothing written (switch on Tarani in Settings > Accessibility)"
+            return@withContext "DUMP $name: service off, nothing written (switch on Sahay in Settings > Accessibility)"
         }
         try {
             val screen = capture() ?: return@withContext "DUMP $name: no active window, nothing written"

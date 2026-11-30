@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cohelper.example/schemas/common.schema.json",
-  "title": "Co-helper shared types",
+  "title": "Sahay shared types",
   "description": "Enums, objects and string shapes shared by the other contract schemas (plan > Contracts v1 > Shared types). Other schemas reference them as \"common.schema.json#/$defs/<Name>\".",
   "$defs": {
     "Lang": {

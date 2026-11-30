@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cohelper.example/schemas/agent-step.schema.json",
-  "title": "Co-helper /agent-step",
+  "title": "Sahay /agent-step",
   "description": "POST /agent-step with x-device-token: given the goal, the screen and the history, the next single action of the agent loop (plan > Contracts v1 > Endpoints).",
   "$defs": {
     "request": {

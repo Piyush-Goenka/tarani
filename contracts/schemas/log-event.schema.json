@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cohelper.example/schemas/log-event.schema.json",
-  "title": "Co-helper /log-action",
+  "title": "Sahay /log-action",
   "description": "POST /log-action with x-device-token: append one event to the family's hash-chained log (plan > Contracts v1 > Endpoints). request is LogEvent and response is LogActionResponse.",
   "$defs": {
     "LogEventFields": {

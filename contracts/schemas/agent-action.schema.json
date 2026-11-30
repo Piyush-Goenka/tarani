@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cohelper.example/schemas/agent-action.schema.json",
-  "title": "Co-helper agent action",
+  "title": "Sahay agent action",
   "description": "One step of the agent loop (plan > Contracts v1 > Screen snapshot and agent actions). Validate against #/$defs/action; the other $defs are its twelve variants, keyed by the type const.",
   "$defs": {
     "action": {

@@ -214,7 +214,7 @@ class FamilyModule(private val graph: AppGraph) {
         val settings = graph.settings.settings.value
         val parent = settings.familyParentName ?: "your parent"
         val item = InboxItem(
-            title = "Tarani: test alert",
+            title = "Sahay: test alert",
             body = "This is a test. A real alert about $parent looks like this.",
             kind = PushPayload.KIND_TEST,
             receivedAtMillis = now,
@@ -224,7 +224,7 @@ class FamilyModule(private val graph: AppGraph) {
         return if (postNotification(item, PushChannels.ALERTS)) {
             "Posted a test notification on the alerts channel and added it to the inbox."
         } else {
-            "Added a test alert to the inbox, but notifications are off for Tarani. Turn them on, then try again."
+            "Added a test alert to the inbox, but notifications are off for Sahay. Turn them on, then try again."
         }
     }
 

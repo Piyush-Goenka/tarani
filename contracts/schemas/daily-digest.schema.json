@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cohelper.example/schemas/daily-digest.schema.json",
-  "title": "Co-helper /daily-digest",
+  "title": "Sahay /daily-digest",
   "description": "POST /daily-digest with x-cron-secret, called once a day by pg_cron, not by the app: sends each family its digest as a push notification (plan > Contracts v1 > Endpoints).",
   "$defs": {
     "request": {

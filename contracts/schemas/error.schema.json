@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cohelper.example/schemas/error.schema.json",
-  "title": "Co-helper error body",
+  "title": "Sahay error body",
   "description": "The body of every non-2xx response from the Edge Functions (plan > Contracts v1 > Endpoints).",
   "$defs": {
     "response": {

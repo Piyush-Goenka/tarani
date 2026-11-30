@@ -169,5 +169,5 @@ Deno.test("sendsOnePerMember and counts successful sends across families", async
     pushes[0].message.body,
     "Tasks done: 0 | Rides: 0 | Orders: 0 | Reminders taken: 1, missed: 0 | Blocked: 0 | Scam checks: 0",
   );
-  assertEquals(pushes[4].message.title, "Today with Tarani for Second");
+  assertEquals(pushes[4].message.title, "Today with Sahay for Second");
 });

@@ -100,7 +100,7 @@ export interface SmokeOptions {
 }
 
 /** What the smoke run labels as its own, so it is easy to spot in the database. */
-const SMOKE_DEVICE_NAME = "Co-helper smoke test";
+const SMOKE_DEVICE_NAME = "Sahay smoke test";
 const SMOKE_MEMBER_NAME = "Smoke test";
 
 class Skip extends Error {}

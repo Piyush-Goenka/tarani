@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cohelper.example/schemas/screen-snapshot.schema.json",
-  "title": "Co-helper screen snapshot",
+  "title": "Sahay screen snapshot",
   "description": "The screen as the accessibility service serializes it (plan > Contracts v1 > Screen snapshot and agent actions; CH-10 builds it).",
   "$defs": {
     "node": {

@@ -289,13 +289,13 @@ internal fun checklistTitle(key: ChecklistKey): String = when (key) {
 }
 
 private fun checklistReason(key: ChecklistKey): String = when (key) {
-    ChecklistKey.MIC -> "So your parent can talk to Tarani."
-    ChecklistKey.NOTIFICATIONS -> "For medicine reminders, and while Tarani is listening."
+    ChecklistKey.MIC -> "So your parent can talk to Sahay."
+    ChecklistKey.NOTIFICATIONS -> "For medicine reminders, and while Sahay is listening."
     ChecklistKey.ACCESSIBILITY ->
-        "Lets Tarani read the screen and tap inside the apps your family allowed. Switch on Tarani in Accessibility settings."
+        "Lets Sahay read the screen and tap inside the apps your family allowed. Switch on Sahay in Accessibility settings."
     ChecklistKey.EXACT_ALARM -> "So medicine reminders ring at the exact minute."
-    ChecklistKey.BATTERY -> "So the phone does not stop Tarani in the background."
-    ChecklistKey.PAIRED -> "So your family sees every step Tarani takes."
+    ChecklistKey.BATTERY -> "So the phone does not stop Sahay in the background."
+    ChecklistKey.PAIRED -> "So your family sees every step Sahay takes."
 }
 
 // ---- 1. Who uses this phone, then welcome ---------------------------------------------------------------
@@ -352,7 +352,7 @@ internal fun WelcomeScreen(settings: AppSettings, onBack: () -> Unit, onNext: (n
             keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
         )
         Heading("Home language")
-        Detail("Tarani uses this language when it can’t tell which language is being spoken.")
+        Detail("Sahay uses this language when it can’t tell which language is being spoken.")
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (languages in Lang.entries.chunked(languageColumns)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -439,7 +439,7 @@ internal fun PairScreen(graph: AppGraph, settings: AppSettings, onBack: () -> Un
                 ),
                 modifier = Modifier.semantics { contentDescription = "Family code " + code.toList().joinToString(" ") },
             )
-            Body("On a family phone, choose Family member’s phone in Tarani and enter this code. You can also scan this QR code.")
+            Body("On a family phone, choose Family member’s phone in Sahay and enter this code. You can also scan this QR code.")
             QrImage(joinLink, "QR code to join the family")
             BigButton(text = "Share with family", onClick = { SetupSystem.share(context, PairingService.shareText(code)) })
             settings.dashboardUrl?.let { url ->
@@ -524,7 +524,7 @@ internal fun PermissionsScreen(graph: AppGraph, onPair: () -> Unit, onBack: () -
     }
 
     val items = PermissionChecklist.evaluate(status)
-    SetupPage(step = SetupStep.PERMISSIONS, title = "Give Tarani access", onBack = onBack, onNext = onNext) {
+    SetupPage(step = SetupStep.PERMISSIONS, title = "Give Sahay access", onBack = onBack, onNext = onNext) {
         Detail("Choose what to turn on. The list updates when you return from Android Settings.")
         for (item in items) {
             ChecklistRow(item = item, onFix = { fix(item) }) {
@@ -577,21 +577,21 @@ private fun ChecklistRow(item: ChecklistItem, onFix: () -> Unit, extra: @Composa
 private fun AccessibilityHelp(switchedOnInSettings: Boolean) {
     val context = LocalContext.current
     if (switchedOnInSettings) {
-        Detail("Tarani is switched on in Settings but is not running. Switch it off and on again. If it keeps stopping, do the steps in the Battery row.")
+        Detail("Sahay is switched on in Settings but is not running. Switch it off and on again. If it keeps stopping, do the steps in the Battery row.")
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         Heading("Restricted settings help")
         Detail(
-            "If the Tarani switch is greyed out, try to switch it on once. Then go to Settings > Apps > Tarani > " +
+            "If the Sahay switch is greyed out, try to switch it on once. Then go to Settings > Apps > Sahay > " +
                 "three-dot menu > Allow restricted settings, and switch it on again. Android asks this of apps " +
                 "installed outside the Play Store.",
         )
         BigOutlinedButton(text = "Open App info", onClick = { SetupSystem.openAppDetails(context) })
         BigOutlinedButton(text = "Open Accessibility settings", onClick = { SetupSystem.openAccessibilitySettings(context) })
     } else {
-        Detail("In Accessibility settings, find Tarani (it may be under Downloaded apps or Installed services) and switch it on.")
+        Detail("In Accessibility settings, find Sahay (it may be under Downloaded apps or Installed services) and switch it on.")
         if (SetupSystem.oem() == OemAutostart.Oem.XIAOMI) {
-            Detail("On MIUI, also do the Autostart and Battery saver steps in the Battery row, or MIUI may switch Tarani off again.")
+            Detail("On MIUI, also do the Autostart and Battery saver steps in the Battery row, or MIUI may switch Sahay off again.")
         }
     }
 }
@@ -606,18 +606,18 @@ private fun BatteryHelp() {
             Heading("Xiaomi, Redmi and POCO (MIUI)")
             Detail(
                 "MIUI stops apps on its own. Also do these, which this screen cannot check:\n" +
-                    "1. Autostart: switch on Tarani.\n" +
+                    "1. Autostart: switch on Sahay.\n" +
                     "2. App info > Battery saver > No restrictions.\n" +
                     "3. App info > Other permissions: allow Show on Lock screen, and Display pop-up windows " +
                     "while running in the background (for reminders).",
             )
         }
         OemAutostart.Oem.OPPO ->
-            Detail("On Oppo and realme phones, also allow Tarani to auto-launch and to run in the background. This screen cannot check it.")
+            Detail("On Oppo and realme phones, also allow Sahay to auto-launch and to run in the background. This screen cannot check it.")
         OemAutostart.Oem.VIVO ->
-            Detail("On Vivo phones, also allow Tarani to start in the background (Autostart). This screen cannot check it.")
+            Detail("On Vivo phones, also allow Sahay to start in the background (Autostart). This screen cannot check it.")
         OemAutostart.Oem.OTHER ->
-            Detail("If the phone still closes Tarani, open App info > Battery and choose Unrestricted.")
+            Detail("If the phone still closes Sahay, open App info > Battery and choose Unrestricted.")
     }
     if (oem != OemAutostart.Oem.OTHER) {
         BigOutlinedButton(text = "Open Autostart settings", onClick = { SetupSystem.openAutostart(context) })
@@ -786,11 +786,11 @@ internal fun RemindersScreen(graph: AppGraph, settings: AppSettings, onBack: () 
     val repeatAfter = if (settings.demoTimings) "30 seconds" else "10 minutes"
     val tellAfter = if (settings.demoTimings) "60 seconds" else "20 minutes"
     SetupPage(step = SetupStep.REMINDERS, title = "Medicine reminders", onBack = onBack, onNext = onNext) {
-        Body("Tarani says each reminder aloud. If it is not taken, it repeats after $repeatAfter and tells the family after $tellAfter.")
+        Body("Sahay says each reminder aloud. If it is not taken, it repeats after $repeatAfter and tells the family after $tellAfter.")
         Field(
             value = label,
             onValueChange = { label = it.take(60); note = null },
-            label = "Medicine, as Tarani should say it",
+            label = "Medicine, as Sahay should say it",
             keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         )
         Field(
@@ -852,7 +852,7 @@ internal fun SafetyScreen(graph: AppGraph, settings: AppSettings, onBack: () -> 
             onChange = { on -> change { it.copy(rehearsalMode = on) } },
         )
         Heading("Spending cap")
-        Detail("Tarani refuses a ride or an order that costs more than this.")
+        Detail("Sahay refuses a ride or an order that costs more than this.")
         OutlinedTextField(
             value = capText,
             onValueChange = { typed -> capText = typed.filter { it in '0'..'9' }.take(6) },
@@ -891,7 +891,7 @@ internal fun DoneScreen(graph: AppGraph, settings: AppSettings, onBack: () -> Un
     val done = graph.phrases.get(PhraseKey.DONE_GENERIC, lang)
     val items = remember { graph.setup.checklist() }
 
-    // Shown and spoken, in the home language, so the parent hears Tarani's voice once (silent until CH-14).
+    // Shown and spoken, in the home language, so the parent hears Sahay's voice once (silent until CH-14).
     LaunchedEffect(done, lang) {
         try {
             graph.voiceOutput.speechOutput.speak(done, lang)
@@ -913,7 +913,7 @@ internal fun DoneScreen(graph: AppGraph, settings: AppSettings, onBack: () -> Un
         step = SetupStep.DONE,
         title = "Ready to get started",
         onBack = onBack,
-        nextLabel = "Open Tarani",
+        nextLabel = "Open Sahay",
         onNext = onOpenHome,
     ) {
         Text(text = done, style = MaterialTheme.typography.displaySmall)

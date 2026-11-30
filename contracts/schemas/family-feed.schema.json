@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cohelper.example/schemas/family-feed.schema.json",
-  "title": "Co-helper /family-feed",
+  "title": "Sahay /family-feed",
   "description": "GET /family-feed?key=<view_key>&after_seq=<int>: the dashboard's view of the log (plan > Contracts v1 > Endpoints). There is no request body, so only response is defined.",
   "$defs": {
     "response": {

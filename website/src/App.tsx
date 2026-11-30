@@ -2,6 +2,7 @@ import { Comparison } from "./components/Comparison";
 import { Families } from "./components/Families";
 import { Features } from "./components/Features";
 import { Hero } from "./components/Hero";
+import { Numbers } from "./components/Numbers";
 import { Problem } from "./components/Problem";
 import { Roadmap } from "./components/Roadmap";
 import { Safety } from "./components/Safety";
@@ -19,11 +20,18 @@ export default function App({ page = "home" }: { page?: SitePage }) {
         {page === "home" ? (
           <>
             <Hero />
+            <Numbers />
             <SeeItWork />
             <Families />
             <Safety />
+            <Comparison />
+            <Roadmap />
+            <Problem />
             <section className="section closing" aria-labelledby="closing-title">
               <div className="container closing__inner">
+                <blockquote className="closing__quote">
+                  <p>{footer.quote} <em>{footer.quoteAccent}</em></p>
+                </blockquote>
                 <h2 id="closing-title">{footer.closingHeading}</h2>
                 <a className="button button--primary" href={hero.primaryHref}>{hero.primaryCta}</a>
               </div>
@@ -38,7 +46,7 @@ export default function App({ page = "home" }: { page?: SitePage }) {
             {page === "project" ? (
               <>
                 <Features />
-                <Problem />
+                <Numbers />
                 <Comparison />
                 <Roadmap />
               </>

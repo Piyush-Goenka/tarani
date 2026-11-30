@@ -1,0 +1,273 @@
+/* The numbers section, plus the deck pieces every restyled section shares:
+   slide header, footnotes, Devanagari numerals, cream2 cards with a coloured top border. */
+@layer sections {
+  /* Shared deck pieces */
+  .deck-head {
+    gap: var(--space-3);
+    max-width: none;
+    margin-block-end: var(--space-7);
+  }
+
+  .deck-head h2 {
+    color: var(--indigo, #22235a);
+    font-family: var(--font-display, "Tiro Devanagari Hindi", Georgia, serif);
+    font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.4rem);
+    line-height: 1.08;
+  }
+
+  .deck-head h2 em {
+    color: var(--terra, #b4532f);
+    font-style: italic;
+  }
+
+  .footnote {
+    color: var(--muted, #6e6155);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration-color: var(--dash, rgb(180 83 47 / 38%));
+  }
+
+  .footnote b {
+    color: var(--terra-ink, #9e4426);
+    font-weight: 600;
+  }
+
+  .numeral {
+    display: grid;
+    place-items: center;
+    flex: none;
+    align-self: start;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--indigo, #22235a);
+    color: var(--turmeric, #e0a030);
+    font-family: var(--font-display, "Tiro Devanagari Hindi", Georgia, serif);
+    font-size: 1.1rem;
+    line-height: 1;
+    padding-block-start: 0.2em;
+  }
+
+  .deck-card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border-block-start: 4px solid var(--card-top, var(--indigo, #22235a));
+    border-radius: var(--radius-panel, 14px);
+    background: var(--cream2, #efe3cc);
+  }
+
+  .deck-card h3,
+  .deck-card h4 {
+    color: var(--indigo, #22235a);
+    font: 400 1.5rem/1.15 var(--font-display, "Tiro Devanagari Hindi", Georgia, serif);
+  }
+
+  .deck-card--terra { --card-top: var(--terra, #b4532f); }
+  .deck-card--leaf { --card-top: var(--leaf, #4c7a3b); }
+
+  /* The problem, in numbers */
+  .numbers__grid {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+
+  .numbers__stat {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding-block: var(--space-6);
+    border-block-start: 2px dashed var(--dash, rgb(180 83 47 / 38%));
+  }
+
+  .numbers__stat:first-child {
+    border-block-start: 0;
+    padding-block-start: 0;
+  }
+
+  .numbers__value {
+    color: var(--indigo, #22235a);
+    font-family: var(--font-display, "Tiro Devanagari Hindi", Georgia, serif);
+    font-size: clamp(4rem, 3rem + 4vw, 6.25rem);
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .numbers__value small {
+    margin-inline: 0.12em;
+    color: var(--muted, #6e6155);
+    font-size: 0.4em;
+  }
+
+  .numbers__stat:first-child .numbers__value small {
+    color: var(--terra, #b4532f);
+    vertical-align: 0.9em;
+  }
+
+  .numbers__stat--count:nth-child(n + 4) .numbers__value {
+    color: var(--terra, #b4532f);
+    font-size: clamp(3rem, 2.4rem + 2.2vw, 4rem);
+  }
+
+  .numbers__stat--count:nth-child(n + 4) .numbers__value small {
+    color: var(--terra, #b4532f);
+    font-size: 0.5em;
+  }
+
+  .numbers__label {
+    max-width: 30ch;
+    font-size: var(--step-0);
+    line-height: 1.45;
+  }
+
+  .numbers__bars {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+  }
+
+  .numbers__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--muted, #6e6155);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .numbers__bar span {
+    flex: none;
+    width: 2.5rem;
+  }
+
+  .numbers__bar i {
+    display: block;
+    flex: none;
+    height: 1.5rem;
+    width: 0;
+    border-radius: 4px;
+    background: var(--turmeric, #e0a030);
+    transition: width 1.2s var(--ease-out, ease-out);
+  }
+
+  .numbers__bar + .numbers__bar i {
+    background: var(--terra, #b4532f);
+  }
+
+  .numbers__bar b {
+    color: var(--ink, #2a2320);
+    font: 400 1.25rem/1 var(--font-display, "Tiro Devanagari Hindi", Georgia, serif);
+    white-space: nowrap;
+  }
+
+  .numbers.is-in .numbers__bar i {
+    width: calc(var(--w) * 0.6);
+  }
+
+  .numbers__people {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .person {
+    width: 2.25rem;
+    height: auto;
+    color: #ddd0c0;
+    fill: currentColor;
+    transition: color 0.4s var(--ease-out, ease-out) calc(var(--i) * 140ms + 300ms);
+  }
+
+  .numbers.is-in .numbers__stat:nth-child(2) .person.is-filled { color: var(--leaf, #4c7a3b); }
+  .numbers.is-in .numbers__stat:nth-child(3) .person.is-filled { color: var(--terra, #b4532f); }
+
+  .numbers__quote {
+    display: grid;
+    gap: var(--space-4);
+    align-items: center;
+    margin-block-start: var(--space-7);
+    padding-block-start: var(--space-6);
+    border-block-start: 2px dashed var(--dash, rgb(180 83 47 / 38%));
+  }
+
+  .numbers__quote blockquote p {
+    color: var(--terra, #b4532f);
+    font: italic 400 clamp(1.75rem, 1.4rem + 1.4vw, 2.4rem)/1.15 var(--font-display, "Tiro Devanagari Hindi", Georgia, serif);
+  }
+
+  .numbers__quote > p {
+    color: var(--muted, #6e6155);
+    font-size: var(--step-0);
+  }
+
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .numbers__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-6);
+    }
+
+    .numbers__stat:nth-child(2) {
+      border-block-start: 0;
+      padding-block-start: 0;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .numbers__grid {
+      grid-template-columns: 1.15fr 1fr 1fr 1fr;
+      grid-auto-flow: column;
+      grid-template-rows: auto auto;
+    }
+
+    .numbers__stat {
+      grid-row: span 2;
+      padding: 0 var(--space-6);
+      border-block-start: 0;
+      border-inline-start: 2px dashed var(--dash, rgb(180 83 47 / 38%));
+    }
+
+    .numbers__stat:first-child {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+
+    .numbers__stat:nth-child(n + 4) {
+      grid-row: span 1;
+      grid-column: 4;
+    }
+
+    .numbers__stat:nth-child(5) {
+      margin-block-start: var(--space-5);
+      padding-block-start: var(--space-5);
+      border-block-start: 2px dashed var(--dash, rgb(180 83 47 / 38%));
+    }
+
+    .numbers__quote {
+      grid-template-columns: auto minmax(4rem, 1fr) minmax(0, 28rem);
+      border-block-start: 0;
+    }
+
+    .numbers__quote::after {
+      content: "";
+      grid-column: 2;
+      grid-row: 1;
+      border-block-start: 2px dashed var(--dash, rgb(180 83 47 / 38%));
+    }
+  }
+
+  /* Closing quote, from the deck's last slide */
+  .closing__quote p {
+    max-width: 44ch;
+    color: var(--cream, #f6eedf);
+    font: italic 400 clamp(1.4rem, 1.1rem + 1.2vw, 2rem)/1.25 var(--font-display, "Tiro Devanagari Hindi", Georgia, serif);
+    text-wrap: balance;
+  }
+
+  .closing__quote em {
+    color: var(--turmeric, #e0a030);
+  }
+}

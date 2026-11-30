@@ -18,6 +18,8 @@ export interface Site {
   subhead: string;
   /** One sentence for the meta description and social cards. */
   description: string;
+  /** Who built it, for the footer. */
+  team: string;
 }
 
 export interface NavLink {
@@ -116,4 +118,14 @@ export interface TimelineEvent {
   text: string;
   risk: Risk;
   note?: string;
+}
+
+/** Optional visuals for a stat in the numbers section (all added for the deck redesign). */
+export interface StatVisual {
+  /** The number counts up to `to`, shown with `prefix` and `suffix` around it. */
+  count?: { to: number; prefix?: string; suffix?: string; unit?: string };
+  /** "2 in 5" style: draws `total` people, `filled` of them coloured. */
+  people?: { filled: number; total: number };
+  /** A small bar chart, bars scaled to the largest value. */
+  bars?: { label: string; value: number; text: string }[];
 }

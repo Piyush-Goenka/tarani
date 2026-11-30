@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Subset the Anek fonts to the characters this site uses.
+"""Subset the site's fonts (Mukta, Tiro Devanagari Hindi, Yatra One, Anek) to the characters it uses.
 
-The full Anek Devanagari file with both axes is 726 KB, which is too heavy for a fast mobile
-page. This script scans every .ts and .tsx file under src/, keeps only the characters found
+Full Indic font files run to hundreds of KB, which is too heavy for a fast mobile page. This script scans every .ts and .tsx file under src/, keeps only the characters found
 there (plus all of printable ASCII and Latin-1 for Latin), and writes small woff2 files to
 public/fonts/, the matching @font-face rules to src/styles/fonts.css, and the covered code
 points to src/fonts.coverage.json. src/fonts.test.ts fails when copy uses a character that is
@@ -12,7 +11,7 @@ not covered, which is the signal to run this again:
 
 Shaping stays intact: every OpenType layout feature is kept. When uharfbuzz is installed
 (pip install uharfbuzz), each run of Indic text on the page is shaped with HarfBuzz at several
-weights and widths, and only the glyphs those runs produce are kept, which makes the Devanagari
+weights, and only the glyphs those runs produce are kept, which makes the Devanagari
 file about a tenth of the size. Without uharfbuzz, the subsetter keeps every glyph reachable
 from the kept characters (correct for any text, but much larger).
 """
@@ -36,7 +35,7 @@ except ImportError:  # the larger, closure-based subset still renders correctly
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-FONTSOURCE = ROOT / "node_modules" / "@fontsource-variable"
+NODE_MODULES = ROOT / "node_modules"
 OUT_FONTS = ROOT / "public" / "fonts"
 OUT_CSS = SRC / "styles" / "fonts.css"
 OUT_COVERAGE = SRC / "fonts.coverage.json"
@@ -46,23 +45,45 @@ OUT_COVERAGE = SRC / "fonts.coverage.json"
 LATIN_BASE = set(range(0x20, 0x7F)) | {0xA0}
 JOINERS = {0x200C, 0x200D, 0x25CC}
 
-# The axes are trimmed to what tokens.css uses (weights 420 to 760, widths 75% and 87.5% and 100%),
-# which halves the files. Keep these ranges in step with the tokens.
-TWO_AXES = {"wght": (400, 800), "wdth": (75, 100)}
+# Anek's weight axis is trimmed to 400..800, which roughly halves the files.
 WEIGHT_AXIS = {"wght": (400, 800)}
 
-# (output name, family, source file, axis limits, code points to keep)
+
+def indic(lo: int, hi: int):
+    return lambda used: {c for c in used if lo <= c <= hi} | JOINERS
+
+
+def deva(used: set[int]) -> set[int]:
+    # The Devanagari files also carry the rupee sign, and the danda used by Bengali and Odia.
+    return {c for c in used if 0x0900 <= c <= 0x097F or 0xA8E0 <= c <= 0xA8FF or c == 0x20B9} | JOINERS | {0x0964, 0x0965}
+
+
+def latin(used: set[int]) -> set[int]:
+    return LATIN_BASE | {c for c in used if 0x80 <= c < 0x250 or 0x2000 <= c <= 0x206F}
+
+
+FS = "@fontsource/"
+FSV = "@fontsource-variable/"
+
+# (output name, family, source under node_modules, weight axis or static weight, style, code points to keep)
+# Mukta is the body face, Tiro Devanagari Hindi the display face, Yatra One the accent. Anek
+# covers the other Indian scripts in the language demo; a face with no text on the page is skipped.
 FACES = [
-    ("anek-latin", "Anek Latin Variable", "anek-latin/files/anek-latin-latin-standard-normal.woff2",
-     TWO_AXES, lambda used: LATIN_BASE | {c for c in used if 0x80 <= c < 0x250 or 0x2000 <= c <= 0x206F}),
-    ("anek-latin-extra", "Anek Latin Variable", "anek-latin/files/anek-latin-latin-ext-standard-normal.woff2",
-     TWO_AXES, lambda used: {c for c in used if 0x20A0 <= c <= 0x20CF}),
-    ("anek-devanagari", "Anek Devanagari Variable", "anek-devanagari/files/anek-devanagari-devanagari-standard-normal.woff2",
-     TWO_AXES, lambda used: {c for c in used if 0x0900 <= c <= 0x097F or 0xA8E0 <= c <= 0xA8FF} | JOINERS | {0x0964, 0x0965}),
-    ("anek-bangla", "Anek Bangla Variable", "anek-bangla/files/anek-bangla-bengali-wght-normal.woff2",
-     WEIGHT_AXIS, lambda used: {c for c in used if 0x0980 <= c <= 0x09FF} | JOINERS),
-    ("anek-tamil", "Anek Tamil Variable", "anek-tamil/files/anek-tamil-tamil-wght-normal.woff2",
-     WEIGHT_AXIS, lambda used: {c for c in used if 0x0B80 <= c <= 0x0BFF} | JOINERS),
+    *[(f"mukta-latin-{w}", "Mukta", f"{FS}mukta/files/mukta-latin-{w}-normal.woff2", w, "normal", latin) for w in (400, 500, 600, 700)],
+    *[(f"mukta-devanagari-{w}", "Mukta", f"{FS}mukta/files/mukta-devanagari-{w}-normal.woff2", w, "normal", deva) for w in (400, 500, 600, 700)],
+    ("tiro-latin", "Tiro Devanagari Hindi", f"{FS}tiro-devanagari-hindi/files/tiro-devanagari-hindi-latin-400-normal.woff2", 400, "normal", latin),
+    ("tiro-latin-italic", "Tiro Devanagari Hindi", f"{FS}tiro-devanagari-hindi/files/tiro-devanagari-hindi-latin-400-italic.woff2", 400, "italic", latin),
+    ("tiro-devanagari", "Tiro Devanagari Hindi", f"{FS}tiro-devanagari-hindi/files/tiro-devanagari-hindi-devanagari-400-normal.woff2", 400, "normal", deva),
+    ("yatra-latin", "Yatra One", f"{FS}yatra-one/files/yatra-one-latin-400-normal.woff2", 400, "normal", latin),
+    ("yatra-devanagari", "Yatra One", f"{FS}yatra-one/files/yatra-one-devanagari-400-normal.woff2", 400, "normal", deva),
+    ("anek-bangla", "Anek Bangla Variable", f"{FSV}anek-bangla/files/anek-bangla-bengali-wght-normal.woff2", WEIGHT_AXIS, "normal", indic(0x0980, 0x09FF)),
+    ("anek-tamil", "Anek Tamil Variable", f"{FSV}anek-tamil/files/anek-tamil-tamil-wght-normal.woff2", WEIGHT_AXIS, "normal", indic(0x0B80, 0x0BFF)),
+    ("anek-telugu", "Anek Telugu Variable", f"{FSV}anek-telugu/files/anek-telugu-telugu-wght-normal.woff2", WEIGHT_AXIS, "normal", indic(0x0C00, 0x0C7F)),
+    ("anek-kannada", "Anek Kannada Variable", f"{FSV}anek-kannada/files/anek-kannada-kannada-wght-normal.woff2", WEIGHT_AXIS, "normal", indic(0x0C80, 0x0CFF)),
+    ("anek-malayalam", "Anek Malayalam Variable", f"{FSV}anek-malayalam/files/anek-malayalam-malayalam-wght-normal.woff2", WEIGHT_AXIS, "normal", indic(0x0D00, 0x0D7F)),
+    ("anek-gujarati", "Anek Gujarati Variable", f"{FSV}anek-gujarati/files/anek-gujarati-gujarati-wght-normal.woff2", WEIGHT_AXIS, "normal", indic(0x0A80, 0x0AFF)),
+    ("anek-gurmukhi", "Anek Gurmukhi Variable", f"{FSV}anek-gurmukhi/files/anek-gurmukhi-gurmukhi-wght-normal.woff2", WEIGHT_AXIS, "normal", indic(0x0A00, 0x0A7F)),
+    ("anek-odia", "Anek Odia Variable", f"{FSV}anek-odia/files/anek-odia-oriya-wght-normal.woff2", WEIGHT_AXIS, "normal", indic(0x0B00, 0x0B7F)),
 ]
 
 
@@ -80,8 +101,7 @@ def used_code_points() -> set[int]:
 
 # Axis positions the page uses. FeatureVariations can swap glyphs by axis position, so shape at
 # each and keep the union.
-LOCATIONS_2AXIS = [{"wght": w, "wdth": d} for w in (400, 420, 560, 680, 760) for d in (75, 87.5, 100)]
-LOCATIONS_WGHT = [{"wght": w} for w in (400, 420, 560, 680, 760)]
+LOCATIONS_WGHT = [{"wght": w} for w in (400, 500, 600, 700)]
 
 
 def face_runs(wanted: list[int], text: str) -> list[str]:
@@ -104,7 +124,7 @@ def shaped_glyphs(source: pathlib.Path, runs: list[str]) -> set[str] | None:
     face = hb.Face(raw.getvalue())
     hb_font = hb.Font(face)
     axes = {a.axisTag for a in ttf["fvar"].axes} if "fvar" in ttf else set()
-    locations = LOCATIONS_2AXIS if "wdth" in axes else LOCATIONS_WGHT if axes else [{}]
+    locations = LOCATIONS_WGHT if axes else [{}]
     # Indic shaping builds conjuncts through intermediate glyphs (half forms, reph, pre-base
     # forms) that a later lookup replaces, so the final output alone is not enough: record the
     # buffer after every lookup. Before GSUB starts, the buffer still holds Unicode values.
@@ -150,17 +170,18 @@ def main() -> int:
     OUT_FONTS.mkdir(parents=True, exist_ok=True)
     css = [
         "/* Generated by scripts/subset-fonts.py. Do not edit by hand: run `npm run fonts`. */",
-        "/* Anek by Ek Type, SIL Open Font License 1.1 (https://openfontlicense.org). */",
+        "/* Mukta and Anek by Ek Type, Tiro Devanagari Hindi by Tiro Typeworks, Yatra One by Catherine Leigh Schmidt."
+        " All SIL Open Font License 1.1 (https://openfontlicense.org). */",
     ]
     coverage: dict[str, dict[str, list]] = {}
     if hb is None:
         print("uharfbuzz is not installed: Indic files keep the full glyph closure and come out much larger")
-    for name, family, rel, limits, pick in FACES:
-        source = FONTSOURCE / rel
+    for name, family, rel, weight_spec, style, pick in FACES:
+        source = NODE_MODULES / rel
         font = TTFont(source)
         cmap = font.getBestCmap()
         wanted = sorted(cp for cp in pick(used) if cp in cmap)
-        if not wanted:
+        if set(wanted) <= JOINERS:  # no text in this script on the page
             continue
         options = subset.Options()
         options.flavor = "woff2"
@@ -172,9 +193,9 @@ def main() -> int:
         options.drop_tables += ["DSIG"]
         # Latin keeps the full closure (ASCII and Latin-1 are kept whole anyway). Indic faces keep
         # exactly the glyphs HarfBuzz shaped for the page's text, when HarfBuzz is available.
-        indic = name in {"anek-devanagari", "anek-bangla", "anek-tamil"}
-        runs = face_runs(wanted, text) if indic else []
-        glyphs = shaped_glyphs(source, runs) if indic else None
+        complex_script = "latin" not in name
+        runs = face_runs(wanted, text) if complex_script else []
+        glyphs = shaped_glyphs(source, runs) if complex_script else None
         if glyphs is not None:
             options.layout_closure = False
         subsetter = subset.Subsetter(options=options)
@@ -183,19 +204,21 @@ def main() -> int:
         else:
             subsetter.populate(unicodes=wanted)
         subsetter.subset(font)
-        font = instancer.instantiateVariableFont(font, limits)
+        if isinstance(weight_spec, dict):
+            font = instancer.instantiateVariableFont(font, weight_spec)
+            weight = "{} {}".format(*weight_spec["wght"])
+        else:
+            weight = str(weight_spec)
         out = OUT_FONTS / f"{name}.woff2"
         font.flavor = "woff2"
         font.save(out)
         coverage[name] = {"codepoints": wanted, "runs": runs}
-        weight = "{} {}".format(*limits["wght"])
-        stretch_line = "\n  font-stretch: {}% {}%;".format(*limits["wdth"]) if "wdth" in limits else ""
         css.append(
             f"""@font-face {{
   font-family: "{family}";
-  font-style: normal;
+  font-style: {style};
   font-display: swap;
-  font-weight: {weight};{stretch_line}
+  font-weight: {weight};
   src: url("/fonts/{name}.woff2") format("woff2");
   unicode-range: {to_ranges(wanted)};
 }}"""
@@ -204,9 +227,9 @@ def main() -> int:
     OUT_CSS.write_text("\n\n".join(css) + "\n", encoding="utf-8")
     OUT_COVERAGE.write_text(json.dumps(coverage, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     missing = sorted(cp for cp in used if cp > 0x7F and not any(cp in v["codepoints"] for v in coverage.values()))
-    # Characters that no Anek face carries (emoji, arrows) fall back to system fonts; list them.
+    # Characters that no face carries (emoji, arrows) fall back to system fonts; list them.
     if missing:
-        print("not in any Anek face:", " ".join(f"U+{cp:04X}" for cp in missing))
+        print("not in any face:", " ".join(f"U+{cp:04X}" for cp in missing))
     return 0
 
 

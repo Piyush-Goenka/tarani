@@ -26,7 +26,7 @@ function headFromContent(origin: string): Plugin {
         `<meta property="og:image" content="${escape(image)}" />`,
         `<meta property="og:image:width" content="1200" />`,
         `<meta property="og:image:height" content="630" />`,
-        `<meta property="og:image:alt" content="${escape(`${site.name}. ${hero.headline} ${hero.accent}`)}" />`,
+        `<meta property="og:image:alt" content="${escape(`${site.name}. ${hero.pitch} ${hero.pitchTail}`)}" />`,
         `<meta name="twitter:card" content="summary_large_image" />`,
         ...(origin ? [`<meta property="og:url" content="${canonical}" />`, `<link rel="canonical" href="${canonical}" />`] : []),
       ];

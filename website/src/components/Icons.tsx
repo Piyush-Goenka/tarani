@@ -94,6 +94,15 @@ export function FeatureIcon({ name, className = "" }: { name: IconName; classNam
   );
 }
 
+/** The app icon redrawn in deck colours: voice bars on indigo, the last one turmeric. */
 export function BrandMark() {
-  return <img className="mark" src={`${import.meta.env.BASE_URL}brand-mark.png`} alt="" width="32" height="32" />;
+  return (
+    <svg className="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="var(--indigo)" />
+      <g stroke="var(--cream)" strokeWidth="2.6" strokeLinecap="round">
+        <path d="M8 14.5v3M12.5 11v10M17 8v16M21.5 11.5v9" />
+        <path d="M25.5 14.5v3" stroke="var(--turmeric)" />
+      </g>
+    </svg>
+  );
 }

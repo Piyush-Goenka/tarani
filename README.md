@@ -2,12 +2,24 @@
 
 Sahay is a voice-first Android app for older parents in India. They speak in their own language, and Sahay does the errand inside the apps already on their phone, while their children see every step from another city.
 
-<p align="center">
-  <img src="docs/images/landing-mobile.png" width="260" alt="Sahay landing page on a phone">
-  <img src="docs/images/dashboard-mobile-feed.png" width="260" alt="Family dashboard feed on a phone">
-</p>
+<table>
+  <tr>
+    <td><img src="docs/images/app-home.png" width="200" alt="Sahay home screen with the big mic button"></td>
+    <td><img src="docs/images/app-confirm-hindi.png" width="200" alt="Sahay asking in Hindi before ordering, with yes, no and misheard buttons"></td>
+    <td><img src="docs/images/app-blinkit.png" width="200" alt="Sahay searching capsicum inside Blinkit, with its mic overlay on top"></td>
+    <td><img src="docs/images/landing-mobile.png" width="200" alt="Sahay landing page on a phone"></td>
+  </tr>
+  <tr>
+    <td>One big mic button</td>
+    <td>Asks back in Hindi before ordering</td>
+    <td>Does the errand inside Blinkit</td>
+    <td>The landing page, <a href="https://tarani.io">tarani.io</a></td>
+  </tr>
+</table>
 
-Live site: [tarani.io](https://tarani.io) · Idea deck: [submission/sahay-idea-deck.pdf](submission/sahay-idea-deck.pdf) · Submission checklist: [submission/README.md](submission/README.md)
+The three app screens are from a real recording of the prototype on a OnePlus Nord 4 (30 Nov 2026).
+
+Live site: [tarani.io](https://tarani.io) · Video: [YouTube](https://youtu.be/P8UlQSbObZ8) · Idea deck: [submission/sahay-idea-deck.pdf](submission/sahay-idea-deck.pdf) · Submission checklist: [submission/README.md](submission/README.md)
 
 Built for **India Runs on Voice / Build for Bharat** (Scaler × Wispr Flow). A request can also be typed or dictated with Wispr Flow, and we used Wispr Flow ourselves while building it.
 
@@ -39,7 +51,7 @@ Voice is the one interface they already know. Today the fallback is a phone call
 docker compose up --build
 ```
 
-Open [localhost:3000](http://localhost:3000) for the landing page with ride, grocery and reminder walkthroughs, and [localhost:3000/dashboard/?key=demo](http://localhost:3000/dashboard/?key=demo) for the sample family dashboard. Set `TARANI_PORT` to use a different port.
+Open [localhost:3000](http://localhost:3000) for the landing page (ride, grocery and reminder walkthroughs with voice, plus real recordings from the phone), and [localhost:3000/dashboard/?key=demo](http://localhost:3000/dashboard/?key=demo) for the sample family dashboard. Set `TARANI_PORT` to use a different port.
 
 **Without Docker** (Node.js 22.12+):
 
@@ -335,4 +347,4 @@ Team WeWin:
 ## Credits
 
 - Sahay uses Claude or Gemini for language, ElevenLabs or Sarvam for speech, Supabase for the backend, and Firebase Cloud Messaging for family push.
-- The landing page uses Anek by the Anek Project Authors. [Anek font license](website/public/fonts/OFL-Anek.txt)
+- The landing page uses Tiro Devanagari Hindi, Yatra One, Mukta and Anek, all under the SIL Open Font License ([licenses](website/public/fonts/)). The demo voices are made with ElevenLabs by [`website/scripts/make-voices.mjs`](website/scripts/make-voices.mjs).

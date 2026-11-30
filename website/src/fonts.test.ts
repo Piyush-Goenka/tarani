@@ -25,7 +25,7 @@ function sourceText(dir: string): string {
 const text = sourceText(srcDir);
 
 describe("subset fonts cover the page", () => {
-  test("every character beyond ASCII is in one of the Anek faces", () => {
+  test("every character beyond ASCII is in one of the subset faces", () => {
     const covered = new Set(Object.values(coverage).flatMap((face) => face.codepoints));
     const missing = [...new Set(text)].filter((ch) => ch.codePointAt(0)! > 0x7f && !covered.has(ch.codePointAt(0)!));
     expect(missing, "new characters in the copy: run `npm run fonts`").toEqual([]);

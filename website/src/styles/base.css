@@ -59,7 +59,7 @@
   h2,
   h3,
   h4 {
-    color: var(--heading, var(--charcoal-800));
+    color: var(--heading, var(--indigo));
     font-weight: var(--wght-bold);
     line-height: var(--lh-heading);
     text-wrap: balance;
@@ -73,7 +73,19 @@
 
   h2 {
     font-size: var(--step-3);
-    letter-spacing: -0.022em;
+    letter-spacing: -0.01em;
+  }
+
+  /* The deck's terracotta italic tail: "India is ageing fast, <em>and the phone wasn't built for it.</em>" */
+  h1 em,
+  h2 em {
+    color: var(--terra);
+    font-style: italic;
+  }
+
+  hr {
+    border: 0;
+    border-block-start: 2px dashed var(--dash);
   }
 
   h3 {
@@ -86,7 +98,8 @@
   }
 
   a {
-    color: var(--link, var(--charcoal-700));
+    color: var(--link, var(--indigo));
+    text-decoration-color: var(--link-line, var(--terra));
     text-decoration-thickness: 0.07em;
     text-underline-offset: 0.2em;
   }
@@ -96,7 +109,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--focus, var(--charcoal-700));
+    outline: 3px solid var(--focus, var(--terra));
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -147,9 +160,9 @@
     contain-intrinsic-block-size: auto 34rem;
   }
 
-  /* Soft paper band */
+  /* Deeper paper band, as on the deck's cards */
   .section--sky {
-    background: var(--charcoal-50);
+    background: var(--cream2);
   }
 
   .section-head {
@@ -202,22 +215,32 @@
   }
 
   .button--primary {
-    background: var(--ink);
-    color: var(--white);
+    background: var(--indigo);
+    color: var(--cream);
   }
 
   .button--primary:hover {
-    background: var(--charcoal-700);
+    background: var(--indigo2);
   }
 
   .button--secondary {
-    background: var(--white);
-    color: var(--charcoal-700);
-    border-color: var(--charcoal-300);
+    background: transparent;
+    color: var(--indigo);
+    border-color: var(--indigo);
   }
 
   .button--secondary:hover {
-    background: var(--charcoal-50);
+    background: var(--cream2);
+  }
+
+  /* Small uppercase label above a heading, as on every deck slide */
+  .tag {
+    color: var(--terra-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    text-transform: uppercase;
   }
 
 }

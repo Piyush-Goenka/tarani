@@ -1,55 +1,56 @@
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("/fonts/instrument-serif.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-}
-
-/* Makhan palette shared with the Android app. Charcoal marks Sahay's actions,
-   butter yellow marks the parent's voice and consent. Red and green indicate state. */
+/* "Warm Bharat craft" palette, shared with the pitch deck (submission/sahay-idea-deck.pdf).
+   Cream paper, indigo ink, terracotta accents, turmeric for the parent's "yes", leaf for done.
+   The older names (charcoal, yellow, kagaz...) are kept and point at the deck colours, so every
+   stylesheet that uses them picks up the new look. */
 
 @layer tokens {
   :root {
-    --charcoal-950: #24221e;
-    --charcoal-900: #2e2b25;
-    --charcoal-800: #33302a;
-    --charcoal-700: #3f3b34;
-    --charcoal-600: #57534b;
-    --charcoal-300: #bcb6a8;
-    --charcoal-200: #dad6ca;
-    --charcoal-100: #e9e6df;
-    --charcoal-50: #f4f2ec;
+    /* Deck colours */
+    --cream: #f6eedf;
+    --cream2: #efe3cc;
+    --indigo: #22235a;
+    --indigo2: #2e3075;
+    --terra: #b4532f; /* 4.3:1 on cream: large text and decoration only */
+    --terra-ink: #9e4426; /* small terracotta text, 5.5:1 on cream */
+    --turmeric: #e0a030; /* decoration, or text on indigo (6.3:1). Never text on cream. */
+    --leaf: #4c7a3b;
+    --leaf-ink: #3f6831;
+    --muted: #6e6155;
+    --dash: rgb(180 83 47 / 38%);
+    --dash-on-dark: rgb(246 238 223 / 55%);
 
-    --yellow-700: #725300;
-    --yellow-500: #ffd23f;
-    --yellow-300: #ffdf75;
-    --yellow-200: #ffedab;
-    --yellow-100: #fff7d6;
+    /* Older names, mapped onto the deck */
+    --charcoal-950: #191a44;
+    --charcoal-900: #1d1e4e;
+    --charcoal-800: var(--indigo);
+    --charcoal-700: var(--indigo2);
+    --charcoal-600: #4a4878;
+    --charcoal-300: #d6c4a4;
+    --charcoal-200: #e5d6bb;
+    --charcoal-100: var(--cream2);
+    --charcoal-50: #f2e8d4;
 
-    /* Sindoor: vermilion. Stop, blocked, high risk. */
+    --yellow-700: #7a4f0a;
+    --yellow-500: var(--turmeric);
+    --yellow-300: #ebbf66;
+    --yellow-200: #f5dca6;
+    --yellow-100: #faeed3;
+
+    /* Sindoor: stop, blocked, high risk. */
     --sindoor-700: #b42318;
-    --sindoor-100: #fee4e2;
+    --sindoor-100: #f8dcd2;
 
-    /* Neem: leaf green. Done, verified. */
-    --neem-700: #2f6b33;
-    --neem-100: #e6f3e3;
+    /* Neem: done, verified. */
+    --neem-700: var(--leaf-ink);
+    --neem-100: #e3ecd8;
 
     /* Paper and ink */
-    --kagaz: #fbf8f4;
-    --white: #ffffff;
-    --ink: #29241f;
-    --ink-muted: #5e544e;
-    --rule: #e6ddd4;
-    --rose-ink: #805249;
+    --kagaz: var(--cream);
+    --white: #fffaf1;
+    --ink: #2a2320;
+    --ink-muted: var(--muted);
+    --rule: #e2d2b4;
+    --rose-ink: var(--terra-ink);
 
     /* The other apps drawn inside the phone mockups stay neutral, so the overlay stands out. */
     --app-bg: #f4f4f2;
@@ -58,32 +59,36 @@
     --app-muted: #6b6b6b;
     --app-line: #e2e2e0;
 
-    /* Type */
-    --font-sans: system-ui, "Segoe UI", Arial, sans-serif;
-    --font-indic: "Anek Devanagari Variable", "Anek Bangla Variable", "Anek Tamil Variable", var(--font-sans);
-    --font-display: "Instrument Serif", Baskerville, Georgia, serif;
+    /* Type. Mukta for text; Anek picks up Bengali, Tamil and the other scripts Mukta lacks. */
+    --font-sans: "Mukta", "Anek Bangla Variable", "Anek Tamil Variable", "Anek Telugu Variable",
+      "Anek Kannada Variable", "Anek Malayalam Variable", "Anek Gujarati Variable", "Anek Gurmukhi Variable",
+      "Anek Odia Variable", system-ui, "Segoe UI", Arial, sans-serif;
+    --font-indic: var(--font-sans);
+    --font-display: "Tiro Devanagari Hindi", Georgia, serif;
+    --font-accent: "Yatra One", var(--font-display);
 
     --step--1: 0.9375rem;
-    --step-0: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
-    --step-1: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+    --step-0: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    --step-1: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
     --step-2: clamp(1.5rem, 1.36rem + 0.6vw, 1.875rem); /* 24 to 30: h3 */
-    --step-3: clamp(2.75rem, 2.2rem + 2.8vw, 5rem); /* section headings */
+    --step-3: clamp(2.25rem, 1.8rem + 2.2vw, 3.75rem); /* section headings */
     --step-4: clamp(3rem, 2.4rem + 2.6vw, 4.5rem); /* 48 to 72: big numbers */
-    --step-5: clamp(3.5rem, 2.4rem + 5.1vw, 7.25rem); /* display */
+    --step-5: clamp(4.5rem, 2.6rem + 9vw, 10rem); /* display */
 
-    --wdth-display: 75%;
-    --wdth-heading: 87.5%;
+    /* Mukta ships 400, 500, 600 and 700. Anek is variable and takes the same values. */
+    --wdth-display: 100%;
+    --wdth-heading: 100%;
     --wdth-text: 100%;
 
-    --wght-text: 420;
-    --wght-medium: 560;
-    --wght-bold: 680;
-    --wght-display: 760;
+    --wght-text: 400;
+    --wght-medium: 500;
+    --wght-bold: 600;
+    --wght-display: 700;
 
     --lh-display: 0.94;
-    --lh-heading: 1.08;
+    --lh-heading: 1.1;
     --lh-text: 1.55;
-    --lh-indic: 1.7; /* Devanagari, Bangla and Tamil need room above and below */
+    --lh-indic: 1.7; /* Indic scripts need room above and below */
 
     --measure: 62ch;
 
@@ -101,18 +106,25 @@
     --space-section: clamp(4rem, 2.6rem + 5.6vw, 7.25rem);
 
     --container: 78rem;
-    --gutter: clamp(1.25rem, 0.75rem + 2.2vw, 3rem);
+    --gutter: clamp(1rem, 0.6rem + 2.2vw, 3rem);
 
     /* Shape: radius follows the object, not one value for everything */
-    --radius-control: 12px;
-    --radius-bubble: 20px;
-    --radius-panel: 20px;
-    --radius-stage: clamp(1.2rem, 2.8vw, 2.5rem);
+    --radius-control: 10px;
+    --radius-bubble: 22px;
+    --radius-panel: 14px;
+    --radius-stage: clamp(1rem, 2.4vw, 1.75rem);
     --radius-phone: 44px;
     --radius-screen: 34px;
 
     /* Phone mockup */
     --phone-w: clamp(16.5rem, 62vw, 20rem); /* 264 to 320 */
+
+    /* Deck patterns */
+    --pattern-dots: radial-gradient(circle at 12px 12px, var(--turmeric) 2px, transparent 2.5px) 0 0 / 24px 24px;
+    --border-band:
+      linear-gradient(45deg, transparent 35%, var(--turmeric) 35% 65%, transparent 65%) 0 0 / 20px 10px,
+      linear-gradient(-45deg, transparent 35%, var(--turmeric) 35% 65%, transparent 65%) 0 0 / 20px 10px,
+      var(--indigo);
 
     /* Motion */
     --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);

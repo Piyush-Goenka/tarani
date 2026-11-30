@@ -1,27 +1,32 @@
-import { problem, stats } from "../content";
+import { impact } from "../content";
+import { Footnote, SectionHead } from "./Numbers";
 
-// Each number and its sentence read as one sentence; the source sits under it.
+// The deck's impact slide: one day with Sahay, and the scam money it keeps away from.
 export function Problem() {
+  const { scam } = impact;
   return (
-    <section id="problem" className="section problem" aria-labelledby="problem-title">
+    <section id="impact" className="section impact" aria-labelledby="impact-title">
       <div className="container">
-        <header className="section-head">
-          <h2 id="problem-title">{problem.heading}</h2>
-          <p className="lead">{problem.intro}</p>
-        </header>
-        <ul className="problem__stats" role="list">
-          {stats.map((stat) => (
-            <li key={stat.value} className="problem__stat">
-              <span className="problem__value">{stat.value}</span>{" "}
-              <span className="problem__label">{stat.label}</span>{" "}
-              <span className="problem__source">
-                <a className="problem__link" href={stat.source.url}>
-                  {stat.source.title} ({stat.source.year})
-                </a>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <SectionHead id="impact-title" tag={impact.tag} heading={impact.heading} accent={impact.accent} />
+        <div className="impact__grid">
+          <dl className="impact__day">
+            {impact.day.map((d) => (
+              <div key={d.when}>
+                <dt>{d.when}</dt>
+                <dd>{d.body}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="impact__scam">
+            <p className="impact__value">{scam.value}<span>{scam.label}</span></p>
+            <div>
+              <p>{scam.body}</p>
+              <p className="impact__sources">
+                {scam.sources.map((s) => <Footnote key={s.source.url} source={s.source} note={s.note} />)}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

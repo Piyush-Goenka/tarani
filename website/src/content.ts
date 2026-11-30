@@ -15,6 +15,7 @@ import type {
   Site,
   Source,
   Stat,
+  StatVisual,
   TargetId,
   TimelineEvent,
 } from "./types";
@@ -27,6 +28,7 @@ export const site: Site = {
     `${productName} lets parents book a ride, order groceries, or find their way by speaking in the language they use at home.`,
   description:
     `${productName} is a voice-first Android helper for older parents in India. They speak in their own language, and it books rides and groceries in their own apps, asking twice before anything final.`,
+  team: "Made by Team WeWin: Vansh Chitransh and Piyush Goenka.",
 };
 
 export const nav: NavLink[] = [
@@ -40,55 +42,84 @@ export const header = { skip: "Skip to content", navigation: "Sections" };
 export const hero = {
   headline: "Everyday help,",
   accent: "in their own words.",
+  eyebrow: "India Runs on Voice · Build for Bharat",
+  nameHindi: "सहाय",
+  meaning: "help, from someone who stays beside you",
+  pitch: `Our parents say the errand out loud. ${productName} does it inside the apps already on their phone, asks twice before anything that costs money,`,
+  pitchTail: "and the family sees every step.",
   primaryCta: "Try the demo",
   primaryHref: "#see-it-work",
   demoCta: "Watch the 2-minute demo",
-  previewTitle: "A ride starts with a few words.",
-  previewCta: "Explore the demos",
+  chatLabel: "Example: Maa books an auto by voice",
+  chat: {
+    parent: "Maa",
+    ask: "Hanuman Mandir jaana hai, ek auto bula do.",
+    readBack: `${productName} reads it back`,
+    confirm: "Hanuman Mandir ke liye auto, paise cash mein. Book karun?",
+    yes: "हाँ",
+    result: "Then the auto is booked, cash, and her son sees it in the log.",
+  },
+  replay: "Play again",
 };
+
+// Every reference the pitch deck cites, in the deck's order, so footnote [n] matches the deck.
+const refs = {
+  unfpa: { title: "UNFPA and IIPS, India Ageing Report 2023", url: "https://india.unfpa.org/sites/default/files/pub-pdf/iar_2023_rgb_web.pdf", year: 2023 },
+  theprint: { title: "ThePrint, analysis of NSS CMS: Telecom 2025", url: "https://theprint.in/opinion/from-aadhaar-to-upi-how-indias-digital-rails-can-include-not-exclude-older-adults/3053392/", year: 2026 },
+  mha: { title: "MHA reply in Rajya Sabha (Q.267, 12 Mar 2025), via The Wire", url: "https://m.thewire.in/article/tech/indians-lost-nearly-rs-2000-crore-to-digital-arrest-scams-in-2024-report", year: 2025 },
+  pib: { title: "PIB, Ministry of Social Justice and Empowerment, 23 Sep 2026", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2314163", year: 2026 },
+  mea: { title: "Ministry of External Affairs, Population of Overseas Indians", url: "https://mea.gov.in/population-of-overseas-indians.htm", year: 2026 },
+  nss: { title: "NSS 78th round (2020-21), via Unacademy", url: "https://unacademy.com/content/upsc/daily-news-analysis-computer-literacy-in-india-5-july/", year: 2021 },
+  sarvam: { title: "Sarvam AI, Bulbul text-to-speech models", url: "https://docs.sarvam.ai/api/getting-started/models/bulbul", year: 2026 },
+  elevenlabs: { title: "ElevenLabs, models and language support", url: "https://elevenlabs.io/docs/overview/models", year: 2026 },
+  repo: { title: `${productName} source code, tests and safety rules (Team WeWin)`, url: "https://github.com/Piyush-Goenka/tarani", year: 2026 },
+  telangana: { title: "Telangana Today, 9 Aug 2026", url: "https://telanganatoday.com/hyderabad-cybercrime-senior-citizens-lose-rs-102-crore-in-19-months", year: 2026 },
+  playProtect: { title: "Google India, enhanced fraud protection pilot", url: "https://blog.google/intl/en-in/products/launching-enhanced-fraud-protection-pilot-in-india/", year: 2024 },
+  esper: { title: "Esper, Android 13 sideloading restriction", url: "https://www.esper.io/blog/android-13-sideloading-restriction-harder-malware-abuse-accessibility-apis", year: 2022 },
+} satisfies Record<string, Source>;
 
 export const problem = {
-  heading: "Your parents have the phone. The apps were not built for them.",
-  intro:
-    "Many older Indians now have a smartphone, but booking a ride or ordering groceries means small buttons, English screens and the fear of a wrong tap. Their children often live in another city.",
+  tag: "The problem, in numbers",
+  heading: "India is ageing fast,",
+  accent: "and the phone wasn't built for it.",
+  quote: "“Beta, cab kaise book karte hain?”",
+  quoteNote: "Every one of us has got this call. The app is already on her phone. The screen is the wall.",
 };
 
-export const stats: Stat[] = [
+export const stats: (Stat & StatVisual)[] = [
   {
-    value: "149 million",
-    label: "Indians were 60 or older in 2022, a number projected to reach 347 million by 2050.",
-    source: {
-      title: "India Ageing Report 2023",
-      url: "https://india.unfpa.org/sites/default/files/pub-pdf/iar_2023_rgb_web.pdf",
-      year: 2023,
-    },
+    value: "149M",
+    label: "Indians are 60 or older (2022). By 2050 it is 347 million, about 1 in 5 Indians.",
+    source: refs.unfpa,
+    count: { to: 149, unit: "M" },
+    bars: [
+      { label: "2022", value: 149, text: "149M" },
+      { label: "2050", value: 347, text: "347M" },
+    ],
   },
   {
-    value: "66%",
-    label: "of older Indians find digital tools too confusing, and 51% avoid them for fear of making a mistake.",
-    source: {
-      title: "HelpAge India survey, reported by Outlook Money",
-      url: "https://www.outlookmoney.com/news/digital-divide-among-elderly-66-find-digital-tools-too-confusing",
-      year: 2025,
-    },
+    value: "2 in 5",
+    label: "over-60s can use the internet at all, on any device.",
+    source: refs.theprint,
+    people: { filled: 2, total: 5 },
   },
   {
-    value: "₹4,005 crore",
-    label: "lost by senior citizens to cyber fraud in 2025, across 1,03,488 complaints.",
-    source: {
-      title: "Asianet Newsable",
-      url: "https://newsable.asianetnews.com/india/senior-citizens-women-lost-rs-7-769-crore-to-cyber-fraud-in-2025-articleshow-u9oad8w",
-      year: 2025,
-    },
+    value: "1 in 5",
+    label: "live alone or only with a spouse. The kids moved away for work.",
+    source: refs.unfpa,
+    people: { filled: 1, total: 5 },
   },
   {
-    value: "₹25,000 to ₹30,000",
-    label: "a month for a full-time helper at home, for the families who can find one.",
-    source: {
-      title: "Samarth, cost of in-home care in India",
-      url: "https://care.samarth.community/blog/long-distance-care-giving/24x7-in-home-care-cost-india/",
-      year: 2026,
-    },
+    value: "₹1,935 cr",
+    label: "lost to digital-arrest scams in 2024, across 1.23 lakh cases (all ages).",
+    source: refs.mha,
+    count: { to: 1935, prefix: "₹", unit: "cr" },
+  },
+  {
+    value: "29 lakh+",
+    label: "calls to ELDERLINE 14567 since Oct 2021. Older people already ask for help by voice.",
+    source: refs.pib,
+    count: { to: 29, unit: "lakh+" },
   },
 ];
 
@@ -140,14 +171,72 @@ export const features: Feature[] = [
 ];
 
 export const seeItWork = {
-  heading: `See ${site.name} in action.`,
-  intro: "Follow a ride booking, a grocery order, or a missed medicine reminder from start to finish.",
-  note: "Sample walkthrough with example prices and times.",
+  kicker: `How ${site.name} works`,
+  heading: "One big button.",
+  headingAccent: "She talks, it does.",
+  intro: "Pick an errand and press play. Watch what Maa says, what the app does on her phone, and what lands in the family log.",
+  note: "Scripted walkthrough with sample prices and times. The recordings below are the real app.",
+  errandLabel: "Pick an errand",
   tabs: [
-    { kind: "ride", label: "Ride (Hindi)" },
-    { kind: "grocery", label: "Groceries (Bengali)" },
-    { kind: "reminder", label: "Missed medicine" },
+    { kind: "ride", label: "Ride (Hindi)", sub: "Uber auto, paid in cash" },
+    { kind: "grocery", label: "Groceries (Bengali)", sub: "Blinkit, cash on delivery" },
+    { kind: "reminder", label: "Missed medicine", sub: "BP tablet, family gets told" },
   ] as const,
+  stages: [
+    { mark: "१", label: "She speaks" },
+    { mark: "२", label: `${site.name} reads it back` },
+    { mark: "हाँ", label: "She says haan, twice" },
+    { mark: "४", label: "It does the errand" },
+    { mark: "५", label: "Family sees it" },
+  ],
+  recordings: {
+    heading: "Real phone, real recording",
+    intro: "This is the actual prototype on a OnePlus Nord 4, recorded on 30 November. We only trimmed the clips. Rehearsal mode was on, so the Blinkit run stops at checkout.",
+    play: "Play",
+    pause: "Pause",
+    soundOn: "Play with sound",
+    soundOff: "Sound off",
+    speaking: "is speaking",
+    clips: [
+      {
+        id: "blinkit",
+        title: "Capsicum from Blinkit, asked in Hindi",
+        duration: "30 sec",
+        hasAudio: true,
+        voice: [
+          { start: 3.5, end: 5.4, speaker: "Maa" },
+          { start: 5.8, end: 7.9, speaker: site.name },
+        ],
+        captions: [
+          { at: 0, text: "Home screen. One big yellow button that says press to speak." },
+          { at: 3, text: "She asks for capsicum. Sahay works out what she wants." },
+          { at: 6, text: "It asks back in Hindi: 1 shimla mirch from Blinkit, cash on delivery? Buttons for yes, no and misheard." },
+          { at: 8, text: "After the yes it opens Blinkit by itself." },
+          { at: 12, text: "Types capsicum in search and adds it to the cart." },
+          { at: 20, text: "Goes to checkout. The red stop button stays on screen the whole time." },
+        ],
+      },
+      {
+        id: "onboarding",
+        title: "Setting it up for Maa",
+        duration: "20 sec",
+        hasAudio: false,
+        voice: [],
+        captions: [
+          { at: 0, text: "Her name and home language. Hindi is picked." },
+          { at: 4, text: "Connect the family: a six letter code and a QR the kids scan." },
+          { at: 8, text: "Medicine reminders: said out loud, asked again after 10 minutes, family told after 20." },
+          { at: 10, text: "Safety: rehearsal mode on and a ₹1,500 spending cap." },
+          { at: 16, text: "A summary of what was set, then the home screen with the mic." },
+        ],
+      },
+    ],
+  },
+  walkthrough: {
+    heading: "The full walkthrough",
+    play: "Play the walkthrough video",
+    note: "The video loads from YouTube only after you press play.",
+  },
   languageLabel: "Language",
   languages: [
     { lang: "hi", label: "हिंदी" },
@@ -160,7 +249,12 @@ export const seeItWork = {
 
 export const demoPlayer = {
   play: "Play",
+  playSound: "Play with sound",
   pause: "Pause",
+  soundOn: "Sound on",
+  soundOff: "Sound off",
+  speaking: "is speaking",
+  listen: "Listen",
   replay: "Play again",
   previous: "Previous step",
   next: "Next step",
@@ -168,6 +262,14 @@ export const demoPlayer = {
   step: "Step {n} of {total}",
   consent: "Confirmed {n} of 2 times",
   time: "7:30",
+  goTo: "Go to step {n}",
+  stages: "Where we are",
+  conversation: "What was said",
+  logHeading: "Family log",
+  logNote: "Every line carries the hash of the line before it. Change one line and the chain after it breaks.",
+  logEmpty: "Nothing yet. Lines appear here as the errand goes on.",
+  logYes: "Asha said yes ({n} of 2)",
+  logChecked: "Chain checked: no line was changed",
 };
 
 type AppPreview = {
@@ -342,9 +444,11 @@ export const phoneLabels: Record<PhoneLang, PhoneLabels> = {
 };
 
 export const families = {
-  heading: "Stay close, even from far away.",
+  tag: "The family layer",
+  heading: "Her independence,",
+  accent: "his peace of mind.",
   intro:
-    "Join family mode from your own phone to get important alerts and check in on how the day went.",
+    "The family joins with a 6-character code and sees a live log on phone or web. Push alerts come only for risks.",
   points: [
     { title: "Alerts only for what matters", body: "A missed medicine, a scam message, or a payment screen it refused to touch." },
     { title: "A daily summary", body: "Everything else arrives once a day, in one short note." },
@@ -363,16 +467,34 @@ export const families = {
   ] as TimelineEvent[],
   verifiedLabel: "Log checked: no entry has been changed",
   dashboardCta: "Open the family dashboard demo",
+  log: {
+    heading: "Family dashboard, demo data",
+    intactLabel: "The day's log",
+    intactNote: "Medicines, a COD grocery order, a cash auto ride. Every entry is hash-chained to the one before it.",
+    tamperedLabel: "Someone edits entry #2",
+    tamperedNote: "The chain breaks at #2, and the badge flips to “Log changed at #2”.",
+    tamperButton: "Edit entry #2",
+    resetButton: "Put it back",
+    intactAlt: "Family dashboard on a phone. A green badge says Log intact, all 13 entries checked.",
+    tamperedAlt: "The same dashboard after an edit. A red badge says Log changed at #2.",
+    chainLabel: "Hash chain of the first five log entries",
+  },
 };
 
 export const safety = {
-  heading: "Your parent stays in control.",
-  intro: "They choose what goes ahead and can stop a task whenever they want.",
+  tag: "The safety rules",
+  heading: "Seven rules,",
+  accent: "written in code.",
+  intro: `The rules live outside the model, so no prompt can talk ${productName} past them.`,
   rules: [
-    { icon: "twice", title: "Two confirmations", body: `${site.name} asks twice before booking, ordering, submitting a form, or placing a call.` },
-    { icon: "money", title: "Cash only", body: "Rides use cash and shopping uses cash on delivery. A screen asking for a PIN, OTP or card number stops the task." },
-    { icon: "stop", title: "Stop at any time", body: "Say “ruko” or tap the stop button to end the task immediately." },
-  ] as const,
+    { title: "Two yeses", body: "Any ride, order, booking, message or call needs two “haan”." },
+    { title: "Cash only", body: "Cash rides, Cash on Delivery groceries. Over the family's cap (₹1,500 default) is blocked." },
+    { title: "No money screens", body: "A UPI PIN, OTP, CVV or card screen stops the step." },
+    { title: "A fixed list of apps", body: "Ride, grocery, Maps, the 1930 and 14567 helplines. Never WhatsApp, UPI or banking." },
+    { title: "A log nobody can quietly edit", body: "Every step is hash-chained. Change one entry and the dashboard says so." },
+    { title: "Alerts only for risks", body: "Payment screen, over the cap, missed medicine, likely scam. Plus one daily digest." },
+    { title: "“Ruko” stops it", body: "One word, or the stop button, ends any task." },
+  ],
   questionsHeading: "Common questions",
   questions: [
     { question: `Which apps does ${site.name} use?`, answer: "It works inside supported apps such as Uber, Blinkit and Google Maps. It stays out of banking and UPI apps." },
@@ -383,11 +505,46 @@ export const safety = {
 };
 
 export const comparisonSection = {
-  heading: "Built for a different person",
+  tag: "Who it is for",
+  heading: "Two people in every story.",
+  accent: "One of them is far away.",
+  audience: [
+    {
+      tone: "indigo",
+      title: "The parent",
+      tag: "60+, speaks her own language",
+      body: "Uber, Blinkit and Maps are on her phone. English and tiny icons are not her thing, and one wrong tap feels like losing money.",
+    },
+    {
+      tone: "terra",
+      title: "The child",
+      tag: "In another city, or abroad",
+      body: "The family's tech support, over the phone. Can't see her screen, so worries about every payment.",
+      stat: { value: "1.78 cr", label: "NRIs live abroad", source: refs.mea },
+    },
+    {
+      tone: "leaf",
+      title: "The next wave",
+      tag: "40s and 50s, first-time users",
+      body: "Shopkeepers, drivers, homemakers who only ever learned WhatsApp.",
+      stat: { value: "24.7%", label: "of Indians 15+ are computer literate", source: refs.nss },
+    },
+  ],
+  tableCaption: "What she can try today",
+  tableColumns: ["What she can try today", "Speaks her language", "Finishes the task in the app", "Family sees it", "Hard stop on money screens"],
+  // true = a real yes, false = no or only partly. Our row is drawn in turmeric.
+  table: [
+    { name: "“Hey Google”", cells: [[true, "Yes"], [false, "Opens the app, then she's alone"], [false, "No"], [false, "No"]] },
+    { name: "ChatGPT, Gemini apps", cells: [[true, "Yes"], [false, "Explains, doesn't do it"], [false, "No"], [false, "Up to the model"]] },
+    { name: "A paid helper", cells: [[true, "Yes"], [true, "Yes"], [false, "Only if you ask"], [false, "On trust"]] },
+    { name: "Calling the child", cells: [[true, "Yes"], [false, "Slowly, when he's free"], [true, "Yes"], [false, "If he catches it"]] },
+    { name: productName, cells: [[true, "11 languages"], [true, "Yes, in her own apps"], [true, "Every step, tamper-evident"], [true, "Yes, in code"]] },
+  ] as { name: string; cells: [boolean, string][] }[],
+  assistantsSummary: "What about Gemini, Siri and other AI assistants?",
   intro: "Some assistants can now use apps for you. Gemini, Siri and dots are built for a fluent English-speaking owner on a new phone.",
   checked: "Checked on 28 November 2026.",
   ourLine:
-    `${site.name} is built for a parent who speaks Hindi, Tamil, Bengali or another Indian language, on the phone they already have, with their child in the loop. It never touches their money.`,
+    `${productName} is built for a parent who speaks Hindi, Tamil, Bengali or another Indian language, on the phone they already have, with their child in the loop. It never touches their money.`,
   columns: { assistant: "Assistant", builtFor: "What it is built for today", source: "Source" },
 };
 
@@ -419,20 +576,64 @@ export const comparison: Comparison[] = [
   },
 ];
 
-export const roadmapSection = {
-  heading: "What comes next",
+export const market = {
+  tag: "Market and launch plan",
+  heading: "Parents use it.",
+  accent: "Their children bring it home.",
+  reachHeading: "Who we can reach",
+  reach: [
+    { value: "149M", unit: "addressable", share: 100, note: "Indians aged 60+", source: refs.unfpa },
+    { value: "~60M", unit: "reachable now", share: 40, note: "About 2 in 5 of them are online.", estimate: "Our estimate: 149M × 2/5" },
+    { value: "1.78 cr", unit: "buyers", note: "The adult children are the buyers, including 1.78 crore NRIs abroad.", source: refs.mea },
+    { value: "10,000", unit: "year-1 goal", note: `Families using ${productName} by the end of year one.`, estimate: "A goal, not a forecast" },
+  ] as { value: string; unit: string; share?: number; note: string; source?: Source; estimate?: string }[],
+  launchHeading: "How we launch",
+  launch: [
+    { title: "Pilot", when: "Dec to Jan", body: "30 families: ours and our classmates', in tier-2 and tier-3 towns. The children set up the phone over a video call." },
+    { title: "Community", body: "Senior-citizen clubs, RWAs and NGOs such as HelpAge India, a listing next to ELDERLINE 14567, and child-to-child referrals." },
+    { title: "Employers", body: "An eldercare benefit through employers, for the children working in metros." },
+  ] as { title: string; when?: string; body: string }[],
+  cards: [
+    { tag: "Pricing (proposed)", title: "Free core", body: "Family plan for alerts and the dashboard at ₹99 to ₹199 a month." },
+    { tag: "Path to Play Store", title: "Policy review", body: "Play review of the accessibility use. Sideloading only for the pilot." },
+    { tag: "What we measure", title: "Three numbers", body: "Share of tasks done without calling family. Week-4 retention. Zero unapproved payments." },
+  ],
 };
 
-export const roadmap: string[] = [
-  "A WhatsApp front end, so a parent can send a voice note instead of opening an app.",
-  "Routines the family sets up, and Android AppFunctions, designed to fit Play Store rules.",
-  "More Indian languages as speech models add them.",
-  "Doctor appointments.",
-  "Step-by-step help with the pension life certificate.",
+export const roadmapSection = {
+  heading: "What is built, and what comes next",
+};
+
+export const impact = {
+  tag: "Impact",
+  heading: "She stops waiting.",
+  accent: "He stops being the helpline.",
+  day: [
+    { when: "Morning", body: "A 72 year old aunty in Indore has to go to the hospital. She says “Hospital jaana hai”, then “haan”. The auto is booked, cash. Her son sees it in the log." },
+    { when: "Afternoon", body: `A 50 year old homemaker visiting Delhi has to change metro at Rajiv Chowk. ${productName} reads the route from Maps and walks her through it.` },
+    { when: "Evening", body: "“Dawai li aapne?” If she misses it, her daughter gets one alert. Not ten." },
+  ],
+  scam: {
+    value: "₹1,935 cr",
+    label: "digital-arrest losses, 2024",
+    body: `${productName} never types an OTP, never opens a banking app, and tells the family the moment something looks wrong. In Hyderabad alone, people over 60 lost ₹102 cr to cybercrime in 19 months.`,
+    sources: [
+      { note: "All ages", source: refs.mha },
+      { note: "Hyderabad, Jan 2025 to Jul 2026", source: refs.telangana },
+    ],
+  },
+};
+
+export const roadmap: { stage: string; note?: string; items: string[] }[] = [
+  { stage: "Now", note: "built", items: ["Cash ride, COD grocery, metro route", "Medicine reminders, scam check", "Family mode, web dashboard, tamper-evident log", "11 languages, rehearsal mode"] },
+  { stage: "Next", items: ["Doctor appointments", "Train tickets", "A memory of her medicines and dates", "More Indian languages"] },
+  { stage: "Later", items: ["WhatsApp as a channel", "Middle-aged first-time users", "Helpline partners: ELDERLINE 14567, cyber helpline 1930"] },
 ];
 
 export const footer = {
   closingHeading: "Try a demo in your language.",
+  quote: "“Our parents taught us how to hold a spoon.",
+  quoteAccent: "Now it's our turn to hand them the whole world, just by speaking.”",
   navigation: "Footer",
 };
 
@@ -452,16 +653,19 @@ export function pageForPath(path: string): SitePage {
 }
 
 export const links: Links = {
-  demoVideoUrl: import.meta.env?.VITE_DEMO_VIDEO_URL || null,
+  demoVideoUrl: import.meta.env?.VITE_DEMO_VIDEO_URL || "https://youtu.be/P8UlQSbObZ8",
   dashboardDemoUrl: import.meta.env?.VITE_DASHBOARD_DEMO_URL || null,
 };
 
 /** Every source cited on the page, for the footer list. */
 export const sources: Source[] = [
-  ...stats.map((s) => s.source),
+  ...Object.values(refs),
   // The comparison was checked in November 2026; the Perplexity article is from January 2025.
   ...comparison.map((c) => ({ ...c.source, year: c.source.url.includes("techcrunch.com/2025/") ? 2025 : 2026 })),
 ];
+
+/** The footnote number for a source, matching the deck's reference list. */
+export const refNumber = (source: Source) => sources.findIndex((s) => s.url === source.url) + 1;
 
 /** Everything above, for the content tests. */
 export const allContent = {
@@ -484,6 +688,8 @@ export const allContent = {
   comparison,
   roadmapSection,
   roadmap,
+  market,
+  impact,
   footer,
   pages,
   links,

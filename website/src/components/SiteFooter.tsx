@@ -14,9 +14,10 @@ export function SiteFooter({ page }: { page: SitePage }) {
           <a href={base + pages.project.path.slice(1)} aria-current={page === "project" ? "page" : undefined}>{pages.project.title}</a>
           <a href={base + pages.sources.path.slice(1)} aria-current={page === "sources" ? "page" : undefined}>{pages.sources.title}</a>
         </nav>
+        <p className="site-footer__team">{site.team}</p>
       </div>
-      <img className="site-footer__landscape" src={`${base}footer-landscape.webp`} alt="" loading="lazy" decoding="async" />
       <p className="site-footer__signature" aria-hidden="true">{site.name}</p>
+      <div className="border-band" aria-hidden="true" />
     </footer>
   );
 }

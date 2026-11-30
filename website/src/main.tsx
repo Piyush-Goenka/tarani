@@ -6,6 +6,7 @@ import "./styles/base.css";
 import "./styles/tokens.css";
 import "./styles/flow.css";
 import "./styles/sections.css";
+import "./styles/chrome.css";
 import App from "./App";
 import { pageForPath } from "./content";
 
